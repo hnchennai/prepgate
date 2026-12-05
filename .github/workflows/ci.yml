@@ -1,0 +1,120 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: engine tests and lint
+    runs-on: ubuntu-24.04
+    # Tests marked slow run in engine_slow, in parallel with this job.
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.10.6"
+          enable-cache: false
+      - name: Install from the lockfile
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format check
+        run: uv run ruff format --check .
+      # The lockfile names the repo's own synth/ project as a dev dependency (test fixtures).
+      # The whole repo is checked out, so the path resolves. The image below never gets it.
+      - name: Tests not marked slow (canary, leak test, banned words, lineage, no network)
+        run: uv run pytest -m "not slow"
+
+  engine_slow:
+    name: engine slow tests (demo tapes, speed tripwires)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.10.6"
+          enable-cache: false
+      - name: Install from the lockfile
+        run: uv sync --frozen
+      - name: Tests marked slow
+        run: uv run pytest -m slow
+
+  docker:
+    name: engine image runs with the network off
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the engine image
+        run: docker build -f engine/Dockerfile -t prepgate-engine:ci .
+      - name: The image does not run as root
+        run: test "$(docker run --rm --entrypoint id prepgate-engine:ci -u)" != "0"
+      - name: Inspect run on the canary fixture, network off
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          log="$(mktemp)"
+          cp engine/tests/canary/fixtures/canary_tape.csv "$work/"
+          mkdir "$work/out"
+          # The container user is not the runner user. Let it read the input and write the bundle.
+          chmod -R a+rwX "$work"
+
+          docker run --rm --network none -v "$work:/data" prepgate-engine:ci \
+            run --input /data/canary_tape.csv --out /data/out --config /app/config \
+            --phase inspect --workspace ci-smoke --as-of 2026-10-31 2>&1 | tee "$log"
+
+          test -s "$work/out/lineage.jsonl"
+          test -s "$work/out/manifest.json"
+          test -s "$work/out/profile.json"
+          test -s "$work/out/columns.json"
+          test -s "$work/out/findings.json"
+
+          docker run --rm --network none -v "$work:/data:ro" prepgate-engine:ci \
+            verify-lineage /data/out/lineage.jsonl --manifest /data/out/manifest.json
+
+          # Canary: no sentinel from the fixture in the bundle or in what the container printed.
+          python3.12 - "$work/out" "$log" <<'PY'
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "engine/tests")
+          from canary.sentinels import assert_no_sentinels
+
+          assert_no_sentinels([Path(arg) for arg in sys.argv[1:]])
+          print("canary: no sentinel in the bundle or the container output")
+          PY
+
+          # Slice 5a: Apply in the image, network off, draws the evidence pack. After the
+          # canary check above: the masked export keeps the remarks' free text by design.
+          docker run --rm --network none -v "$work:/data" prepgate-engine:ci \
+            run --input /data/canary_tape.csv --out /data/out --config /app/config \
+            --phase apply --workspace ci-smoke
+          test -s "$work/out/evidence_pack.pdf"
+      - name: The image holds no dev dependency, and its run-time ones
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint python prepgate-engine:ci -c \
+            "import importlib.util as u; assert all(u.find_spec(m) is None for m in ('prepgate_synth', 'pytest', 'ruff')); assert u.find_spec('xlsxwriter') is not None; assert u.find_spec('weasyprint') is not None"

@@ -1,0 +1,38 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# node
+node_modules/
+.next/
+.vercel/
+
+# engine run output and generated data
+/runs/
+/out/
+*.parquet
+/engine/fixtures/generated/
+/synth/out/
+
+# the pack's cover credit is local to each machine (spec D41)
+/config/pack/branding.yaml
+
+# os and editors
+.DS_Store
+.idea/
+.vscode/
+.vercel
+.env*
+.envrc
+.claude/settings.local.json

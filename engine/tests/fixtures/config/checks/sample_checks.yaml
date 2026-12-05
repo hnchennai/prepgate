@@ -1,0 +1,5 @@
+# Test fixture only. Not a real check set.
+version: 3
+checks:
+  - id: sample_not_null
+    threshold: 0.95

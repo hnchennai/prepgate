@@ -1,0 +1,5 @@
+# Test fixture only. Not real weights.
+version: "2026-11-27"
+weights:
+  completeness: 0.5
+  validity: 0.5

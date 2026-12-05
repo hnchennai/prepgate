@@ -1,0 +1,72 @@
+# config/parsing/parsing.yaml
+# The one home of null markers, date formats and number grouping patterns.
+# Profile reads them now. Checks and standardise read the same lists later.
+version: 0.1.0
+
+# Spec section 5, plus blank. Compared after trim and lower-case. Starting value, owner to confirm.
+null_markers: ["na", "-", "null"]
+
+boolean_tokens:
+  truthy: ["y", "yes", "true", "1"]
+  falsy: ["n", "no", "false", "0"]
+
+numbers:
+  currency_prefixes: ["rs.", "rs", "inr", "₹"]
+  # A grouping comma counts only when the whole cell matches one of these.
+  grouping_patterns:
+    indian: '[1-9]\d{0,1}(,\d{2})*,\d{3}'
+    western: '[1-9]\d{0,2}(,\d{3})+'
+
+type_inference:
+  type_share_min: 0.95
+  id_distinct_ratio_min: 0.5
+  id_modal_length_share_min: 0.90
+  id_min_digits: 9             # a run of digits this long, all one length, is an id and not a quantity
+  id_formatted_share_min: 0.05 # share of digit cells written with spaces, hyphens, brackets or a plus
+  id_leading_zero_share_min: 0.01 # share of zero-led cells that makes a column of long digit runs (id_min_digits) an id before it is tried as a number
+  code_max_chars: 12
+  category_max_distinct: 50
+  category_max_distinct_ratio: 0.05
+  free_text_mean_chars: 30
+  free_text_space_share: 0.5
+
+dates:
+  # Not a switch. The engine reads day first only, and refuses this file if the value is
+  # anything but true. Month-first files are not read in v0.1.
+  day_first: true
+  two_digit_year:
+    window_past_years: 60      # 60 years back from the as-of date, 39 forward
+    birth_dates_never_future: true
+  # A cell is parsed only by the format whose gate it matches. Gates do not overlap.
+  # numeric: day and month are both numbers, so the order can be in doubt.
+  formats:
+    - {label: dmy_dash,     gate: '^\d{1,2}-\d{1,2}-\d{4}$',            parse: "%d-%m-%Y", numeric: true}
+    - {label: dmy_slash,    gate: '^\d{1,2}/\d{1,2}/\d{4}$',            parse: "%d/%m/%Y", numeric: true}
+    - {label: dmy_slash_yy, gate: '^\d{1,2}/\d{1,2}/\d{2}$',            parse: "%d/%m/%y", numeric: true}
+    - {label: dmy_dash_yy,  gate: '^\d{1,2}-\d{1,2}-\d{2}$',            parse: "%d-%m-%y", numeric: true}
+    - {label: iso,          gate: '^\d{4}-\d{2}-\d{2}$',                parse: "%Y-%m-%d", numeric: false}
+    - {label: dmy_mon,      gate: '^\d{1,2}-[A-Za-z]{3}-\d{4}$',        parse: "%d-%b-%Y", numeric: false}
+    - {label: dmy_mon_yy,   gate: '^\d{1,2}-[A-Za-z]{3}-\d{2}$',        parse: "%d-%b-%y", numeric: false}
+    - {label: dmy_dot,      gate: '^\d{1,2}\.\d{1,2}\.\d{4}$',          parse: "%d.%m.%Y", numeric: true}
+    - {label: iso_datetime, gate: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$', parse: "%Y-%m-%dT%H:%M:%S", numeric: false}
+
+# Role expected_type: inferred types that agree with it.
+# What this table does: it adds to, or takes from, the score of a role suggestion. It
+# never changes a column's inferred type, and nothing reads it to decide what a column is.
+# Why `integer` agrees with `id`: a short loan number such as 48213 is inferred as an
+# integer, and its header still says loan id. Without this pair the role suggestion would
+# be marked down, the column would get no role, and a later step would have only
+# "integer" to go by. With it the column gets the id role. A step that does arithmetic
+# must go by the role when there is one: a column whose role expects an id is never a
+# quantity, whatever type was inferred.
+type_compatibility:
+  id: [id, code, integer]
+  code: [code, id, integer, category]
+  category: [category, code, boolean, text]
+  date: [date]
+  amount: [amount, integer, decimal]
+  number: [decimal, integer, amount]
+  integer: [integer]
+  boolean: [boolean, category]
+  text: [text, free_text, category]
+  free_text: [free_text, text]

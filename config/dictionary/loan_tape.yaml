@@ -1,0 +1,508 @@
+# config/dictionary/loan_tape.yaml
+# Column role dictionary for Indian lender loan tapes and MIS extracts.
+# The engine suggests a role. A person confirms it.
+# Synonyms are written in normalised form: lower case, words joined by "_".
+version: 0.1.0
+
+matching:
+  scores:
+    exact_synonym: 0.90        # normalised header equals a synonym
+    token_set_equal: 0.80      # same tokens after alias expansion, any order
+    token_suffix: 0.70         # a synonym's tokens are the last tokens of the header, in order
+    token_subset_base: 0.55    # every token of a synonym is in the header
+    token_subset_coverage_weight: 0.15   # plus weight x (synonym tokens / header tokens)
+    type_agrees: 0.08
+    type_disagrees: -0.25
+  min_subset_coverage: 0.5
+  bands:                       # lower bounds
+    high: 0.85
+    medium: 0.65
+    low: 0.50                  # below this: no suggestion
+  min_band_for_checks: high    # role-based checks in Inspect use only these suggestions
+  max_alternatives: 3
+
+# Token aliases. Left side is what appears in headers. Right side is the canonical token.
+token_aliases:
+  amt: amount
+  amnt: amount
+  dt: date
+  dte: date
+  "no": number       # quoted: bare no is a YAML boolean
+  num: number
+  nbr: number
+  nmbr: number
+  cust: customer
+  custmr: customer
+  disb: disbursal
+  disbursement: disbursal
+  disbursed: disbursal
+  disbursal: disbursal
+  sanc: sanction
+  sanctioned: sanction
+  os: outstanding
+  outstanding: outstanding
+  prin: principal
+  pri: principal
+  princ: principal
+  int: interest
+  acc: account
+  acct: account
+  ac: account
+  br: branch
+  mob: mobile
+  addr: address
+  cd: code
+  mat: maturity
+  wo: writeoff
+  coll: collection
+  collections: collection
+  mthly: monthly
+  sts: status
+  stat: status
+  nm: name
+  instalment: installment
+  inst: installment
+  tenor: tenure
+  bal: balance
+  appl: applicant
+  aadhar: aadhaar
+  adhaar: aadhaar
+  adhar: aadhaar
+  emis: emi
+  installments: installment
+
+# Dropped before matching. They carry no role meaning.
+stop_tokens: [of, the, in, as, "on", a, an, for, per, is, current, curr, cur, latest, primary, main]
+
+# Unit words. Dropped before matching and reported as unit_hint with the suggestion.
+unit_tokens:
+  rs: rupees
+  inr: rupees
+  rupees: rupees
+  lakh: lakhs
+  lakhs: lakhs
+  lac: lakhs
+  lacs: lakhs
+  cr: crores
+  crore: crores
+  crores: crores
+  pct: percent
+  percent: percent
+  perc: percent
+  mths: months
+  months: months
+  mnths: months
+  yrs: years
+  years: years
+  days: days
+
+# Header words that mark a column as a leakage suspect when its role does not already say so.
+# Starting value, owner to confirm.
+# A keyword matches when it equals one token, or a run of whole tokens, of the normalised header.
+leakage_keywords: [writeoff, write_off, written_off, settlement, settled, ots, closure, closed, foreclosure, recovery, repossession]
+
+# expected_type values: id, code, category, date, amount, number, integer, boolean, text, free_text
+# core_credit_model: starting value, owner to confirm. The spec does not list the core fields.
+#   The six marked true are loan id, product, disbursal date, sanctioned amount, interest rate, tenure.
+# protected: starting value, owner to confirm. The four in spec section 8:
+#   gender, religion, caste, marital status.
+# leakage_suspect: starting value, owner to confirm. The four that post-date the outcome by nature:
+#   write-off date, collection status, closure date, settlement flag.
+# leakage_suspect_when_outcome: starting value, owner to confirm. The role is a leakage suspect
+#   only when the run's outcome meaning is in the list (days past due, asset classification and
+#   last payment date, when the outcome is "defaulted").
+# pii_class: optional header hint for PII detection (slice 3a). Not read in slice 2a-i.
+# Types that agree with each expected_type are listed in config/parsing/parsing.yaml (type_compatibility).
+roles:
+  - id: loan_id
+    label: Loan id
+    expected_type: id
+    core_credit_model: true    # starting value, owner to confirm
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [lan, lan_no, loan_id, loan_no, loan_number, loan_account_no, loan_account_number, loan_acc_no, loan_ac_no, loan_ref, loan_ref_no, agreement_no, agreement_id, agreement_number, agmt_no, contract_no, contract_id, prospect_no, loan_key]
+
+  - id: customer_id
+    label: Customer id
+    expected_type: id
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [cust_id, customer_id, cust_no, customer_no, customer_number, cif, cif_no, cif_id, ucic, ucic_id, ucic_no, client_id, borrower_id, customer_code, cust_code, party_id]
+
+  - id: product
+    label: Product
+    expected_type: category
+    core_credit_model: true    # starting value, owner to confirm
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [product, product_code, product_name, product_type, prod, prod_code, prod_name, scheme, scheme_code, scheme_name, loan_type, loan_product, facility_type, product_category]
+
+  - id: sanction_date
+    label: Sanction date
+    expected_type: date
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [sanc_dt, sanc_date, sanction_dt, sanction_date, sanctioned_date, date_of_sanction, approval_date, approval_dt, appr_dt, approved_date]
+
+  - id: disbursal_date
+    label: Disbursal date
+    expected_type: date
+    core_credit_model: true    # starting value, owner to confirm
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [disb_dt, disb_date, disbursal_dt, disbursal_date, disbursement_date, disbursement_dt, disbursed_date, date_of_disbursement, first_disb_dt, first_disb_date, first_disbursement_date, loan_start_date, loan_date, booking_date, booking_dt]
+
+  - id: maturity_date
+    label: Maturity date
+    expected_type: date
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [maturity_dt, maturity_date, mat_dt, mat_date, loan_maturity_date, loan_end_date, end_date, last_emi_date, last_installment_date, expiry_date]
+
+  - id: sanctioned_amount
+    label: Sanctioned amount
+    expected_type: amount
+    core_credit_model: true    # starting value, owner to confirm
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [sanc_amt, sanc_amount, sanction_amt, sanction_amount, sanctioned_amt, sanctioned_amount, sanction_limit, sanctioned_limit, loan_amt, loan_amount, approved_amt, approved_amount, limit_amt, limit_amount]
+
+  - id: disbursed_amount
+    label: Disbursed amount
+    expected_type: amount
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [disb_amt, disb_amount, disbursed_amt, disbursed_amount, disbursal_amt, disbursal_amount, disbursement_amt, disbursement_amount, amt_disbursed, amount_disbursed, net_disb_amt, net_disbursed_amount, total_disbursed]
+
+  - id: outstanding_principal
+    label: Outstanding principal
+    expected_type: amount
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [pos, pos_amt, pos_amount, principal_outstanding, principal_os, prin_os, pri_os, os_principal, os_prin, outstanding_principal, principal_balance, principal_bal, balance_principal, future_principal]
+
+  - id: total_outstanding
+    label: Total outstanding
+    expected_type: amount
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [tos, total_os, total_outstanding, os_amt, os_amount, outstanding_amt, outstanding_amount, outstanding, balance_outstanding, total_dues, total_due, amount_outstanding, closing_balance]
+
+  - id: interest_rate
+    label: Interest rate
+    expected_type: number
+    core_credit_model: true    # starting value, owner to confirm
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [roi, rate, int_rate, interest_rate, rate_of_interest, annual_rate, apr, irr, eff_roi, effective_rate, lending_rate, roi_pa]
+
+  - id: tenure
+    label: Tenure in months
+    expected_type: integer
+    core_credit_model: true    # starting value, owner to confirm
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [tenure, tenor, tenure_months, tenure_mths, tenure_in_months, loan_tenure, loan_tenor, term, loan_term, no_of_installments, number_of_installments, total_installments, no_of_emis, number_of_emis, total_emis]
+
+  - id: emi_amount
+    label: EMI amount
+    expected_type: amount
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [emi, emi_amt, emi_amount, emi_value, installment_amt, installment_amount, monthly_installment, monthly_emi]
+
+  - id: dpd
+    label: Days past due
+    expected_type: integer
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    leakage_suspect_when_outcome: [defaulted]   # starting value, owner to confirm
+    multiple: false
+    synonyms: [dpd, dpd_days, days_past_due, current_dpd, dpd_as_on, days_overdue, overdue_days, od_days, no_of_days_past_due]
+
+  - id: asset_classification
+    label: Asset classification
+    expected_type: category
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    leakage_suspect_when_outcome: [defaulted]   # starting value, owner to confirm
+    multiple: false
+    synonyms: [asset_class, asset_classification, asset_cls, asset_category, asset_status, npa_status, npa_flag, npa_stage, sma_status, irac, irac_status, irac_classification, classification]
+
+  - id: branch
+    label: Branch
+    expected_type: category
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    synonyms: [branch, branch_code, branch_cd, branch_id, branch_name, br_code, br_name, sol, sol_id, home_branch, sourcing_branch]
+
+  - id: state
+    label: State
+    expected_type: category
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [state, state_name, state_code, state_cd, customer_state, branch_state, st]
+
+  - id: pin_code
+    label: PIN code
+    expected_type: code
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: quasi_pin_code
+    synonyms: [pin, pincode, pin_code, pin_cd, pin_no, postal_code, post_code, postcode, zip, zipcode, zip_code]
+
+  - id: bureau_score
+    label: Bureau score
+    expected_type: integer
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [bureau_score, bureau_scr, cibil, cibil_score, cibil_scr, credit_score, cic_score, crif_score, experian_score, equifax_score, score]
+
+  - id: income
+    label: Income
+    expected_type: amount
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    synonyms: [income, monthly_income, mthly_income, annual_income, net_income, gross_income, net_monthly_income, nmi, gmi, salary, net_salary, gross_salary, declared_income, assessed_income]
+
+  - id: occupation
+    label: Occupation
+    expected_type: category
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [occupation, occ, occupation_type, occupation_code, employment_type, emp_type, profession, nature_of_employment, customer_profile]
+
+  - id: gender
+    label: Gender
+    expected_type: category
+    core_credit_model: false
+    protected: true    # starting value, owner to confirm
+    leakage_suspect: false
+    multiple: false
+    pii_class: quasi_gender
+    synonyms: [gender, gender_code, gender_cd, sex]
+
+  - id: marital_status
+    label: Marital status
+    expected_type: category
+    core_credit_model: false
+    protected: true    # starting value, owner to confirm
+    leakage_suspect: false
+    multiple: false
+    synonyms: [marital_status, marital_sts, marital, maritalstatus, married]
+
+  - id: religion
+    label: Religion
+    expected_type: category
+    core_credit_model: false
+    protected: true    # starting value, owner to confirm
+    leakage_suspect: false
+    multiple: false
+    synonyms: [religion, religion_code, religion_cd]
+
+  - id: caste
+    label: Caste or social category
+    expected_type: category
+    core_credit_model: false
+    protected: true    # starting value, owner to confirm
+    leakage_suspect: false
+    multiple: false
+    synonyms: [caste, caste_category, caste_code, social_category, community, sc_st, sc_st_flag, sub_caste]
+
+  - id: date_of_birth
+    label: Date of birth
+    expected_type: date
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: quasi_dob
+    synonyms: [dob, d_o_b, date_of_birth, dateofbirth, birth_date, birth_dt, cust_dob, customer_dob, applicant_dob]
+
+  - id: mobile
+    label: Mobile number
+    expected_type: id
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: mobile
+    synonyms: [mobile, mobile_no, mobile_number, mob, mob_no, phone, phone_no, phone_number, contact_no, contact_number, cell, cell_no, alt_mobile, alternate_mobile, mobile1, mobile2, mobile_1, mobile_2, whatsapp_no, tel_no, telephone]
+
+  - id: email
+    label: Email
+    expected_type: text
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: email
+    synonyms: [email, email_id, emailid, e_mail, mail_id, email_address, email_addr]
+
+  - id: pan
+    label: PAN
+    expected_type: id
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: pan
+    synonyms: [pan, pan_no, pan_number, pan_card, pan_card_no, permanent_account_number]
+
+  - id: aadhaar
+    label: Aadhaar
+    expected_type: id
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: aadhaar
+    synonyms: [aadhaar, aadhaar_no, aadhaar_number, aadhaar_card_no, uid, uid_no, uidai, uidai_no]
+
+  - id: bank_account_number
+    label: Bank account number
+    expected_type: id
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: bank_account
+    synonyms: [account_no, account_number, acc_no, acct_no, ac_no, a_c_no, bank_account, bank_account_no, bank_account_number, bank_acc_no, sb_account_no, repayment_account_no, nach_account_no, beneficiary_account_no]
+
+  - id: ifsc
+    label: IFSC
+    expected_type: code
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: ifsc
+    synonyms: [ifsc, ifsc_code, ifsc_cd, ifs_code, bank_ifsc, branch_ifsc]
+
+  - id: name
+    label: Person name
+    expected_type: text
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: name
+    synonyms: [name, full_name, customer_name, cust_name, borrower_name, applicant_name, co_applicant_name, co_borrower_name, guarantor_name, father_name, fathers_name, mother_name, spouse_name, nominee_name, first_name, middle_name, last_name, surname, manager_name, rm_name, employee_name, officer_name, agent_name, collector_name]
+
+  - id: address
+    label: Address
+    expected_type: free_text
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: address
+    synonyms: [address, addr, address1, address2, address_1, address_2, address_line_1, address_line_2, residence_address, residential_address, permanent_address, current_address, office_address, communication_address, cust_address, customer_address]
+
+  - id: remarks
+    label: Remarks or notes
+    expected_type: free_text
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: true
+    pii_class: free_text
+    synonyms: [remarks, remark, comments, comment, notes, note, narration, description, feedback, collector_remarks, collection_remarks, call_notes, call_remarks, visit_remarks, field_remarks, agent_remarks]
+
+  - id: outcome
+    label: Outcome
+    expected_type: category
+    core_credit_model: false          # the outcome has its own gate
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [outcome, target, label, converted_flag, conversion_flag, default_flag, bad_flag, good_bad, gb_flag, churn_flag, churned_flag, topup_flag, top_up_flag, response_flag]
+
+  - id: reporting_date
+    label: Reporting or as-on date
+    expected_type: date
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    multiple: false
+    synonyms: [report_dt, report_date, reporting_date, as_on_date, as_of_date, mis_date, snapshot_date, cutoff_date, cut_off_date, data_date, position_date, month_end_date, extract_date]
+
+  - id: last_payment_date
+    label: Last payment date
+    expected_type: date
+    core_credit_model: false
+    protected: false
+    leakage_suspect: false
+    leakage_suspect_when_outcome: [defaulted]   # starting value, owner to confirm
+    multiple: false
+    synonyms: [last_payment_dt, last_payment_date, last_paid_date, last_paid_dt, last_receipt_date, last_collection_date, last_emi_paid_date, lpd]
+
+  - id: write_off_date
+    label: Write-off date
+    expected_type: date
+    core_credit_model: false
+    protected: false
+    leakage_suspect: true    # starting value, owner to confirm
+    multiple: false
+    synonyms: [writeoff_dt, writeoff_date, write_off_dt, write_off_date, wo_dt, wo_date, written_off_date, date_of_write_off]
+
+  - id: collection_status
+    label: Collection status
+    expected_type: category
+    core_credit_model: false
+    protected: false
+    leakage_suspect: true    # starting value, owner to confirm
+    multiple: false
+    synonyms: [collection_status, coll_status, collections_status, collection_stage, recovery_status, legal_status, delinquency_status]
+
+  - id: closure_date
+    label: Closure date
+    expected_type: date
+    core_credit_model: false
+    protected: false
+    leakage_suspect: true    # starting value, owner to confirm
+    multiple: false
+    synonyms: [closure_dt, closure_date, closed_date, closed_dt, close_dt, close_date, loan_closure_date, foreclosure_date, fc_date, date_of_closure]
+
+  - id: settlement_flag
+    label: Settlement flag
+    expected_type: boolean
+    core_credit_model: false
+    protected: false
+    leakage_suspect: true    # starting value, owner to confirm
+    multiple: false
+    synonyms: [settlement_flag, settled_flag, settlement, settlement_status, settled, ots, ots_flag, ots_status]

@@ -1,0 +1,246 @@
+# config/pii/recognisers.yaml
+# What PII detection looks for, and when a column is safe to show.
+# Every pattern must compile in Rust regex (Polars) and in Python `re`, and match the
+# same text in both. No lookaround, no back-references, no inline flags. Letter classes
+# are written out. `{B}` is an ASCII word boundary: the loader writes it as `(?-u:\b)`
+# for Polars and `(?a:\b)` for Python. With a plain `\b` the two engines disagree next to
+# Tamil or Devanagari text.
+version: 0.1.0
+
+scanner: native/v1
+
+column_rules:
+  # Starting values, owner to confirm.
+  tag_with_header_hint: 0.20      # (shape + damaged) / non-missing. The header names the class.
+  tag_without_header_hint: 0.90   # (valid + damaged) / non-missing. Value evidence alone.
+  min_non_null_without_hint: 20   # too few cells: tag only with a header hint
+  lookalike_min_shape_cells: 30
+  review_valid_share: 0.95        # under this share of valid cells, a tagged column asks for review
+  neighbour_ifsc_within_columns: 2
+  neighbour_account_share: 0.95
+  quasi_min_share: 0.80
+  quasi_value_only_share: 0.95    # no header says so: six-digit cells, or gender words
+
+clearing:
+  # Fail closed. A column is shown only when every rule below holds. A header can lie and
+  # no pattern can prove that content is safe, so only columns with a known quantity role
+  # are shown, and what is shown is coarse (see `statistics_min_cells`).
+  # Several values here have a limit written in code. The engine refuses a file that
+  # goes past one, so an edit cannot switch fail-closed off.
+  #
+  # Cells that may match a PII pattern in a cleared column. Zero, and the engine refuses
+  # any other value: one mobile number typed into an amount column says whose it is.
+  max_pattern_cells: 0
+  # May not list text, free_text, mixed or id.
+  clearable_types: [date, amount, integer, decimal, boolean, category, code]
+  # The only roles a cleared column may have: quantities, rates and counts of the loan,
+  # dates of the loan, flags and short categories of the product. The role must be
+  # confirmed by a person or be a suggestion of the band below. No role, no clearing, for
+  # every type. May not be empty, and may not name a role that expects an id or text, a
+  # PII role or a protected attribute. Borrower facts (income, bureau score, occupation)
+  # and places (branch, state) are not clearable in v0.1 (spec decision D27).
+  clearable_roles: [sanctioned_amount, disbursed_amount, outstanding_principal, total_outstanding, emi_amount, interest_rate, tenure, dpd, sanction_date, disbursal_date, maturity_date, reporting_date, last_payment_date, write_off_date, closure_date, settlement_flag, product, asset_classification, collection_status]
+  role_min_band: high             # the engine refuses any other band
+  category_max_distinct: 50
+  category_max_distinct_ratio: 0.05
+  # Dates this old are taken for dates of birth, whatever the header or the role says.
+  # May not be raised above 15.
+  birth_date_min_age_years: 15
+  # A date column where this share of the dates is that old is tagged as dates of birth.
+  birth_date_share: 0.50
+  # A column where this share of the cells is an old date is not cleared (`old_dates`).
+  # An 8-digit cell that reads as an old day, YYYYMMDD or DDMMYYYY, counts too.
+  # May not be raised above 0.02.
+  old_date_max_share: 0.02
+  # A cell with this many digits, once everything that is not a digit is taken out,
+  # blocks clearing (`long_digit_run`): a mobile written 9,87,65,01,234 is still a mobile.
+  # May not be raised above 10.
+  long_digit_run_min_digits: 10
+  # Numbers that are nearly all different and all of one length are ids, whatever the
+  # role (`id_like_numbers`). The same two numbers as the id rule of type inference.
+  # Neither may be raised.
+  id_like_distinct_ratio: 0.5
+  id_like_one_length_share: 0.9
+  # Fewer cells than this: no statistic, no top value and no check detail for the column.
+  # May not be lowered under 100.
+  statistics_min_cells: 100
+  # A header with one of these words is a protected attribute. Never cleared, and flagged.
+  # A core list is fixed in code (gender, sex, female, male, transgender, the religion,
+  # caste, marital and disability words). Words listed here are added to it. Emptying
+  # this list takes nothing away.
+  protected_header_words: [gender, sex, religion, caste, minority, marital, disability]
+
+text_scan:
+  classes: [email, pan, aadhaar, mobile, ifsc, bank_account]
+  # Equal spans: the first class in this list wins. A longer span always wins.
+  # 12 solid digits that start 91 and then 6 to 9 are a mobile with its country code,
+  # also when the Aadhaar checksum passes by chance.
+  priority: [email, pan, aadhaar_grouped, mobile, aadhaar_solid, ifsc, bank_account]
+  # An email is matched in a window around each `@`: this far back and this far on. The
+  # span then runs back to the white space before the token, however long the token is.
+  email_local_max_chars: 64
+  email_domain_max_chars: 255
+  # A cell longer than this, or with more `@` than this, is not scanned span by span. It
+  # is counted (`cells_too_long_to_scan`) and the column's suggested action becomes
+  # redact. Neither may be raised above 10000 and 50: one cell's cost must stay bounded.
+  max_cell_chars: 2000
+  max_at_signs_per_cell: 20
+
+classes:
+  pan:
+    label: PAN
+    kind: pattern
+    header_hints: [pan, pan card, pancard, permanent account number]
+    header_blocks: [flag, flg, status, verified, received, available, date, type, name, consent]
+    cell: '^[A-Za-z]{3}[ABCFGHJLPTabcfghjlpt][A-Za-z][0-9]{4}[A-Za-z]$'
+    text: '{B}[A-Za-z]{3}[ABCFGHJLPTabcfghjlpt][A-Za-z][0-9]{4}[A-Za-z]{B}'
+    validator: none
+    damaged:
+      # A PAN typed with spaces or hyphens inside it. Counted as damaged, never repaired.
+      inner_separators: '^[A-Za-z](?:[ \-]?[A-Za-z]){2}[ \-]?[ABCFGHJLPTabcfghjlpt][ \-]?[A-Za-z](?:[ \-]?[0-9]){4}[ \-]?[A-Za-z]$'
+    suggested_action: token
+
+  aadhaar:
+    label: Aadhaar
+    kind: pattern
+    header_hints: [aadhaar, uid, uidai]
+    header_blocks: [flag, flg, status, verified, consent, date, type, name]
+    cell: '^[2-9][0-9]{3}[ \-]?[0-9]{4}[ \-]?[0-9]{4}$'
+    text: '{B}[2-9][0-9]{3}[ \-]?[0-9]{4}[ \-]?[0-9]{4}{B}'
+    validator: verhoeff
+    checksum_share_min: 0.95        # no header hint: at or above this share it is Aadhaar
+    lookalike_checksum_share: 0.25  # no header hint: at or below this share it is not
+    damaged:
+      sci_notation: '^[0-9](?:\.[0-9]{1,14})?[Ee]\+11$'
+      float_suffix: '^[2-9][0-9]{11}\.0+$'
+    suggested_action: token
+
+  mobile:
+    label: Mobile
+    kind: pattern
+    header_hints: [mobile, phone, contact number, contact, cell, whatsapp, telephone]
+    header_blocks: [id, loan, account, cif, application, reference number, flag, flg, status, verified, dnd, name, person, date, type, email]
+    cell: '^(?:\(\+91\)[ \-]?|\+91[ \-]?|91[ \-]?|0[ \-]?)?[6-9](?:[0-9]{9}|[0-9]{4}[ .\-][0-9]{5}|[0-9]{2}[ .\-][0-9]{3}[ .\-][0-9]{4}|[0-9]{3}[ .\-][0-9]{3}[ .\-][0-9]{3})$'
+    text: '(?:\(\+91\)[ \-]?|\+91[ \-]?|{B}91[ \-]?|{B}0[ \-]?|{B})[6-9](?:[0-9]{9}|[0-9]{4}[ .\-][0-9]{5}|[0-9]{2}[ .\-][0-9]{3}[ .\-][0-9]{4}|[0-9]{3}[ .\-][0-9]{3}[ .\-][0-9]{3}){B}'
+    validator: none                 # the pattern itself asks for ten digits and a first digit of 6 to 9
+    leading_digits_needed: 3        # no header hint: this many of 6, 7, 8, 9 must each lead ...
+    leading_digit_share_each: 0.05  # ... this share of the cells. A serial run of ids does not.
+    damaged:
+      float_suffix: '^[6-9][0-9]{9}\.0+$'
+      sci_notation: '^9(?:\.[0-9]{1,14})?[Ee]\+11$'
+    suggested_action: token
+
+  email:
+    label: Email
+    kind: pattern
+    header_hints: [email, e mail, mail id, eml]
+    header_blocks: [flag, flg, status, verified, sent, date, consent]
+    cell: '^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$'
+    text: '{B}[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}{B}'
+    validator: none
+    damaged: {}
+    suggested_action: token
+
+  ifsc:
+    label: IFSC
+    kind: pattern
+    header_hints: [ifsc, ifs]
+    header_blocks: [flag, flg, status, verified]
+    # Shape only. No bank code list in v0.1 (spec row A13).
+    cell: '^[A-Za-z]{4}0[A-Za-z0-9]{6}$'
+    text: '{B}[A-Za-z]{4}0[A-Za-z0-9]{6}{B}'
+    validator: none
+    damaged: {}
+    suggested_action: partial       # keep the bank code, mask the branch
+
+  bank_account:
+    label: Bank account
+    kind: header_led
+    header_hints: [account, bank account, savings account, sb account]
+    header_blocks: [loan, lan, customer id, cif, mobile, phone, pin, amount, balance, type, status, flag, flg, name, holder, date, class, classification, closure, open, opening, manager, officer, ifsc, ifs, email, address]
+    # 9 to 18 digits. One space or hyphen between digits is how people write an account,
+    # so a spaced account is the same account and passes.
+    cell: '^[0-9](?:[ \-]?[0-9]){8,17}$'
+    # Inside free text an account is found only after a cue such as "a/c" (spec row A13).
+    # The digits are the group named id. Only they are the span.
+    text: '(?:[Aa]/[Cc]|{B}[Aa][Cc][Cc][Tt]|{B}[Aa]ccount|{B}[Aa][Cc])(?:[ .]?[Nn]o\.?|[ ]?[Nn]umber)?[ :#\-]{0,3}(?P<id>[0-9]{9,18}){B}'
+    validator: none
+    damaged:
+      sci_notation: '^[0-9](?:\.[0-9]{1,14})?[Ee]\+(?:0?[89]|1[0-7])$'
+      float_suffix: '^[0-9]{9,18}\.0+$'
+    suggested_action: token
+
+  name:
+    label: Name
+    kind: header_led
+    header_hints: [name, customer, client, beneficiary, payee, borrower, applicant, guarantor, nominee, father, mother, spouse, husband, wife, proprietor, director, partner name, contact person, account holder, joint holder, manager, leader, officer, executive, introducer, verifier, collector, agent, employee, staff, surname]
+    # A word of another class in the header is not listed here: that class is asked first.
+    header_blocks: [bank name, branch name, product name, scheme name, file name, user name, centre name, center name, group name, city, state, district, village, login, employer, emp, company, firm, dealer, builder, org, organisation, organization, vendor, supplier, id, number, code, date, amount, flag, flg, status, type, count, score, income, occupation, relation, relationship, age, limit, share]
+    name_cell: '^\p{L}[\p{L}\p{M} .''\-]{1,59}$'   # Polars only
+    min_name_shape_share: 0.80
+    avg_tokens_min: 1.2
+    avg_tokens_max: 5.0
+    max_digit_cell_share: 0.05
+    # No header to go by: tag, and ask for review.
+    shape_only_min_name_shape_share: 0.90
+    shape_only_avg_tokens_min: 1.8
+    shape_only_avg_tokens_max: 4.0
+    shape_only_min_distinct: 100
+    shape_only_min_distinct_ratio: 0.01
+    suggested_action: token
+
+  address:
+    label: Address
+    kind: header_led
+    header_hints: [address, add, residence, street, locality, landmark]
+    header_blocks: [email, e mail, ip, flag, flg, proof, type, verified, status, date, amount, add on]
+    max_typed_share: 0.50           # with a header hint: at most this share of numbers, dates and flags
+    keywords: [road, rd, street, st, nagar, colony, sector, flat, plot, door, near, opp, post, dist, village, lane, cross, main, layout, apartment, apt, floor, block, phase, salai, marg, chowk, bazaar, house, society, complex, tower, enclave, vihar, puram, pet, peth, gali, building, bldg, extension, extn, stage, town, taluk, tehsil, mandal, residency, garden, park, wing, ward, behind, opposite]
+    # No header hint: the cells themselves must read like addresses.
+    shape_only_min_avg_tokens: 4.0
+    shape_only_min_avg_chars: 15
+    shape_only_min_keyword_or_pin_share: 0.50
+    shape_only_min_digit_cell_share: 0.30
+    suggested_action: redact
+
+  free_text:
+    label: Free text
+    kind: free_text
+    header_hints: [remarks, remark, rmk, comments, comment, notes, note, narration, description, feedback, observation, follow up, disposition, call summary, free text]
+    header_blocks: [flag, flg, date, type, code, status]
+    min_avg_tokens: 3.0
+    min_avg_chars: 15
+    flags: [may_hold_names]
+    suggested_action: replace_found  # spec decision D15
+
+  mixed:
+    label: Mixed content
+    kind: mixed
+    header_hints: []
+    header_blocks: []
+    flags: [may_hold_names]
+    suggested_action: replace_found
+
+  quasi_dob:
+    label: Date of birth
+    kind: quasi
+    header_hints: [dob, d o b, date birth, birth date, birth, birthdate, dateofbirth]
+    header_blocks: [flag, flg, proof, place]
+    suggested_action: keep           # flag only (spec decision D21)
+
+  quasi_pin_code:
+    label: PIN code
+    kind: quasi
+    header_hints: [pin, pincode, pin code, postal code, post code, postcode, zip, zipcode]
+    header_blocks: [flag, flg, atm, set, change]
+    cell: '^[1-9][0-9]{5}$'
+    in_text: '{B}[1-9][0-9]{5}{B}'
+    suggested_action: keep
+
+  quasi_gender:
+    label: Gender
+    kind: quasi
+    header_hints: [gender, sex]
+    header_blocks: [flag, flg]
+    domain: [m, f, male, female, t, transgender, o, other, others, tg]
+    suggested_action: keep

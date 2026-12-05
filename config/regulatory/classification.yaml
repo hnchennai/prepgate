@@ -1,0 +1,87 @@
+version: 0.1.0
+
+# Sensitivity tier of each column for section 3 of the evidence pack (spec section 9,
+# RBI draft para 52 to 55). Starting values, owner to confirm.
+#
+# How a column gets its tier, first rule that applies (fix round 1, S5):
+# 1. It is a protected attribute (`protected_tier`), whatever its class.
+# 2. Its PII class (`by_class`), detected or confirmed.
+# 3. Its role (`by_role`): the role a person confirmed, or else the engine's suggestion
+#    in the high band, the same rule the checks use.
+# 4. Otherwise `default_tier`: the engine cannot tell, so it fails closed to the most
+#    sensitive tier.
+# Business and customer criticality (para 53) are left blank for the data owner.
+
+tiers:
+  - id: restricted
+    label: Restricted
+    meaning: Identifies a person, may name one, is a protected attribute, or was not classified by the engine.
+  - id: confidential
+    label: Confidential
+    meaning: About a borrower or a loan.
+  - id: internal
+    label: Internal
+    meaning: A loan or portfolio fact that names no person.
+
+by_class:
+  pan: restricted
+  aadhaar: restricted
+  mobile: restricted
+  email: restricted
+  bank_account: restricted
+  name: restricted
+  address: restricted
+  free_text: restricted
+  mixed: restricted
+  ifsc: confidential
+  quasi_dob: confidential
+  quasi_pin_code: confidential
+  quasi_gender: confidential
+
+protected_tier: restricted
+
+by_role:
+  pan: restricted
+  aadhaar: restricted
+  mobile: restricted
+  email: restricted
+  bank_account_number: restricted
+  name: restricted
+  address: restricted
+  gender: restricted
+  marital_status: restricted
+  religion: restricted
+  caste: restricted
+  ifsc: confidential
+  customer_id: confidential
+  loan_id: confidential
+  income: confidential
+  bureau_score: confidential
+  occupation: confidential
+  date_of_birth: confidential
+  pin_code: confidential
+  remarks: restricted
+  product: internal
+  sanction_date: internal
+  disbursal_date: internal
+  maturity_date: internal
+  sanctioned_amount: internal
+  disbursed_amount: internal
+  outstanding_principal: internal
+  total_outstanding: internal
+  interest_rate: internal
+  tenure: internal
+  emi_amount: internal
+  dpd: internal
+  asset_classification: internal
+  branch: internal
+  state: internal
+  outcome: internal
+  reporting_date: internal
+  last_payment_date: internal
+  write_off_date: internal
+  collection_status: internal
+  closure_date: internal
+  settlement_flag: internal
+
+default_tier: restricted

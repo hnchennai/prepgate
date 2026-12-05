@@ -1,0 +1,105 @@
+# config/ingest/ingest.yaml
+# Limits and layout rules for reading an uploaded file. Read by the ingest step only.
+version: 0.1.0
+
+caps:
+  max_bytes: 52428800          # 50 MB, spec section 4
+  max_rows: 500000             # data rows, spec section 4
+  max_columns: 1000
+  # Cells of the grid the engine builds: rows times columns, blank cells included.
+  # Starting values, owner to confirm.
+  max_cells:
+    csv: 25000000
+    xlsx: 10000000
+  max_unpacked_mb: 512         # XLSX: total size of the unzipped parts
+
+csv:
+  # Tried when the file has no byte order mark and is not valid UTF-8. Python codec names.
+  fallback_encodings: [windows-1252]
+  # Tried in this order. The name goes to lineage, the character is what is split on.
+  delimiters:
+    comma: ","
+    semicolon: ";"
+    tab: "\t"
+    pipe: "|"
+  sniff_records: 50
+  quote_char: "\""
+
+# XLSX guards. They run on the zipped parts before the reader opens the workbook, so
+# that no file that passes them can make the engine use more than 3 GB. The measured
+# worst cases are in engine/README.md. Starting values, owner to confirm.
+xlsx:
+  chunk_rows: 20000
+  chunk_cells: 1000000         # a chunk is this many cells at most, however wide the sheet
+  max_shared_strings: 5000000  # items in the shared-strings part. Each costs 24 bytes when empty
+  max_shared_strings_mb: 128   # unpacked size of the shared-strings part
+  max_text_mb: 128             # text of all cells of the chosen sheet, written out
+  max_merged_ranges: 100000    # each costs about 230 bytes
+  max_meta_part_mb: 8          # workbook.xml, its relationships and styles.xml, each
+  # Members of the zip file. A real workbook has a few dozen. Each member costs both zip
+  # readers about 2 KB to list, whether it holds anything or not.
+  max_zip_entries: 10000
+
+structure:
+  header_scan_rows: 30
+  header_fill_min: 0.7         # share of the grid width a header row must fill
+  label_share_min: 0.8         # share of the filled header cells that must look like labels
+  # Share of the header cells that must be made of words of the role dictionary and
+  # nothing else (config/dictionary/loan_tape.yaml), read the way the role matcher reads
+  # a header: cust_nm and "Loan ID" count, a branch name ending in "Branch" does not.
+  # Starting value, owner to confirm. The two lowest shares of a synthetic fixture are
+  # 0.375 and 0.387, so 0.40 would refuse two real-looking tapes.
+  header_word_share_min: 0.35
+  # A file with fewer data rows than this under its header gives the recurrence test
+  # below nothing to compare with, so its header row needs the higher share.
+  # Starting values, owner to confirm.
+  small_file_data_rows: 10
+  small_file_header_word_share_min: 0.60
+  # Placeholder headers say nothing either way. A cell that is this pattern and nothing
+  # else, in any letter case, is on neither side of the share above.
+  placeholder_header_pattern: '(col|column|field|unnamed|udf)[ _.:-]*[0-9]{1,4}'
+  # A real header cell does not come back as a value in its own column. Each header cell
+  # is compared with this many data rows. The row is data, and the file is refused, when
+  # this many cells recur or this share of the filled header cells does.
+  header_recurrence_scan_rows: 1000
+  header_recurrence_cells_min: 2
+  header_recurrence_share_min: 0.20
+  # A full row of group labels above the real header repeats its labels. A row counts as
+  # such a band only when its distinct labels are at most this share of its filled cells.
+  band_distinct_share_max: 0.5
+  foot_scan_rows: 5
+  total_keywords: [total, totals, grand total, sub total, subtotal, sum, count]
+  sparse_fill_max: 0.5         # share of the usual number of filled cells
+  sum_tolerance: 0.5           # absolute, in the column's units
+  # Title and band rows above the header. leave_out: not loaded, counted in lineage.
+  # refuse: the file is refused. Starting value, owner to confirm.
+  preamble_policy: leave_out
+
+# A header cell is shown only if it passes every line here. The digit count and the
+# patterns are tested on the cell with everything but letters and digits removed and
+# case folded, so a space, a hyphen or lower case hides nothing.
+header_safety:
+  max_chars: 64
+  max_digits: 4                # in the whole cell, not per run
+  forbid_chars: ["@"]
+  forbid_patterns:
+    # Searched for anywhere in the folded cell. A PAN as it is issued: the fourth letter
+    # names the holder type. Found however the cell is spaced.
+    anywhere:
+      pan: '[a-z]{3}[abcfghjlpt][a-z][0-9]{4}[a-z]'
+    # Searched for anywhere in the folded cell, with a break kept where a separator stood
+    # between two digits. The PAN shape with its four digits written together. Without the
+    # break, bucket_31_60_days would read as five letters, four digits and a letter.
+    anywhere_digits_together:
+      pan_shape: '[a-z]{5}[0-9]{4}[a-z]'
+    # Must be the whole folded cell. Searched for anywhere, this one took the day bucket
+    # overdue_0_30_days for an IFSC. An IFSC with a mostly numeric branch part is already
+    # over max_digits.
+    whole_cell:
+      ifsc: '[a-z]{4}0[a-z0-9]{6}'
+
+run_inputs:
+  max_text_chars: 120          # dataset name, source system, owner
+  max_use_cases: 8
+  outcome_meanings: [converted, churned, topped_up, defaulted, other]
+  use_cases: [credit_model, rag_llm, collections_bot]

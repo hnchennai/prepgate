@@ -1,0 +1,47 @@
+# config/pii/masking.yaml
+# How the mask step writes a masked cell (spec decisions D2, D17, D18, D19).
+# Masking is one way. There is no setting here, and no code, that turns a token back.
+version: 0.1.0
+
+tokens:
+  # token = PREFIX "_" + the first `length` characters of
+  # lower(base32(HMAC-SHA256(workspace key, scheme 0x00 workspace id 0x00 class 0x00 value))).
+  # The value is normalised per class first, so one ID in two spellings gets one token.
+  scheme: prepgate/token/v1
+  # May not be set under 12 (spec decision D19). The engine refuses a lower value.
+  length: 12
+  # A cell of a PII column that does not validate: PREFIX "_" marker "_" token (D17).
+  invalid_marker: INVALID
+  prefixes:
+    pan: PAN
+    aadhaar: AAD
+    mobile: MOB
+    email: EML
+    bank_account: ACC
+    ifsc: IFS
+    name: NAM
+    address: ADR
+
+# One fixed string. It gives away no length.
+redact_marker: "[REDACTED]"
+
+# IFSC keeps the four-letter bank code and the zero. The branch is masked: HDFC0******.
+partial:
+  ifsc: {keep_first: 5, mask_char: "*"}
+
+keep_reason:
+  # Longer reasons are refused. May not be set above 200.
+  max_chars: 200
+
+# What the export does when the engine is unsure. Principle: it hides.
+# The three values below are starting values. Owner to confirm (spec D33, D34, D35).
+unsure:
+  # D33. No column is exempt from the residual scan. In a column that is not masked as a
+  # whole, each cell the scan hits is redacted. At or above this share of hit cells the
+  # whole column is redacted and flagged for review: it is probably a missed PII column.
+  redact_column_share: 0.20   # owner to confirm
+  # D34. A text column the engine could not classify. `redact` or `keep`.
+  unclassified_text_action: redact   # owner to confirm
+  # D35. A column of mixed content. `redact` or `replace_found`.
+  mixed_action: redact   # owner to confirm
+

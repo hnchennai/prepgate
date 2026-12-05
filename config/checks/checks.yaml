@@ -1,0 +1,674 @@
+# config/checks/checks.yaml
+# The check catalogue. Every check here runs on every Inspect and reports
+# id, column, count, denominator and pass share. A check that cannot run says why.
+#
+# Keys per check
+#   id          stable id, never reused
+#   name        short plain name
+#   dimension   completeness | consistency | timeliness | validity   (RBI draft, para 15)
+#               structure | uniqueness | outliers                    (PrepGate's own)
+#   family      finer grouping for the screen and the pack
+#   unit        what one count is: cell | row | column | file
+#   measures    what is counted as a failure
+#   pass_share  the formula, for the reader. count = failures, denominator = units examined
+#   severity    default only: gate_candidate | warning | info. Gates and weights live in config/readiness/.
+#   roles       column roles the check needs. all_of must all be mapped. any_of: runs once per mapped role.
+#   applies_to  file         one finding for the file
+#               all_columns  one finding per column the header names
+#               roles        one finding per column (or column group) mapped to the roles
+#               types        one finding per column whose type is in `types`,
+#                            plus every column mapped to a role in roles.any_of.
+#                            A column with a role is typed by the role's expected type,
+#                            else by the type the profile inferred.
+#   params      the check's own settings. The engine refuses a missing or an unknown key.
+#   slice       2a or 3a. The eight entries marked 3a need PII classes or the PII normalisers.
+#               They have no code yet and report status not_run, reason not_built.
+#   origin      spec-5 (section 5 bullet) | spec-8 (needed by a gate in section 8) | design
+#
+# The role dictionary says which suggestions a check may use: matching.min_band_for_checks
+# in config/dictionary/loan_tape.yaml. Null markers, date formats and number grouping
+# patterns are in config/parsing/parsing.yaml. Total rows, title rows and header safety
+# are found at ingest, by the rules in config/ingest/ingest.yaml.
+#
+# Rows that ingest flags as totals are left out of every row and cell count (spec
+# decision D29). In a pass_share formula below, data_rows then means the data rows less
+# those rows. STR-004 is the one check that counts over all data rows. Version 0.1.1.
+version: 0.1.1
+
+defaults:
+  sample_rows: 20              # row numbers kept per finding. 0 turns them off. Starting value, owner to confirm.
+  pass_share_decimals: 6
+
+# Read by CI only: how close the heuristic checks must come to the generator's manifest.
+# Every other check must equal the manifest exactly. Starting values, owner to confirm.
+manifest_comparison:
+  heuristic:
+    STR-004: {recall_min: 0.95, precision_min: 0.95}
+    EXD-002: {recall_min: 0.95, precision_min: 0.95}
+    EXD-003: {recall_min: 0.95, precision_min: 0.95}
+    OUT-001: {recall_min: 0.95}  # no precision floor: a natural tail may be flagged
+
+checks:
+  # ---------------------------------------------------------------- structure
+  - id: STR-001
+    name: Blank headers
+    dimension: structure
+    family: structure
+    unit: column
+    measures: Columns whose header cell is empty after trimming.
+    pass_share: "1 - count / header_columns"
+    severity: warning
+    applies_to: file
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: STR-002
+    name: Duplicate headers
+    dimension: structure
+    family: structure
+    unit: column
+    measures: Columns whose header repeats an earlier header. Compared after trimming and lower-casing. The first one is not counted.
+    pass_share: "1 - count / header_columns"
+    severity: warning
+    applies_to: file
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: STR-003
+    name: Empty columns
+    dimension: structure
+    family: structure
+    unit: column
+    measures: Columns where every data cell is empty or a null marker.
+    pass_share: "1 - count / header_columns"
+    severity: info
+    applies_to: file
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: STR-004
+    name: Total rows at the foot
+    dimension: structure
+    family: structure
+    unit: row
+    measures: Rows among the last non-blank rows that look like totals. A total keyword in a cell, or a sparse row whose amount cell equals the sum of the column above it. The rows stay in the dataset.
+    pass_share: "1 - count / data_rows"
+    severity: warning
+    applies_to: file
+    roles: {}
+    params: {}                   # found at ingest: config/ingest/ingest.yaml, structure
+    slice: 2a
+    origin: spec-5
+
+  - id: STR-005
+    name: Merged or multi-row header
+    dimension: structure
+    family: structure
+    unit: file
+    measures: Rows above the header row (titles, merged bands) and merged cells anywhere in the sheet. Count is the number of such rows plus merged ranges. The rows are left out of the dataset.
+    pass_share: "1 if count == 0 else 0"
+    severity: warning
+    applies_to: file
+    roles: {}
+    params: {}                   # found at ingest: config/ingest/ingest.yaml, structure
+    slice: 2a
+    origin: spec-5
+
+  - id: STR-006
+    name: Multiple sheets
+    dimension: structure
+    family: structure
+    unit: file
+    measures: Worksheets in the workbook other than the one chosen. Count is the number of other worksheets.
+    pass_share: "1 if count == 0 else 0"
+    severity: info
+    applies_to: file
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: STR-007
+    name: Rows with the wrong number of fields
+    dimension: structure
+    family: structure
+    unit: row
+    measures: CSV records with more or fewer fields than the header row. Extra fields are kept in extra unnamed columns. XLSX files always pass.
+    pass_share: "1 - count / data_rows"
+    severity: warning
+    applies_to: file
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: design
+
+  - id: STR-008
+    name: Header cells that look like data
+    dimension: structure
+    family: structure
+    unit: file
+    measures: Header cells that fail the label safety test. Count is the number of header cells replaced by a position name.
+    pass_share: "1 if count == 0 else 0"
+    severity: warning
+    applies_to: file
+    roles: {}
+    params: {}                   # found at ingest: config/ingest/ingest.yaml, header_safety
+    slice: 2a
+    origin: design
+
+  # ------------------------------------------------------------- completeness
+  - id: CMP-001
+    name: Missing values
+    dimension: completeness
+    family: nulls
+    unit: cell
+    measures: Cells that are empty, blank after trimming, or a null marker. One finding per column.
+    pass_share: "1 - count / data_rows"
+    severity: gate_candidate     # core fields 95% filled, DPD and outstanding 98% filled (section 8)
+    applies_to: all_columns
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: CMP-002
+    name: Null markers
+    dimension: completeness
+    family: nulls
+    unit: cell
+    measures: Cells that hold a null marker such as NA, -, NULL. A subset of CMP-001. Standardising unifies them.
+    pass_share: "1 - count / data_rows"
+    severity: warning
+    applies_to: all_columns
+    roles: {}
+    params: {}                   # the marker list is shared with standardise: config/parsing/parsing.yaml
+    slice: 2a
+    origin: spec-5
+
+  - id: CMP-003
+    name: Outcome filled
+    dimension: completeness
+    family: outcome
+    unit: cell
+    measures: Missing cells in the column named as the outcome. Not run when no outcome is named.
+    pass_share: "1 - count / data_rows"
+    severity: gate_candidate     # 99% filled (section 8)
+    applies_to: roles
+    roles: {all_of: [outcome]}
+    params: {}
+    slice: 2a
+    origin: spec-8
+
+  # --------------------------------------------------------------- uniqueness
+  - id: UNQ-001
+    name: Exact duplicate rows
+    dimension: uniqueness
+    family: duplicates
+    unit: row
+    measures: Rows equal to an earlier row in every column, compared after trimming. The first one is not counted.
+    pass_share: "1 - count / data_rows"
+    severity: warning
+    applies_to: file
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: UNQ-002
+    name: Duplicate loan keys
+    dimension: uniqueness
+    family: duplicates
+    unit: row
+    measures: Rows whose loan id repeats an earlier row's loan id, compared after trimming and upper-casing. Rows with a missing loan id are left to CMP-001.
+    pass_share: "1 - count / rows_with_loan_id"
+    severity: gate_candidate     # 0.5% or fewer duplicates (section 8)
+    applies_to: roles
+    roles: {all_of: [loan_id]}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: UNQ-003
+    name: Mobile shared across borrowers
+    dimension: uniqueness
+    family: duplicates
+    unit: row
+    measures: Rows whose mobile number, normalised to its ten digits, appears under more than one customer id. Rows with no valid mobile or no customer id are left out.
+    pass_share: "1 - count / rows_with_valid_mobile_and_customer_id"
+    severity: gate_candidate     # 2% or less (section 8, collections)
+    applies_to: roles
+    roles: {all_of: [mobile, customer_id]}
+    params: {}
+    slice: 3a                    # built in slice 3a-1, with the patterns of config/pii/recognisers.yaml
+    origin: spec-8
+
+  # ----------------------------------------------------------------- validity
+  - id: VAL-001
+    name: Type conformance
+    dimension: validity
+    family: types
+    unit: cell
+    measures: Non-missing cells that do not fit the column's type. The type is the role's expected type, else the inferred type. A number column takes any number the engine reads. A category or text column has no cell test and passes.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: all_columns
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: VAL-002
+    name: Date parsing
+    dimension: validity
+    family: parsing
+    unit: cell
+    measures: Non-missing cells in a date column that match none of the configured date formats, or name a day that does not exist. Dates are read day first.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: types
+    types: [date]
+    roles: {any_of: [sanction_date, disbursal_date, maturity_date, date_of_birth, reporting_date, last_payment_date, write_off_date, closure_date]}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: VAL-003
+    name: Number parsing
+    dimension: validity
+    family: parsing
+    unit: cell
+    measures: Non-missing cells in a number or amount column that do not parse as a number.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: types
+    types: [integer, decimal, amount, number]
+    roles: {any_of: [sanctioned_amount, disbursed_amount, outstanding_principal, total_outstanding, emi_amount, income, interest_rate, tenure, dpd, bureau_score]}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  - id: VAL-004
+    name: Mixed date formats
+    dimension: validity
+    family: parsing
+    unit: cell
+    measures: Parsed date cells written in a format other than the column's most common format.
+    pass_share: "1 - count / parsed_date_cells"
+    severity: info
+    applies_to: types
+    types: [date]
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: spec-5              # section 7 plants mixed date styles
+
+  - id: VAL-005
+    name: Ambiguous dates
+    dimension: validity
+    family: parsing
+    unit: cell
+    measures: Parsed date cells with a two-digit year. Also every cell in a numeric day and month format, in a column whose order is in doubt. The order is in doubt when the column holds cells readable only as month first, or holds no cell with a day above 12.
+    pass_share: "1 - count / parsed_date_cells"
+    severity: info
+    applies_to: types
+    types: [date]
+    roles: {}
+    params: {}
+    slice: 2a
+    origin: design
+
+  - id: VAL-010
+    name: Interest rate in range
+    dimension: validity
+    family: domain
+    unit: cell
+    measures: Parsed interest rate cells below min or above max. A column whose rates are all at fraction_max or below is flagged as a possible fraction, as information.
+    pass_share: "1 - count / parsed_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [interest_rate]}
+    params:
+      min: 0                     # percent a year, inclusive (section 5)
+      max: 60                    # percent a year, inclusive (section 5)
+      fraction_max: 1            # starting value, owner to confirm
+    slice: 2a
+    origin: spec-5
+
+  - id: VAL-011
+    name: Tenure above zero
+    dimension: validity
+    family: domain
+    unit: cell
+    measures: Parsed tenure cells that are zero or negative.
+    pass_share: "1 - count / parsed_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [tenure]}
+    params:
+      min_exclusive: 0           # section 5
+    slice: 2a
+    origin: spec-5
+
+  - id: VAL-012
+    name: DPD not negative
+    dimension: validity
+    family: domain
+    unit: cell
+    measures: Parsed DPD cells below zero.
+    pass_share: "1 - count / parsed_cells"
+    severity: gate_candidate     # collections gate (section 8)
+    applies_to: roles
+    roles: {all_of: [dpd]}
+    params:
+      min: 0                     # section 5
+    slice: 2a
+    origin: spec-5
+
+  - id: VAL-013
+    name: Outstanding amount not negative
+    dimension: validity
+    family: domain
+    unit: cell
+    measures: Parsed outstanding amount cells below zero. One finding per mapped role.
+    pass_share: "1 - count / parsed_cells"
+    severity: gate_candidate     # collections gate (section 8)
+    applies_to: roles
+    roles: {any_of: [outstanding_principal, total_outstanding]}
+    params:
+      min: 0
+    slice: 2a
+    origin: spec-8
+
+  - id: VAL-020
+    name: PAN format
+    dimension: validity
+    family: id_format
+    unit: cell
+    measures: Non-missing cells in a PAN column that fail the PAN pattern.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [pan]}
+    params: {}
+    slice: 3a
+    origin: spec-5
+
+  - id: VAL-021
+    name: Aadhaar format
+    dimension: validity
+    family: id_format
+    unit: cell
+    measures: Non-missing cells in an Aadhaar column that fail length, first digit or checksum.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [aadhaar]}
+    params: {}
+    slice: 3a
+    origin: spec-5
+
+  - id: VAL-022
+    name: Mobile format
+    dimension: validity
+    family: id_format
+    unit: cell
+    measures: Non-missing cells in a mobile column that are not a valid Indian mobile number.
+    pass_share: "1 - count / non_missing_cells"
+    severity: gate_candidate     # 90% valid (section 8, collections)
+    applies_to: roles
+    roles: {all_of: [mobile]}
+    params: {}
+    slice: 3a
+    origin: spec-5
+
+  - id: VAL-023
+    name: Email format
+    dimension: validity
+    family: id_format
+    unit: cell
+    measures: Non-missing cells in an email column that fail the email pattern.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [email]}
+    params: {}
+    slice: 3a
+    origin: spec-5
+
+  - id: VAL-024
+    name: IFSC format
+    dimension: validity
+    family: id_format
+    unit: cell
+    measures: Non-missing cells in an IFSC column that fail the IFSC pattern.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [ifsc]}
+    params: {}
+    slice: 3a
+    origin: spec-5
+
+  - id: VAL-025
+    name: Bank account number format
+    dimension: validity
+    family: id_format
+    unit: cell
+    measures: Non-missing cells in a bank account column that are not 9 to 18 digits. One space or hyphen between digits is allowed.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [bank_account_number]}
+    params: {}
+    slice: 3a
+    origin: spec-5
+
+  - id: VAL-026
+    name: PIN code format
+    dimension: validity
+    family: id_format
+    unit: cell
+    measures: Non-missing cells in a PIN code column that are not six digits with a first digit of 1 to 9.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [pin_code]}
+    params: {}
+    slice: 3a
+    origin: spec-5
+
+  - id: VAL-030
+    name: Outcome has both classes
+    dimension: validity
+    family: outcome
+    unit: column
+    measures: The outcome column does not hold exactly the required number of distinct values. Compared after trimming and lower-casing. Count is 0 or 1.
+    pass_share: "1 if distinct_classes == classes_required else 0"
+    severity: gate_candidate     # both classes present (section 8)
+    applies_to: roles
+    roles: {all_of: [outcome]}
+    params:
+      classes_required: 2
+    slice: 2a
+    origin: spec-8
+
+  # -------------------------------------------------------------- consistency
+  - id: CON-001
+    name: Sanction date not after disbursal date
+    dimension: consistency
+    family: date_order
+    unit: row
+    measures: Rows where both dates parse and the sanction date is after the disbursal date.
+    pass_share: "1 - count / rows_with_both"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [sanction_date, disbursal_date]}
+    params:
+      allow_equal: true          # starting value, owner to confirm. Same-day sanction and disbursal passes.
+    slice: 2a
+    origin: spec-5
+
+  - id: CON-002
+    name: Disbursal date before maturity date
+    dimension: consistency
+    family: date_order
+    unit: row
+    measures: Rows where both dates parse and the disbursal date is not before the maturity date.
+    pass_share: "1 - count / rows_with_both"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [disbursal_date, maturity_date]}
+    params:
+      allow_equal: false         # starting value, owner to confirm. Disbursal is strictly before maturity.
+    slice: 2a
+    origin: spec-5
+
+  - id: CON-003
+    name: Disbursed amount not above sanctioned amount
+    dimension: consistency
+    family: amount_order
+    unit: row
+    measures: Rows where both amounts parse and the disbursed amount is above the sanctioned amount by more than the tolerance.
+    pass_share: "1 - count / rows_with_both"
+    severity: warning
+    applies_to: roles
+    roles: {all_of: [disbursed_amount, sanctioned_amount]}
+    params:
+      tolerance: 0               # in the column's units
+    slice: 2a
+    origin: spec-5
+
+  # ------------------------------------------------------------- Excel damage
+  - id: EXD-001
+    name: IDs in scientific notation
+    dimension: validity
+    family: excel_damage
+    unit: cell
+    measures: Cells in an id or code column written like 4.12346E+11. In XLSX, also id cells stored as a number with xlsx_numeric_min_digits or more digits, which Excel's General format shows that way. Nothing is repaired.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: types
+    types: [id, code, text, mixed]
+    roles: {any_of: [loan_id, customer_id, aadhaar, mobile, bank_account_number, pan, pin_code, ifsc]}
+    params:
+      scientific_pattern: '^[+-]?\d(?:\.\d+)?[eE]\+\d{1,3}$'
+      xlsx_numeric_min_digits: 12
+    slice: 2a
+    origin: spec-5
+
+  - id: EXD-002
+    name: Lost leading zeros
+    dimension: validity
+    family: excel_damage
+    unit: cell
+    measures: All-digit cells shorter than the column's usual length by 1 to max_missing_digits, in an id or code column where at least modal_share_min of cells share one length. In XLSX, also id cells stored as a number and shorter than that length.
+    pass_share: "1 - count / non_missing_cells"
+    severity: warning
+    applies_to: types
+    types: [id, code]
+    roles: {any_of: [loan_id, customer_id, aadhaar, mobile, bank_account_number, pin_code, branch]}
+    params:
+      modal_share_min: 0.90      # starting value, owner to confirm
+      max_missing_digits: 3      # starting value, owner to confirm
+    slice: 2a
+    origin: spec-5
+
+  - id: EXD-003
+    name: 15-digit truncation
+    dimension: validity
+    family: excel_damage
+    unit: cell
+    measures: All-digit cells of 16 or more digits whose digits after the 15th are all zero. Excel keeps 15 significant digits. A 16-digit cell counts only when at least length_16_min_share of the column's 16-digit cells end in zero, because one in ten does by chance.
+    pass_share: "1 - count / cells_with_16_or_more_digits"
+    severity: warning
+    applies_to: types
+    types: [id, code, integer]
+    roles: {any_of: [bank_account_number, loan_id, customer_id]}
+    params:
+      significant_digits: 15
+      length_16_min_share: 0.30  # starting value, owner to confirm
+    slice: 2a
+    origin: spec-5
+
+  - id: EXD-004
+    name: Lakh commas stored as text
+    dimension: validity
+    family: excel_damage
+    unit: cell
+    measures: Cells in an amount column written with grouping commas, Indian (1,00,000) or Western (100,000). They are text, not numbers. Standardising parses them.
+    pass_share: "1 - count / non_missing_cells"
+    severity: info
+    applies_to: types
+    types: [amount, integer, decimal, number]
+    roles: {any_of: [sanctioned_amount, disbursed_amount, outstanding_principal, total_outstanding, emi_amount, income]}
+    params: {}
+    slice: 2a
+    origin: spec-5
+
+  # ----------------------------------------------------------------- outliers
+  - id: OUT-001
+    name: Amount outliers
+    dimension: outliers
+    family: outliers
+    unit: cell
+    measures: Positive amount cells whose natural log is more than k robust deviations from the column median. Robust deviation is mad_scale x median absolute deviation. For review only.
+    pass_share: "1 - count / positive_parsed_cells"
+    severity: info               # light weight in the score (section 5)
+    applies_to: roles
+    roles: {any_of: [sanctioned_amount, disbursed_amount, outstanding_principal, total_outstanding, emi_amount, income]}
+    params:
+      k: 3.5                     # starting value, owner to confirm
+      mad_scale: 1.4826
+      min_positive_values: 30    # below this the check is not evaluable
+    slice: 2a
+    origin: spec-5
+
+  # --------------------------------------------------------------- timeliness
+  - id: TIM-001
+    name: Latest date against the as-of date
+    dimension: timeliness
+    family: freshness
+    unit: column
+    measures: The latest parsed date across the freshness roles is more than max_lag_days before the as-of date, or after it. One finding for the mapped roles together. Count is 0 or 1.
+    pass_share: "1 if 0 <= as_of - latest_date <= max_lag_days else 0"
+    severity: warning
+    applies_to: roles
+    roles: {any_of: [reporting_date, last_payment_date, disbursal_date, sanction_date]}
+    params:
+      max_lag_days: 45           # starting value, owner to confirm
+    slice: 2a
+    origin: spec-5
+
+  - id: TIM-002
+    name: Dates after the as-of date
+    dimension: timeliness
+    family: freshness
+    unit: cell
+    measures: Parsed date cells later than the as-of date, in roles that cannot be in the future.
+    pass_share: "1 - count / parsed_date_cells"
+    severity: warning
+    applies_to: roles
+    roles: {any_of: [reporting_date, last_payment_date, disbursal_date, sanction_date, date_of_birth, write_off_date, closure_date]}
+    params: {}
+    slice: 2a
+    origin: design
+
+  - id: TIM-003
+    name: Gaps in monthly coverage
+    dimension: timeliness
+    family: coverage
+    unit: column
+    measures: Calendar months with no row, inside the month window from the 5th to the 95th percentile of the coverage date. Count is the number of empty months in the window. Denominator is the number of months in the window, written only for a column that PII detection has cleared and that holds 100 dates or more.
+    pass_share: "1 - count / months_in_window"
+    severity: warning
+    applies_to: roles
+    roles: {any_of: [disbursal_date]}
+    params: {}
+    slice: 2a
+    origin: spec-5

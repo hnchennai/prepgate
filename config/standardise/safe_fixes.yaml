@@ -1,0 +1,35 @@
+# config/standardise/safe_fixes.yaml
+# The safe fixes of the standardise step (spec decision D6). Switches only.
+# The lists a fix works from live elsewhere and are not repeated here:
+# null markers, date formats, currency marks and grouping patterns are in
+# `config/parsing/parsing.yaml`.
+# A fix changes how a value is written, never what it says. No fix drops a row, fills a
+# missing value or touches an ID column.
+version: 0.1.0
+
+fixes:
+  # Remove white space at both ends of every cell.
+  trim: true
+  # A cell that is a null marker, or blank, becomes an empty cell.
+  nulls: true
+  # Rewrite a date as YYYY-MM-DD. Day and month as numbers are rewritten only when the
+  # column itself proves day first. A two-digit year and a date with a time are left.
+  dates: true
+  # Take grouping commas and a currency mark out of a number. Digits stay as written.
+  numbers: true
+  # Columns with a confirmed code role: one space between words, upper case.
+  codes: true
+
+# What a removed currency mark means. Written to `columns.json` as the column's unit.
+currency_unit: INR
+# A currency mark sets the column's unit only when at least this share of its numbers
+# carries one. Under it the unit stays empty and lineage counts the marked cells.
+unit_min_share: 0.5
+
+# The number fix leaves a column alone when nearly every number in it is a long run of
+# digits and nearly every one is different. That is an ID a spreadsheet grouped with
+# commas, not a sum, even when the column reads as an amount. Lineage records the skip.
+number_skip_id_like:
+  min_digits: 10           # digits before any decimal point, sign and commas left out
+  min_long_share: 0.9      # share of the column's numbers that are runs this long
+  min_distinct_share: 0.9  # share of the column's numbers that are different

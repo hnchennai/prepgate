@@ -1,0 +1,19 @@
+# config/profile/profile.yaml
+# What the profile may show. Starting values, owner to confirm.
+version: 0.1.0
+
+privacy:
+  # Rows, and distinct values, behind any listed shape or top value. A column with fewer
+  # distinct values than this gets no length range. The engine refuses a value under 5.
+  min_group_size: 10
+  min_rows_for_counts: 100     # below this, no shapes and no distinct counts
+  max_shape_chars: 32
+  max_shapes_listed: 10
+  max_top_values: 10
+  shape_alphabet_keep: " -/.,:@+()_#&'"
+
+cleared_tier:
+  # What a cleared number or date column shows, each rounded to 2 significant figures
+  # (dates: year and month). Never the minimum or the maximum: those are one row's value.
+  # The engine refuses a quantile under 0.05 or over 0.95.
+  quantiles: [0.05, 0.25, 0.5, 0.75, 0.95]

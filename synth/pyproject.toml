@@ -1,0 +1,45 @@
+[project]
+name = "prepgate-synth"
+version = "0.1.2"
+description = "PrepGate synthetic loan tape generator. Seeded fixtures plus a manifest of ground truth."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "xlsxwriter>=3.2",
+]
+
+[project.scripts]
+prepgate-synth = "prepgate_synth.cli:entry"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.6,<0.11"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: builds the demo set (100,000 rows). Still part of the default run.",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Same rule set as the engine. T20 bans print. The CLI writes through sys.stdout.
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "T20", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T20"]
+# Word lists hold Devanagari and Tamil text on purpose.
+"src/prepgate_synth/words.py" = ["RUF001"]

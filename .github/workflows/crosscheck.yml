@@ -1,0 +1,39 @@
+name: crosscheck
+
+# Presidio is a cross-check in CI only (spec decision D8). It has its own workflow file
+# because an engine test (engine/tests/test_ci_and_image.py) pins the job list of ci.yml,
+# and its own dependency group, so the default test run and the image never install it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crosscheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  presidio:
+    name: PII scanner against Presidio on the synthetic corpus
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.10.6"
+          enable-cache: false
+      - name: Install from the lockfile, with the crosscheck group
+        run: uv sync --frozen --group crosscheck
+      - name: The cross-check is not skipped here
+        run: uv run python -c "import presidio_analyzer"
+      - name: Our Verhoeff and our text scanner against Presidio's shipped recognisers
+        run: uv run pytest tests/test_presidio_crosscheck.py -s

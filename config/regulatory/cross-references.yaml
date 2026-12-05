@@ -1,0 +1,38 @@
+version: 0.1.0
+
+# Short cross-references to other instruments (spec section 9 and decision D7). Printed
+# after the RBI draft mapping. Names, references and dates are those recorded in
+# docs/specs/v0.1.md. No text of any instrument is copied or paraphrased here.
+#
+# evidence: sections of the pack that relate, by the same keys as the mapping file. They
+# are proposals for the maintainer to check. Empty prints "not mapped yet".
+# status: `proposed` or `agreed`. Every row is the builder's proposal until the maintainer sets agreed.
+# Every row is unverified until `verified_by` and `verified_on` (YYYY-MM-DD) are filled.
+
+title: Cross-references
+
+references:
+  - instrument: FREE-AI
+    reference: Recommendation 1
+    instrument_status: ""
+    dated: ""
+    evidence: []
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - instrument: Model Risk Management guidance
+    reference: ""
+    instrument_status: draft
+    dated: 24 Jun 2026
+    evidence: [checks, readiness]
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - instrument: DPDP Act and Rules
+    reference: ""
+    instrument_status: ""
+    dated: ""
+    evidence: [pii, deletion]
+    status: proposed
+    verified_by: ""
+    verified_on: ""

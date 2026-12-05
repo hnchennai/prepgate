@@ -1,0 +1,112 @@
+/* The evidence pack. DESIGN.md sections 2, 3, 4 and 11: A4 portrait, 20 mm margins,
+   the app's colour tokens, Inter for text and IBM Plex Mono for data values. Status is
+   carried by an icon and a word as well as colour, so the pack prints in black and white.
+   No charts. The fonts are files in the package: see fonts/SOURCES.txt. */
+
+@font-face { font-family: "Inter"; font-weight: 400; src: url("fonts/Inter-Regular.ttf"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("fonts/Inter-SemiBold.ttf"); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; src: url("fonts/IBMPlexMono-Regular.ttf"); }
+
+:root {
+  --paper: #FAFAF7;
+  --surface: #FFFFFF;
+  --ink: #14213D;
+  --ink-muted: #5B6475;
+  --rule: #E3E5E8;
+  --accent: #0F5C6E;
+  --accent-soft: #E3F0F2;
+  --pass: #1E7B4F;
+  --warn: #A8650A;
+  --fail: #B3261E;
+  --pii: #6B3FA0;
+}
+
+@page {
+  size: A4 portrait;
+  /* DESIGN.md: 20 mm margins. The footer sits in the bottom margin box. */
+  margin: 20mm;
+  @bottom-left {
+    content: "Pre-flight check. Not a certification.";
+    font: 400 7.5pt "Inter";
+    color: #5B6475;
+    vertical-align: top;
+  }
+  @bottom-center {
+    /* The run id is set per pack, after this sheet. */
+    content: "";
+    font: 400 7.5pt "Plex Mono";
+    color: #5B6475;
+    vertical-align: top;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font: 400 7.5pt "Inter";
+    color: #5B6475;
+    vertical-align: top;
+  }
+}
+
+html { font-family: "Inter"; font-size: 9pt; line-height: 1.45; color: var(--ink);
+  font-variant-ligatures: none; font-variant-numeric: tabular-nums; }
+body { margin: 0; }
+
+h1 { font-size: 20pt; font-weight: 600; line-height: 1.2; margin: 0 0 4mm 0; }
+h2 { font-size: 14pt; font-weight: 600; line-height: 1.2; margin: 8mm 0 3mm 0;
+  padding-top: 2mm; border-top: 1px solid var(--rule); break-after: avoid; }
+h3 { font-size: 10.5pt; font-weight: 600; line-height: 1.2; margin: 5mm 0 2mm 0; break-after: avoid; }
+h4 { font-size: 9pt; font-weight: 600; margin: 3mm 0 1.5mm 0; break-after: avoid; }
+section.major { break-before: page; }
+section.major > h2 { margin-top: 0; }
+p { margin: 0 0 2mm 0; }
+.muted { color: var(--ink-muted); }
+.lead { font-size: 11pt; }
+ul { margin: 0 0 2mm 0; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+
+code, .mono { font-family: "Plex Mono"; font-size: 8pt; }
+/* A SHA-256 stays on one line, so it can be copied and compared whole. */
+.hash { font-family: "Plex Mono"; font-size: 6.4pt; white-space: nowrap; }
+td .mono { white-space: nowrap; }
+
+.cover .brand { font-size: 11pt; color: var(--accent); font-weight: 600; margin-bottom: 8mm; }
+.cover .dataset { font-size: 24pt; font-weight: 600; line-height: 1.2; margin-bottom: 3mm; }
+.cover td, .cover th { padding: 0.7mm 1.2mm; font-size: 7.5pt; }
+.cover h3 { margin-top: 3mm; }
+
+/* Section 6: the class and its basis get the room, the counts are narrow. */
+table.pii-table { table-layout: fixed; }
+table.pii-table th:nth-child(1) { width: 17%; }
+table.pii-table th:nth-child(2) { width: 21%; }
+table.pii-table th:nth-child(3) { width: 12%; }
+table.pii-table th:nth-child(4) { width: 9%; }
+table.pii-table th:nth-child(5), table.pii-table th:nth-child(6),
+table.pii-table th:nth-child(7) { width: 7%; }
+table.pii-table td.num, table.pii-table th.num { white-space: normal; }
+table.pii-table td .mono { white-space: normal; overflow-wrap: anywhere; }
+table.pii-table .muted { font-size: 7pt; }
+
+table { width: 100%; border-collapse: collapse; margin: 0 0 3mm 0; background: var(--surface); }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 600; font-size: 7.5pt; color: var(--ink-muted);
+  border-bottom: 1px solid var(--ink-muted); padding: 1.2mm 1.5mm; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--rule); padding: 1.2mm 1.5mm; vertical-align: top;
+  font-size: 8pt; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.id { white-space: nowrap; font-family: "Plex Mono"; font-size: 7.5pt; }
+td.params { font-family: "Plex Mono"; font-size: 6.5pt; word-break: break-all; }
+table.facts th { width: 32%; font-size: 8pt; color: var(--ink-muted); border-bottom: 1px solid var(--rule);
+  vertical-align: top; }
+td.blank { min-width: 18mm; }
+
+.status { font-weight: 600; white-space: nowrap; }
+.status.pass { color: var(--pass); }
+.status.warn { color: var(--warn); }
+.status.fail { color: var(--fail); }
+.pii { color: var(--pii); }
+
+.card { border: 1px solid var(--rule); border-radius: 8px; padding: 4mm; margin: 0 0 5mm 0;
+  background: var(--surface); }
+.card h3 { margin-top: 0; }
+.verdict { font-size: 16pt; font-weight: 600; }
+.note { border-left: 2px solid var(--accent); padding-left: 3mm; margin: 2mm 0 3mm 0; }

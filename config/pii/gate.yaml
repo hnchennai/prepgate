@@ -1,0 +1,50 @@
+# config/pii/gate.yaml
+# The recall and precision gate (spec section 7, AC 6). CI fails below these numbers.
+# Starting values, owner to confirm (spec row A9).
+version: 0.1.0
+
+# "Found" means the column or the span would be masked, under any PII class.
+# The label the engine gave is reported beside it and is not gated.
+recall:
+  # Per class: pan, aadhaar, mobile, email, ifsc, bank_account. The cells of structured
+  # columns, and the columns themselves: a class with none of its columns found fails.
+  pattern_structured_cells_min: 0.99
+  pattern_text_spans_min: 0.99         # per class: pan, aadhaar, mobile, email, ifsc
+  name_address_columns_min: 0.95       # per class: name, address
+precision:
+  columns_min: 0.95                    # per class, all eight
+  pattern_cells_and_spans_min: 0.95    # per class, structured cells and free-text spans pooled
+  # Free-text spans on their own are reported (`text_only`) and not gated. One 12-digit
+  # ticket number in ten passes the Aadhaar checksum by chance, and nothing can tell it
+  # apart. Pooling with the cells of structured columns makes this threshold weak for
+  # free text: thousands of cells drown a few hundred spans.
+
+# Checked only when the gate is asked for a whole fixture set (`--require-evidence`).
+# Zero found of zero planted is not a pass.
+evidence:
+  min_planted_columns:
+    name: 40
+    address: 40
+    pan: 20
+    aadhaar: 20
+    mobile: 20
+    email: 20
+    ifsc: 20
+    bank_account: 20
+  min_lookalike_columns: 20
+  min_planted_spans_per_class: 200
+  min_lookalike_spans: 200
+
+classes:
+  pattern: [pan, aadhaar, mobile, email, ifsc, bank_account]
+  text: [pan, aadhaar, mobile, email, ifsc]
+  column_recall: [name, address]
+  # A column tagged with one of these has every cell changed by its default action.
+  masking: [pan, aadhaar, mobile, email, ifsc, bank_account, name, address]
+
+# The words of a manifest that may appear in the report. A manifest is a file, and its
+# text is not copied into the report: a class that is not a class of recognisers.yaml, a
+# look-alike kind or an item that is not listed here, is written as `unknown`.
+vocabulary:
+  lookalike_kinds: [application_number_under_non_account_header, branch_name, city_name, class_named_flag, code_10_chars_fourth_letter_outside_holder_set, code_11_chars_non_zero_fifth, customer_id_10_digits_sequential_starting_6_to_9, customer_id_10_digits_starting_1_to_5, loan_number_12_digits_random, number_10_digits_starting_1_to_5, organisation_name, receipt_number_under_non_account_header, reference_10_digits_starting_6_to_9, state_name, upi_reference_12_digits, amount_lakh_commas, date_followed_by_number, gstin, loan_id_in_text, number_13_to_16_digits, reference_10_digits_starting_1_to_5, ticket_12_digits]
+  not_gated_items: [name_in_text, address_in_text, bank_account_bare_in_text, landline, pan_with_inner_spaces, upi_id]

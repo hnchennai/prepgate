@@ -1,0 +1,127 @@
+# config/readiness/rag_llm.yaml
+# Readiness of a file as context for a retrieval or language model (spec section 8).
+# Gates decide the verdict. The score only tells Ready from Ready with fixes (spec D4).
+#
+# Every gate, weight, threshold and cannot-tell item of this use case is here, none in
+# code. scores.json carries this file's version and SHA-256 (spec AC 16).
+#
+# All numbers are starting values, owner to confirm (spec section 8, row A9).
+version: 0.1.0
+use_case: rag_llm
+title: RAG and LLM context
+
+verdict:
+  ready_min_score: 85          # starting value, owner to confirm
+
+# The RBI draft's names (para 15). See credit_model.yaml for the reasons.
+dimensions:
+  measured: [completeness, consistency, timeliness, validity]
+  cannot_tell: [accuracy, relevance, reliability]
+  map:
+    completeness: completeness
+    consistency: consistency
+    timeliness: timeliness
+    validity: validity
+    structure: validity
+    uniqueness: consistency
+    outliers: validity
+
+# Weights, starting values, owner to confirm. Same rule as credit_model.yaml: gate
+# candidate 3, warning 1, information 0, OUT-001 0.5 (spec section 5), and VAL-004 and
+# EXD-004 at 1, the defects the safe fixes repair. The outcome checks
+# and the collections checks (UNQ-003, VAL-022) are left out: this use case has no
+# outcome and sends no message. The PII format checks are left out: those columns are
+# masked before any text reaches a model, and for that reason every finding on a PII
+# column the mask step masked whole is left out (leave_out_masked_pii).
+score:
+  leave_out_masked_pii: true
+  checks:
+    STR-001: {weight: 1}
+    STR-002: {weight: 1}
+    STR-003: {weight: 0}
+    STR-004: {weight: 1}
+    STR-005: {weight: 1}
+    STR-006: {weight: 0}
+    STR-007: {weight: 1}
+    STR-008: {weight: 1}
+    CMP-001: {weight: 3}
+    CMP-002: {weight: 1}
+    UNQ-001: {weight: 1}
+    UNQ-002: {weight: 3}
+    VAL-001: {weight: 1}
+    VAL-002: {weight: 1}
+    VAL-003: {weight: 1}
+    VAL-004: {weight: 1}
+    VAL-005: {weight: 0}
+    CON-001: {weight: 1}
+    CON-002: {weight: 1}
+    CON-003: {weight: 1}
+    EXD-001: {weight: 1}
+    EXD-002: {weight: 1}
+    EXD-003: {weight: 1}
+    EXD-004: {weight: 1}
+    OUT-001: {weight: 0.5}
+    TIM-001: {weight: 1}
+    TIM-002: {weight: 1}
+    TIM-003: {weight: 1}
+  # VAL-001 is never weighted together with a more specific check for the same column.
+  # See credit_model.yaml. The engine refuses this file if the list misses one.
+  prefer_specific:
+    VAL-001: [VAL-002, VAL-003, VAL-020, VAL-021, VAL-022, VAL-023, VAL-024, VAL-025, VAL-026]
+
+gates:
+  # As for the credit model, and free text too: a free-text or mixed column must be
+  # redacted, dropped or kept with a reason. A found ID replaced in place is not enough
+  # while the column may hold names (may_hold_names_fails, spec D38): names inside free
+  # text are not detected (spec section 6, stated limit), and this text goes to a
+  # language model.
+  - id: no_unmasked_direct_identifiers_anywhere
+    name: No unmasked direct identifiers anywhere, including inside free text
+    kind: direct_identifiers_masked
+    links: [VAL-020, VAL-021, VAL-022, VAL-023, VAL-025]
+    classes: [pan, aadhaar, mobile, email, bank_account, name, address]
+    masked_as: [token, redacted, dropped]
+    include_free_text: true
+    free_text_classes: [free_text, mixed]
+    free_text_types: [free_text]
+    free_text_masked_as: [redacted, dropped, text_replaced]
+    may_hold_names_fails: true
+    # Text goes to a language model: a kept residual-scan hit fails here, reason or not.
+    kept_hits_exempt_classes: []
+
+  # A free-text column needs an action a person chose in the review. The default does
+  # not count here (default_counts: false, spec D38). No catalogue check measures a
+  # masking choice: the gate links none and scores.json names its evidence.
+  - id: free_text_actions_recorded
+    name: Every free-text column has a recorded action
+    kind: free_text_action
+    free_text_classes: [free_text, mixed]
+    free_text_types: [free_text]
+    default_counts: false
+
+  # A role confirmed in the reviewed file. A suggestion is not a confirmed role
+  # (count_suggestions: false). A confirmed "none" says the column has no role, which is
+  # no description either (role_none_counts: false). columns.json has no description
+  # field in v0.1, so only a confirmed role counts. The field joins the review in slice
+  # 3b (spec D39). No check measures it: the gate links none and names its evidence.
+  - id: roles_or_descriptions
+    name: 90% of columns have a confirmed role or a description
+    kind: roles_confirmed_share
+    min_share: 0.90
+    count_suggestions: false
+    role_none_counts: false
+
+warnings:
+  - id: check_below_share
+    kind: check_pass_share_below
+    min_pass_share: 0.98
+
+cannot_tell:
+  - id: document_sources
+    text: Document sources (out of scope).
+  - id: access_control_at_retrieval
+    text: Access control at retrieval time.
+  - id: combined_answers_reidentify
+    text: Whether combined answers could re-identify a person.
+
+export_mark: null

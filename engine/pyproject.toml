@@ -1,0 +1,64 @@
+[project]
+name = "prepgate-engine"
+version = "0.1.0"
+description = "PrepGate engine: pre-flight check for lender data. Runs offline from a CLI."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "polars>=1.0",
+    "python-calamine==0.9.1",
+    "pyyaml>=6.0",
+    # Renders `evidence_pack.pdf` (slice 5a). BSD-3-Clause. Needs Pango from the system.
+    "weasyprint==70.0",
+    # Writes `masked.xlsx` (slice 3a-2). BSD-2-Clause.
+    "xlsxwriter==3.3.4",
+]
+
+[project.scripts]
+prepgate-engine = "prepgate_engine.cli:entry"
+
+[dependency-groups]
+dev = [
+    "prepgate-synth",
+    # Reads the text of the evidence pack in tests (slice 5a). BSD-3-Clause. Never in the image.
+    "pypdf==7.1.1",
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+# Presidio is a cross-check in CI only (spec decision D8). It is not installed by
+# `uv sync --frozen`, by the default test run or by the image. One optional test module
+# uses it and is skipped when the package is absent: `uv sync --frozen --group crosscheck`.
+crosscheck = [
+    "presidio-analyzer==2.2.366",
+]
+
+# The synthetic generator is a test-only neighbour in this repo. The image installs with
+# --no-dev, so it does not reach it. xlsxwriter is a run-time dependency of the engine
+# since slice 3a-2.
+[tool.uv.sources]
+prepgate-synth = { path = "../synth" }
+
+[build-system]
+requires = ["uv_build>=0.10.6,<0.11"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: builds the generator's demo set (100,000 rows). Still part of the default run.",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# T20 bans print in engine code. Output goes through the logger or the CLI writer.
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "T20", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T20"]

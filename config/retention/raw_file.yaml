@@ -1,0 +1,12 @@
+version: 0.1.0
+
+# What Apply does with the raw input file it was given (spec "raw file life", D22, D30).
+# keep:   the input is never deleted. Lineage records "not deleted, local run". This is
+#         the command-line default (spec decision D22).
+# delete: the engine deletes the input at the end of Apply, and also when Apply fails or
+#         is cancelled. It deletes through the storage adapter, only the file it was given,
+#         checks the file is gone and records the time, SHA-256 and size in lineage. The
+#         local web app passes `--raw-retention delete` for its own copy of the upload.
+# The command-line flag `--raw-retention` wins over this value.
+raw_file:
+  retention: keep

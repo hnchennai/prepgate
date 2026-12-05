@@ -1,0 +1,118 @@
+version: 0.1.0
+
+# Mapping of the evidence pack to the RBI draft guidance on data governance.
+# Spec section 9. The engine prints this table in the pack as written: change a row here
+# and the pack changes, with no code change. The pack prints this file's version and
+# SHA-256 on its cover.
+#
+# Clause numbers and topics are those recorded in docs/specs/v0.1.md. No clause text is
+# copied or paraphrased here. Every row is unverified: a named person checks each one against the
+# source text, then fills `verified_by` and `verified_on` (YYYY-MM-DD). A row with no
+# `verified_on` prints as "unverified".
+#
+# evidence: sections of the pack, by key: cover, scope, classification, metadata, checks,
+#   pii, lineage, readiness, mapping, deletion.
+# checks: check ids of config/checks/checks.yaml, or `all` for every check of the
+#   catalogue. Empty when no check measures the row.
+# coverage: full, partial or not_covered. A not_covered row names no evidence and no check.
+# status: `proposed` or `agreed`. Every row here is the builder's proposal (fix round 1, S6):
+#   its evidence, checks and coverage are judgements, not facts of the spec. The pack
+#   prints "Proposed" until the maintainer sets agreed. Clause numbers and topics are the spec's.
+
+instrument: rbi-dg-draft-2026-07
+title: Draft Guidance on Regulatory Expectations for Data Governance
+issuer: Reserve Bank of India
+status: draft
+issued_on: 15 Jul 2026
+comments_closed_on: 17 Aug 2026
+
+mappings:
+  - clause: "¶38 to 40"
+    topic: Lifecycle and transformation
+    evidence: [lineage, pii]
+    checks: []
+    coverage: partial
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: "¶39"
+    topic: Masking
+    evidence: [pii, scope]
+    checks: []
+    coverage: partial
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: "¶41 to 42"
+    topic: Disposal
+    evidence: [deletion]
+    checks: []
+    coverage: partial
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: "¶47 to 51"
+    topic: Lineage and metadata
+    evidence: [lineage, metadata, classification]
+    checks: []
+    coverage: partial
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: "¶52 to 55"
+    topic: Classification
+    evidence: [classification]
+    checks: []
+    coverage: partial
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: "¶56 to 59"
+    topic: Data quality
+    evidence: [checks, readiness]
+    checks: all
+    coverage: partial
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: "¶15"
+    topic: Data quality dimensions
+    evidence: [checks, readiness]
+    checks: all
+    coverage: partial
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  # Topics PrepGate does not touch. The spec records no clause numbers for them yet.
+  - clause: ""
+    topic: Board
+    evidence: []
+    checks: []
+    coverage: not_covered
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: ""
+    topic: Committees
+    evidence: []
+    checks: []
+    coverage: not_covered
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: ""
+    topic: Roles
+    evidence: []
+    checks: []
+    coverage: not_covered
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  - clause: ""
+    topic: Third parties
+    evidence: []
+    checks: []
+    coverage: not_covered
+    status: proposed
+    verified_by: ""
+    verified_on: ""

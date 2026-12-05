@@ -1,0 +1,155 @@
+# config/readiness/collections_bot.yaml
+# Readiness of a file for a collections bot (spec section 8). Gates decide the verdict.
+#
+# Scored on contact fields BEFORE masking: both check runs of Apply (findings_before.json
+# and findings_after.json) come before the mask step, and no gate here counts what the
+# mask step changed (count_export_losses: false). The masked export carries the mark
+# below: its contact fields are tokens, so it is not for live outreach.
+#
+# Every gate, weight, threshold and cannot-tell item of this use case is here, none in
+# code. scores.json carries this file's version and SHA-256 (spec AC 16).
+#
+# All numbers are starting values, owner to confirm (spec section 8, row A9).
+version: 0.1.0
+use_case: collections_bot
+title: Collections bot
+
+verdict:
+  ready_min_score: 85          # starting value, owner to confirm
+
+# The RBI draft's names (para 15). See credit_model.yaml for the reasons.
+dimensions:
+  measured: [completeness, consistency, timeliness, validity]
+  cannot_tell: [accuracy, relevance, reliability]
+  map:
+    completeness: completeness
+    consistency: consistency
+    timeliness: timeliness
+    validity: validity
+    structure: validity
+    uniqueness: consistency
+    outliers: validity
+
+# Weights, starting values, owner to confirm. Same rule as credit_model.yaml: gate
+# candidate 3, warning 1, information 0, and VAL-004 and EXD-004 at 1 on the due fields,
+# the defects the safe fixes repair. The checks are those of the fields a
+# collections bot reads: who (loan, customer, name), how to reach them (mobile), what is
+# due (DPD, outstanding, EMI, last payment), and how fresh the file is. Contact fields are
+# scored before masking, so a masked PII column stays in (leave_out_masked_pii: false).
+score:
+  leave_out_masked_pii: false
+  checks:
+    STR-001: {weight: 1}
+    STR-002: {weight: 1}
+    STR-004: {weight: 1}
+    STR-005: {weight: 1}
+    STR-007: {weight: 1}
+    STR-008: {weight: 1}
+    CMP-001:
+      weight: 3
+      roles: [loan_id, customer_id, name, mobile, dpd, outstanding_principal,
+              total_outstanding, emi_amount, last_payment_date]
+    CMP-002: {weight: 1}
+    UNQ-002: {weight: 3}
+    UNQ-003: {weight: 3}
+    VAL-001:
+      weight: 1
+      roles: [loan_id, customer_id, mobile, dpd, outstanding_principal, total_outstanding,
+              emi_amount, last_payment_date]
+    VAL-002:
+      weight: 1
+      roles: [last_payment_date]
+    VAL-003:
+      weight: 1
+      roles: [dpd, outstanding_principal, total_outstanding, emi_amount]
+    VAL-004:
+      weight: 1
+      roles: [last_payment_date]
+    VAL-012: {weight: 3}
+    VAL-013: {weight: 3}
+    VAL-022: {weight: 3}
+    EXD-001:
+      weight: 1
+      roles: [mobile, loan_id, customer_id]
+    EXD-002:
+      weight: 1
+      roles: [mobile, loan_id, customer_id]
+    EXD-003:
+      weight: 1
+      roles: [loan_id, customer_id]
+    EXD-004:
+      weight: 1
+      roles: [outstanding_principal, total_outstanding, emi_amount]
+    TIM-001: {weight: 1}
+    TIM-002: {weight: 1}
+  # VAL-001 is never weighted together with a more specific check for the same column.
+  # See credit_model.yaml. The engine refuses this file if the list misses one.
+  prefer_specific:
+    VAL-001: [VAL-002, VAL-003, VAL-020, VAL-021, VAL-022, VAL-023, VAL-024, VAL-025, VAL-026]
+
+gates:
+  # Valid over the data rows, not over the filled cells: a missing mobile cannot be
+  # called (share: valid_over_rows). Conservative choice, owner to confirm.
+  - id: mobile_valid
+    name: Mobile mapped and 90% valid
+    kind: check_share
+    check: VAL-022
+    roles: [mobile]
+    share: valid_over_rows
+    min_share: 0.90
+    accept_detected: false
+
+  # DPD and an outstanding amount (principal or total) mapped and 98% filled.
+  - id: dpd_outstanding_filled
+    name: DPD and outstanding amount mapped and 98% filled
+    kind: roles_filled
+    check: CMP-001
+    roles: [dpd]
+    any_of_roles: [[outstanding_principal, total_outstanding]]
+    min_share: 0.98
+    count_export_losses: false
+    accept_detected: false
+
+  # Not negative means no negative cell at all.
+  - id: dpd_not_negative
+    name: DPD not negative
+    kind: check_share
+    check: VAL-012
+    roles: [dpd]
+    share: fail_over_examined
+    max_share: 0.0
+    accept_detected: false
+
+  - id: outstanding_not_negative
+    name: Outstanding amount not negative
+    kind: check_share
+    check: VAL-013
+    roles: [outstanding_principal, total_outstanding]
+    share: fail_over_examined
+    max_share: 0.0
+    accept_detected: false
+
+  - id: mobile_not_shared
+    name: Mobile shared across different borrowers at 2% or less
+    kind: check_share
+    check: UNQ-003
+    roles: [mobile]
+    share: fail_over_examined
+    max_share: 0.02
+    accept_detected: false
+
+warnings:
+  - id: check_below_share
+    kind: check_pass_share_below
+    min_pass_share: 0.98
+
+cannot_tell:
+  - id: consent_and_dnd
+    text: Consent and DND status.
+  - id: number_still_borrowers
+    text: Whether the number still belongs to the borrower.
+  - id: call_time_and_conduct
+    text: Call-time and conduct rules.
+
+# Spec section 8: the masked export is marked "not for live outreach" for this use case.
+export_mark: not_for_live_outreach

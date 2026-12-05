@@ -1,0 +1,11 @@
+# Build context for engine/Dockerfile. Start from nothing, then let in what the image needs.
+*
+!engine/pyproject.toml
+!engine/uv.lock
+!engine/README.md
+!engine/src
+!config
+# A person's own cover credit (spec D41) never goes into an image.
+config/pack/branding.yaml
+**/__pycache__
+**/*.pyc

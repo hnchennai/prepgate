@@ -1,0 +1,11 @@
+- Masking is only as good as detection and the scanner. A name, an address or an ID in an odd format outside a tagged class is not removed unless its column is redacted by default.
+- UPI ids and landline numbers stay in free text. No pattern of today's config reads them.
+- Names and addresses stay in free text under the default for free text, which replaces the IDs it finds and keeps the rest of the text.
+- A personal name used as a column header is exported as written: no pattern can tell a name from a label.
+- Tokens are a keyed hash of a small value space. PAN, Aadhaar and mobile can be tried value by value by anyone who holds the key, so the key is the only protection. Tokens link rows across files in one workspace.
+- Equal values give equal tokens, so frequency is visible.
+- A category column of names under a role the dictionary knows as harmless (for example `branch` or `product`) is kept and exported as written. A person must change its action in the review.
+- Not read by the scanner's second spelling of each cell in v0.1: Cyrillic or other look-alike letters inside a PAN or an email domain, HTML entities such as `&#57;`, and digits spelled as words. An ID split by more than one letter between its groups, or by a word, is not joined either.
+- A typed column (numbers, ids, dates) flagged for review keeps its default. Only the cells the scanner reads as IDs are hidden. Values in a spelling the scanner does not read stay.
+- The compact form can raise a false alarm: twelve digits that pass Verhoeff by chance, or ten digits starting 6 to 9 made of groups that were never one number. The cell is hidden whole. Measured: on the demo tape 14 remarks that hold a landline with an STD code such as 080 (it reads as a mobile with its trunk zero) and one 12-digit `monthly_income` cell that passes Verhoeff; on the smaller synthetic test tapes, 1 to 4 remarks per tape.
+- `residual_pattern_cells: 0` means the scanner found no pattern. It is not proof the export is clean.

@@ -1,0 +1,213 @@
+# config/readiness/credit_model.yaml
+# Readiness of a file for a credit model (spec section 8). Gates decide the verdict.
+# The score only tells Ready from Ready with fixes once every gate is met (spec D4).
+#
+# Every gate, weight, threshold and cannot-tell item of this use case is here, none in
+# code. A change here changes scores.json with no code change, and scores.json carries
+# this file's version and SHA-256 (spec AC 16).
+#
+# All numbers are starting values, owner to confirm (spec section 8, row A9).
+version: 0.1.0
+use_case: credit_model
+title: Credit model
+
+verdict:
+  # All gates met and a score after PrepGate at or above this: Ready. Below it, or with a
+  # warning: Ready with fixes. Starting value, owner to confirm.
+  ready_min_score: 85
+
+# The catalogue's dimensions as the RBI draft names them (para 15). Completeness,
+# consistency, timeliness and validity are measured. Structure, uniqueness and outliers
+# are PrepGate's own families: structure and outliers count under validity, uniqueness
+# under consistency. Starting values, owner to confirm.
+dimensions:
+  measured: [completeness, consistency, timeliness, validity]
+  cannot_tell: [accuracy, relevance, reliability]
+  map:
+    completeness: completeness
+    consistency: consistency
+    timeliness: timeliness
+    validity: validity
+    structure: validity
+    uniqueness: consistency
+    outliers: validity
+
+# Score = 100 x sum(weight x pass share) / sum(weight), over the checks below that ran.
+# A check's pass share pools its findings: units that passed over units examined.
+#
+# Weights, starting values, owner to confirm. The rule behind them is the catalogue's
+# severity: a gate-candidate check weighs 3, a warning check 1, an information check 0.
+# Exceptions: OUT-001 is information, but spec section 5 gives outliers "light weight in
+# the score", so it weighs 0.5. VAL-004 (mixed date formats) and EXD-004 (grouping commas
+# stored as text) are information too, but they are real defects the safe fixes repair
+# without loss, so they weigh 1 like CMP-002 (null markers): the score before and after
+# then shows the repair. Starting value, owner to confirm (fix round 1, S5). A check with
+# weight 0 is listed with its pass share and costs no point.
+#
+# `roles` keeps only the findings of columns that hold one of those roles. CMP-001 counts
+# the fields a credit model reads: a write-off date or a remark is empty for most loans by
+# nature, and is no gap in this file.
+#
+# The PII format checks (VAL-020 to VAL-026) are left out: those columns are masked before
+# a model sees them. For the same reason every finding on a PII column the mask step
+# masked whole (token, partial mask, redact, drop) is left out of the score
+# (leave_out_masked_pii) and listed under left_out_masked. One exception, by spec
+# scenario 3: EXD-001 is scored on masked columns too (count_masked_pii). An Aadhaar
+# column a spreadsheet damaged is evidence the extract went through Excel.
+score:
+  leave_out_masked_pii: true
+  checks:
+    STR-001: {weight: 1}
+    STR-002: {weight: 1}
+    STR-003: {weight: 0}
+    STR-004: {weight: 1}
+    STR-005: {weight: 1}
+    STR-006: {weight: 0}
+    STR-007: {weight: 1}
+    STR-008: {weight: 1}
+    CMP-001:
+      weight: 3
+      roles: [loan_id, product, sanction_date, disbursal_date, sanctioned_amount,
+              disbursed_amount, interest_rate, tenure, emi_amount, outstanding_principal,
+              total_outstanding, bureau_score, income, occupation]
+    CMP-002: {weight: 1}
+    CMP-003: {weight: 3}
+    UNQ-001: {weight: 1}
+    UNQ-002: {weight: 3}
+    VAL-001: {weight: 1}
+    VAL-002: {weight: 1}
+    VAL-003: {weight: 1}
+    VAL-004: {weight: 1}
+    VAL-005: {weight: 0}
+    VAL-010: {weight: 1}
+    VAL-011: {weight: 1}
+    VAL-012: {weight: 3}
+    VAL-013: {weight: 3}
+    VAL-030: {weight: 3}
+    CON-001: {weight: 1}
+    CON-002: {weight: 1}
+    CON-003: {weight: 1}
+    EXD-001: {weight: 1, count_masked_pii: true}
+    EXD-002: {weight: 1}
+    EXD-003: {weight: 1}
+    EXD-004: {weight: 1}
+    OUT-001: {weight: 0.5}
+    TIM-001: {weight: 1}
+    TIM-002: {weight: 1}
+    TIM-003: {weight: 1}
+  # VAL-001 counts on date and number columns what VAL-002 and VAL-003 count, and on id
+  # columns what the id format checks count. So VAL-001 is never weighted together with
+  # one of them for the same column: where a check listed here has a scored finding on the
+  # column and a weight above 0, VAL-001's finding on that column is left out. The engine
+  # refuses this file if the list misses one of these ids (so no overlap is counted twice).
+  prefer_specific:
+    VAL-001: [VAL-002, VAL-003, VAL-020, VAL-021, VAL-022, VAL-023, VAL-024, VAL-025, VAL-026]
+
+# Gates, in the order the spec lists them. Each one names the checks it rests on (`check`
+# is the check it measures, `links` more checks a reader should look at).
+gates:
+  # Decided from columns.json and the mask step's lineage, not by scanning the export
+  # again. It rests on detection: a column detection did not class is not seen here, and
+  # the engine's stated masking limits apply (engine/README.md, "Limits of masking").
+  # Keep, with or without a reason, fails it on a column of these classes. A residual-scan
+  # hit that was kept fails it too, with the hit count by class, except in one case (spec
+  # D36): a column detection gave no class, kept with a reason, whose role a person
+  # confirmed in the review and is no PII role, and whose hits are all of the classes
+  # below, which a chance checksum or length explains (a 12-digit loan number that passes
+  # the Aadhaar checksum, a 10-digit one that reads as a mobile). That column is named
+  # with its counts and the gate holds. IFSC is left out: it names a branch, not a
+  # person, and keeps its bank code by design.
+  - id: no_unmasked_direct_identifiers
+    name: No unmasked direct identifiers in the export
+    kind: direct_identifiers_masked
+    links: [VAL-020, VAL-021, VAL-022, VAL-023, VAL-025]
+    classes: [pan, aadhaar, mobile, email, bank_account, name, address]
+    masked_as: [token, redacted, dropped]
+    include_free_text: false
+    kept_hits_exempt_classes: [aadhaar, mobile]
+
+  # Duplicates are UNQ-002's count. With count_export_losses, a key cell the mask step
+  # redacted counts too: in the export it is one more copy of the redact marker, and the
+  # row can no longer be joined. Conservative choice, owner to confirm.
+  - id: unique_loan_key
+    name: A unique loan key with 0.5% or fewer duplicates
+    kind: unique_key
+    check: UNQ-002
+    role: loan_id
+    max_share: 0.005
+    count_export_losses: true
+
+  - id: outcome_named
+    name: An outcome column is named
+    kind: outcome_named
+    check: CMP-003
+    links: [VAL-030]
+
+  - id: outcome_filled
+    name: The outcome is 99% filled
+    kind: outcome_filled
+    check: CMP-003
+    min_share: 0.99
+    count_export_losses: true
+
+  # VAL-030 reports fewer than, exactly or more than the classes it requires (its own
+  # parameter classes_required in config/checks/checks.yaml, 2). More than two classes is
+  # not "both classes present" of a yes or no outcome (spec D39).
+  - id: outcome_both_classes
+    name: Both classes of the outcome are present
+    kind: outcome_classes
+    check: VAL-030
+    more_than_required_passes: false
+
+  # Spec decision D20. Mapped means a role confirmed in the reviewed file, or else a
+  # suggestion in the high band. A cell the mask step redacted counts as empty in the
+  # export (count_export_losses). Conservative choice, owner to confirm.
+  - id: core_fields
+    name: Core fields mapped and 95% filled
+    kind: roles_filled
+    check: CMP-001
+    roles: [loan_id, product, disbursal_date, sanctioned_amount, interest_rate, tenure]
+    any_of_roles: []
+    min_share: 0.95
+    count_export_losses: true
+    accept_detected: false
+
+  # A column flagged protected passes when its action is a recorded choice: keep with a
+  # reason, drop, redact or token. The default, flag only, counts as a recorded choice
+  # (owner's answer of 1 Dec 2026). scores.json says when the choice was the default.
+  # No catalogue check measures a masking choice: the gate links none, and scores.json
+  # names its evidence (the columns.json fields and the review's lineage events).
+  - id: protected_attributes
+    name: Protected attributes flagged and a keep or drop choice recorded
+    kind: protected_choice
+    default_counts: true
+
+# What moves Ready to Ready with fixes when every gate is met and the score is high.
+warnings:
+  # A weighted check whose pass share after PrepGate is below this.
+  - id: check_below_share
+    kind: check_pass_share_below
+    min_pass_share: 0.98
+  # A protected attribute kept by default, not by a person. Conservative, owner to confirm.
+  - id: protected_kept_by_default
+    kind: protected_choice_default
+  # A column that may post-date the outcome (spec section 12). Conservative, owner to
+  # confirm.
+  - id: leakage_suspects
+    kind: leakage_suspects
+
+# Spec section 8. What this file cannot show. Printed with every result.
+cannot_tell:
+  - id: outcome_matches_policy
+    text: Whether the outcome matches credit policy.
+  - id: vintage_maturity
+    text: Vintage maturity.
+  - id: rejected_applicants
+    text: How rejected applicants are handled.
+  - id: sample_reflects_book
+    text: Whether the sample reflects the book.
+  - id: accuracy_against_source
+    text: Accuracy against the source system.
+
+# A mark recorded for the masked export when this use case is scored. None here.
+export_mark: null
