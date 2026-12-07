@@ -48,6 +48,7 @@ from prepgate_engine.pii.gate import report_bytes, run_gate
 from prepgate_engine.pii.text_scanner import NativeScanner
 from prepgate_engine.pii.tokens import load_masking_settings
 from prepgate_engine.pipeline import PHASE_COMPLETED, PHASE_STARTED, RUNNER, Pipeline
+from prepgate_engine.preflight import preflight_config
 from prepgate_engine.profile.step import PROFILE_NAME
 from prepgate_engine.raw_file import RawRetention, dispose_after_failure, load_retention
 from prepgate_engine.readiness import SCORES_NAME, read_inputs, score_readiness, scores_bytes
@@ -417,6 +418,8 @@ def _forget_refused_run(bundle: LocalFolderStorage, out: Path, out_was_there: bo
 def _run(args: argparse.Namespace, pipeline: Pipeline) -> int:
     """One output folder holds one run: Inspect once into an empty folder, then Apply once.
 
+    The config is checked whole before anything else: a bad file refuses the run and
+    leaves the output folder and the input as they were.
     A file refused in Inspect stores nothing, and the same folder can take the next run.
     Any other failed or crashed phase ends the run. The next run needs a fresh folder.
     """
@@ -425,9 +428,9 @@ def _run(args: argparse.Namespace, pipeline: Pipeline) -> int:
         raise EngineError(ErrorCode.INPUT_NOT_FOUND)
     check_workspace_id(args.workspace)
     config = load_config(Path(args.config))
-    settings = load_ingest_settings(config)
-    # Every check in config has code, and every check in code has an entry. Or no run.
-    validate_catalogue(config)
+    # Every config file the steps will read, parsed now. A bad one stops the run before
+    # any step, any lineage line and any deletion of the raw file.
+    settings = preflight_config(config)
     phase = Phase(args.phase)
     raw = RawFile(LocalFolderStorage(input_path.parent), input_path.name)
     retention = RawRetention.KEEP

@@ -742,6 +742,7 @@ Run time, all pinned by `uv.lock`: `weasyprint` 70.0 (BSD-3-Clause), `pydyf` (BS
 - Apply needs the folder of a finished, intact Inspect of the same input file (same SHA-256). It runs once.
 - Apply reads the raw file itself, with the inputs Inspect saved in `run_inputs.json`. The engine keeps no working copy of raw values between the phases. Apply takes no run input flags. It takes `--columns`.
 - Apply needs the config Inspect ran with, file for file. A changed config is refused with `APPLY_CONFIG_CHANGED` before anything is written.
+- Inspect and Apply check every config file the run will read in full before any step runs: ingest, the catalogue, the dictionary, parsing, profile, recognisers, masking, safe fixes, retention, every readiness file, the regulatory files and the optional cover credit. A bad file refuses the run with its own code (`CONFIG_VALUE_INVALID` for a value off its shape), the log names the file, and nothing is written or deleted, the raw file included. This check comes before the one for a changed config.
 - An Apply refused for its reviewed file (a keep with no reason, a file that is not valid) writes nothing, not even a lineage line. The same folder takes the corrected file.
 - A second Inspect or a second Apply into the same folder is refused. A refused second Apply first removes temporary files of its outputs (`.masked.csv.<hex>.tmp` and the like) that a killed Apply may have left. It changes nothing else.
 - A file refused in Inspect stores nothing, and the same folder can take the next run.

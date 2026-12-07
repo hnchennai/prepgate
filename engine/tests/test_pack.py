@@ -873,25 +873,35 @@ def test_5c_c_a_branding_file_off_its_shape_is_refused_and_its_text_is_never_pri
         assert word.lower() not in printed.lower(), word
 
 
-def test_5c_c_apply_is_refused_by_a_branding_file_off_its_shape(
+def test_5c_c_the_run_is_refused_by_a_branding_file_off_its_shape(
     tmp_path: Path, keyed: None, capfd: pytest.CaptureFixture[str]
 ) -> None:
-    """The run itself, not only the pack command: Apply reads the file when it draws
-    the pack and is refused."""
-    config = branded_config(tmp_path, f"version: 1\ncredit: Asha {_BANNED[0]}\n")
+    """The run itself, not only the pack command. The config is checked whole before any
+    step (fix slice "config preflight"), so Inspect is refused and writes nothing, and an
+    Apply whose file went bad after Inspect is refused before any step too."""
+    bad = f"version: 1\ncredit: Asha {_BANNED[0]}\n"
+    config = branded_config(tmp_path, bad)
     source = tmp_path / "in" / "canary.csv"
     source.parent.mkdir()
     shutil.copy(CANARY_FIXTURE, source)
     out = tmp_path / "out"
     base = ["run", "--input", str(source), "--out", str(out), "--config", str(config)]
-    assert (
-        cli.main([*base, "--phase", "inspect", "--workspace", WORKSPACE, "--as-of", "2026-10-31"])
-        == 0
-    )
+    inspect = [*base, "--phase", "inspect", "--workspace", WORKSPACE, "--as-of", "2026-10-31"]
+    apply = [*base, "--phase", "apply", "--workspace", WORKSPACE]
+
+    def refused(printed: str) -> None:
+        assert '"config_file": "pack/branding.yaml"' in printed
+        assert "[CONFIG_VALUE_INVALID]" in printed.splitlines()[-1]
+        assert "Asha" not in printed and _BANNED[0].lower() not in printed.lower()
+
     capfd.readouterr()
-    assert cli.main([*base, "--phase", "apply", "--workspace", WORKSPACE]) == 1
-    printed = "".join(capfd.readouterr())
-    assert '"config_file": "pack/branding.yaml"' in printed
-    assert "[CONFIG_VALUE_INVALID]" in printed.splitlines()[-1]
-    assert "Asha" not in printed and _BANNED[0].lower() not in printed.lower()
+    assert cli.main(inspect) == 1
+    refused("".join(capfd.readouterr()))
+    assert not out.exists()
+    (config / BRANDING).write_text(f"version: 1\ncredit: {CREDIT}\n", encoding="utf-8")
+    assert cli.main(inspect) == 0
+    (config / BRANDING).write_text(bad, encoding="utf-8")
+    capfd.readouterr()
+    assert cli.main(apply) == 1
+    refused("".join(capfd.readouterr()))
     assert not (out / PACK).exists()
