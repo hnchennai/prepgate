@@ -17,6 +17,7 @@ from prepgate_engine.checks import NOT_BUILT, REGISTRY, validate_catalogue
 from prepgate_engine.config import load_config
 from prepgate_engine.errors import EngineError, ErrorCode
 from prepgate_engine.settings import CHECKS_FILE, load_check_catalogue, load_dictionary
+from prepgate_engine.wording import holds_banned_word
 
 SLICE_3A = {"UNQ-003", *(f"VAL-{number:03d}" for number in range(20, 27))}
 EXTRA_ENTRY = """
@@ -26,6 +27,7 @@ EXTRA_ENTRY = """
     family: types
     unit: cell
     measures: Nothing.
+    why: Nothing goes wrong.
     pass_share: "1"
     severity: info
     applies_to: file
@@ -109,6 +111,54 @@ def test_a_3a_entry_that_is_deleted_is_refused(tmp_path: Path) -> None:
     assert refused(config_dir) is ErrorCode.CHECK_CATALOGUE_MISMATCH
 
 
+# The `why` line of STR-001, as the repo catalogue has it (D49).
+STR_001_WHY = (
+    "    why: A column with no header cannot be mapped to a role, so a model or pipeline "
+    "may drop it or read it wrongly.\n"
+)
+
+
+def test_every_check_says_why_it_matters_in_one_short_plain_sentence() -> None:
+    """D49: the checks page shows "Why it matters" from the catalogue. One sentence, under
+    25 words, no banned word. The loader keeps the line on the entry."""
+    catalogue = load_check_catalogue(load_config(REPO_CONFIG))
+    assert len(catalogue.entries) == 42
+    for entry in catalogue.entries:
+        why = entry.why
+        assert why == why.strip() and why.endswith("."), entry.id
+        assert why.count(". ") == 0, f"{entry.id}: one sentence"
+        assert len(why.split()) < 25, f"{entry.id}: under 25 words"
+        assert not holds_banned_word(why), entry.id
+        assert "\u2014" not in why, entry.id
+
+
+# 2b-2 fix round 2: five why lines claimed more than the check can show. Each stays hedged.
+HEDGED_WHY = {
+    "EXD-001": ("may have lost digits", "may no longer match the same record"),
+    "STR-002": ("Many tools rename, overwrite or drop",),
+    "TIM-002": ("likely",),
+    "VAL-020": ("may not match bureau or KYC records",),
+    "STR-004": ("inflates",),
+}
+UNSUPPORTED_WHY = {
+    "EXD-001": ("has lost digits", "no longer matches", "loan"),
+    "STR-002": ("Most tools",),
+    "TIM-002": ("so it is a",),
+    "VAL-020": ("cannot be matched",),
+    "STR-004": ("doubles",),
+}
+
+
+@pytest.mark.parametrize("check_id", sorted(HEDGED_WHY))
+def test_a_why_line_claims_only_what_the_check_can_show(check_id: str) -> None:
+    catalogue = load_check_catalogue(load_config(REPO_CONFIG))
+    why = next(entry.why for entry in catalogue.entries if entry.id == check_id)
+    for words in HEDGED_WHY[check_id]:
+        assert words in why, (check_id, words)
+    for words in UNSUPPORTED_WHY[check_id]:
+        assert words not in why, (check_id, words)
+
+
 WRONG_VALUES = {
     "unknown_param": ("      max_lag_days: 45", "      max_lag_dayz: 45"),
     "param_not_a_number": ("      max_lag_days: 45", "      max_lag_days: forty-five"),
@@ -123,6 +173,12 @@ WRONG_VALUES = {
     "floor_for_an_unknown_check": ("    EXD-002: {recall_min", "    EXD-999: {recall_min"),
     "repeated_id": ("  - id: STR-002", "  - id: STR-001"),
     "pattern_does_not_compile": ("scientific_pattern: '^[+-]?", "scientific_pattern: '^(([+-]?"),
+    # D49 (slice 2b-2 fix round 1): every check says why it matters, in one plain line.
+    "why_missing": (STR_001_WHY, ""),
+    "why_empty": (STR_001_WHY, "    why: ''\n"),
+    "why_blank": (STR_001_WHY, "    why: '   '\n"),
+    "why_not_text": (STR_001_WHY, "    why: [one, two]\n"),
+    "why_too_long": (STR_001_WHY, "    why: " + "word " * 60 + "\n"),
 }  # fmt: skip
 
 

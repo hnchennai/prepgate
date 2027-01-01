@@ -3,8 +3,8 @@ name = "prepgate-engine"
 version = "0.1.0"
 description = "PrepGate engine: pre-flight check for lender data. Runs offline from a CLI."
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "polars>=1.0",
     "python-calamine==0.9.1",

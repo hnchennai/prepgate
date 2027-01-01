@@ -14,12 +14,12 @@ from prepgate_engine.parsing.dates import (
     ParsedDate,
     any_date_gate,
     date_evidence,
-    date_evidence_exprs,
+    date_evidences,
     date_parts,
     looks_like_date,
     parse_date,
-    read_date_evidence,
 )
+from prepgate_engine.parsing.distinct import CELL, ROWS, distinct_cells, rows_where
 from prepgate_engine.parsing.nulls import is_missing, is_null_marker
 from prepgate_engine.parsing.numbers import (
     amount_mask,
@@ -30,6 +30,8 @@ from prepgate_engine.parsing.numbers import (
 )
 
 __all__ = [
+    "CELL",
+    "ROWS",
     "DateEvidence",
     "DateParts",
     "Parsed",
@@ -38,8 +40,9 @@ __all__ = [
     "any_date_gate",
     "boolean_mask",
     "date_evidence",
-    "date_evidence_exprs",
+    "date_evidences",
     "date_parts",
+    "distinct_cells",
     "integer_mask",
     "is_missing",
     "is_null_marker",
@@ -49,6 +52,6 @@ __all__ = [
     "parse_date",
     "parse_number",
     "plain_number_mask",
-    "read_date_evidence",
+    "rows_where",
     "trimmed",
 ]

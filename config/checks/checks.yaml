@@ -10,6 +10,8 @@
 #   family      finer grouping for the screen and the pack
 #   unit        what one count is: cell | row | column | file
 #   measures    what is counted as a failure
+#   why         why it matters: what goes wrong downstream if the problem is left. One
+#               plain sentence, shown on the checks page (spec D49). Required.
 #   pass_share  the formula, for the reader. count = failures, denominator = units examined
 #   severity    default only: gate_candidate | warning | info. Gates and weights live in config/readiness/.
 #   roles       column roles the check needs. all_of must all be mapped. any_of: runs once per mapped role.
@@ -22,7 +24,6 @@
 #                            else by the type the profile inferred.
 #   params      the check's own settings. The engine refuses a missing or an unknown key.
 #   slice       2a or 3a. The eight entries marked 3a need PII classes or the PII normalisers.
-#               They have no code yet and report status not_run, reason not_built.
 #   origin      spec-5 (section 5 bullet) | spec-8 (needed by a gate in section 8) | design
 #
 # The role dictionary says which suggestions a check may use: matching.min_band_for_checks
@@ -33,7 +34,9 @@
 # Rows that ingest flags as totals are left out of every row and cell count (spec
 # decision D29). In a pass_share formula below, data_rows then means the data rows less
 # those rows. STR-004 is the one check that counts over all data rows. Version 0.1.1.
-version: 0.1.1
+# Version 0.2.0 (spec D49): every check has a `why` line, what goes wrong downstream if left.
+# Version 0.2.1: plainer name and reason for STR-008, and two reasons that claimed too much.
+version: 0.2.1
 
 defaults:
   sample_rows: 20              # row numbers kept per finding. 0 turns them off. Starting value, owner to confirm.
@@ -56,6 +59,7 @@ checks:
     family: structure
     unit: column
     measures: Columns whose header cell is empty after trimming.
+    why: A column with no header cannot be mapped to a role, so a model or pipeline may drop it or read it wrongly.
     pass_share: "1 - count / header_columns"
     severity: warning
     applies_to: file
@@ -70,6 +74,7 @@ checks:
     family: structure
     unit: column
     measures: Columns whose header repeats an earlier header. Compared after trimming and lower-casing. The first one is not counted.
+    why: Many tools rename, overwrite or drop one of two columns with one name, so data can go missing unnoticed.
     pass_share: "1 - count / header_columns"
     severity: warning
     applies_to: file
@@ -84,6 +89,7 @@ checks:
     family: structure
     unit: column
     measures: Columns where every data cell is empty or a null marker.
+    why: An empty column adds noise, and a model or report may still treat it as a real field.
     pass_share: "1 - count / header_columns"
     severity: info
     applies_to: file
@@ -98,6 +104,7 @@ checks:
     family: structure
     unit: row
     measures: Rows among the last non-blank rows that look like totals. A total keyword in a cell, or a sparse row whose amount cell equals the sum of the column above it. The rows stay in the dataset.
+    why: A total row read as a loan inflates the book's amounts and skews every sum and average built on it.
     pass_share: "1 - count / data_rows"
     severity: warning
     applies_to: file
@@ -112,6 +119,7 @@ checks:
     family: structure
     unit: file
     measures: Rows above the header row (titles, merged bands) and merged cells anywhere in the sheet. Count is the number of such rows plus merged ranges. The rows are left out of the dataset.
+    why: Title rows and merged cells shift the real header, so columns can be named wrongly or read from the wrong row.
     pass_share: "1 if count == 0 else 0"
     severity: warning
     applies_to: file
@@ -126,6 +134,7 @@ checks:
     family: structure
     unit: file
     measures: Worksheets in the workbook other than the one chosen. Count is the number of other worksheets.
+    why: The other sheets are not part of this run, so data in them is not checked at all.
     pass_share: "1 if count == 0 else 0"
     severity: info
     applies_to: file
@@ -140,6 +149,7 @@ checks:
     family: structure
     unit: row
     measures: CSV records with more or fewer fields than the header row. Extra fields are kept in extra unnamed columns. XLSX files always pass.
+    why: A row with extra or missing fields usually means values have shifted into the wrong columns.
     pass_share: "1 - count / data_rows"
     severity: warning
     applies_to: file
@@ -149,11 +159,12 @@ checks:
     origin: design
 
   - id: STR-008
-    name: Header cells that look like data
+    name: Header cells that are not plain names
     dimension: structure
     family: structure
     unit: file
     measures: Header cells that fail the label safety test. Count is the number of header cells replaced by a position name.
+    why: A header that is not a plain name may hold personal data or confuse a tool, and column names travel into logs and reports.
     pass_share: "1 if count == 0 else 0"
     severity: warning
     applies_to: file
@@ -169,6 +180,7 @@ checks:
     family: nulls
     unit: cell
     measures: Cells that are empty, blank after trimming, or a null marker. One finding per column.
+    why: Missing cells weaken training data, and many tools quietly fill or drop them in ways nobody chose.
     pass_share: "1 - count / data_rows"
     severity: gate_candidate     # core fields 95% filled, DPD and outstanding 98% filled (section 8)
     applies_to: all_columns
@@ -183,6 +195,7 @@ checks:
     family: nulls
     unit: cell
     measures: Cells that hold a null marker such as NA, -, NULL. A subset of CMP-001. Standardising unifies them.
+    why: Markers like NA or a dash read as real text, so counts of missing data come out too low.
     pass_share: "1 - count / data_rows"
     severity: warning
     applies_to: all_columns
@@ -197,6 +210,7 @@ checks:
     family: outcome
     unit: cell
     measures: Missing cells in the column named as the outcome. Not run when no outcome is named.
+    why: Rows with no outcome cannot train or test a model, and dropping them can bias what is left.
     pass_share: "1 - count / data_rows"
     severity: gate_candidate     # 99% filled (section 8)
     applies_to: roles
@@ -212,6 +226,7 @@ checks:
     family: duplicates
     unit: row
     measures: Rows equal to an earlier row in every column, compared after trimming. The first one is not counted.
+    why: Duplicate rows count the same loan twice, which inflates totals and makes a model overweight those loans.
     pass_share: "1 - count / data_rows"
     severity: warning
     applies_to: file
@@ -226,6 +241,7 @@ checks:
     family: duplicates
     unit: row
     measures: Rows whose loan id repeats an earlier row's loan id, compared after trimming and upper-casing. Rows with a missing loan id are left to CMP-001.
+    why: Two rows with one loan id break joins to other tables and can count a loan's balance twice.
     pass_share: "1 - count / rows_with_loan_id"
     severity: gate_candidate     # 0.5% or fewer duplicates (section 8)
     applies_to: roles
@@ -240,6 +256,7 @@ checks:
     family: duplicates
     unit: row
     measures: Rows whose mobile number, normalised to its ten digits, appears under more than one customer id. Rows with no valid mobile or no customer id are left out.
+    why: One mobile under several customers can send a collections message to the wrong borrower.
     pass_share: "1 - count / rows_with_valid_mobile_and_customer_id"
     severity: gate_candidate     # 2% or less (section 8, collections)
     applies_to: roles
@@ -255,6 +272,7 @@ checks:
     family: types
     unit: cell
     measures: Non-missing cells that do not fit the column's type. The type is the role's expected type, else the inferred type. A number column takes any number the engine reads. A category or text column has no cell test and passes.
+    why: Cells that do not fit the column's type are dropped or misread when the column is loaded as that type.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: all_columns
@@ -269,6 +287,7 @@ checks:
     family: parsing
     unit: cell
     measures: Non-missing cells in a date column that match none of the configured date formats, or name a day that does not exist. Dates are read day first.
+    why: A date that cannot be read becomes blank in most tools, so ages, tenures and delinquency dates go wrong.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: types
@@ -284,6 +303,7 @@ checks:
     family: parsing
     unit: cell
     measures: Non-missing cells in a number or amount column that do not parse as a number.
+    why: A number that cannot be read becomes blank or text, so sums, averages and model inputs go wrong.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: types
@@ -299,6 +319,7 @@ checks:
     family: parsing
     unit: cell
     measures: Parsed date cells written in a format other than the column's most common format.
+    why: Mixed formats in one column make day and month easy to swap when the column is read.
     pass_share: "1 - count / parsed_date_cells"
     severity: info
     applies_to: types
@@ -314,6 +335,7 @@ checks:
     family: parsing
     unit: cell
     measures: Parsed date cells with a two-digit year. Also every cell in a numeric day and month format, in a column whose order is in doubt. The order is in doubt when the column holds cells readable only as month first, or holds no cell with a day above 12.
+    why: A date that reads both day first and month first can load as the wrong day with no error.
     pass_share: "1 - count / parsed_date_cells"
     severity: info
     applies_to: types
@@ -328,7 +350,8 @@ checks:
     dimension: validity
     family: domain
     unit: cell
-    measures: Parsed interest rate cells below min or above max. A column whose rates are all at fraction_max or below is flagged as a possible fraction, as information.
+    measures: Parsed interest rate cells below the set lowest rate or above the set highest rate, in percent a year. A column whose rates are all at or below a set small value, such as 0.12 for 12%, is flagged as a possible fraction, as information.
+    why: A rate out of range, or stored as a fraction, makes pricing and risk features wrong by a large factor.
     pass_share: "1 - count / parsed_cells"
     severity: warning
     applies_to: roles
@@ -346,6 +369,7 @@ checks:
     family: domain
     unit: cell
     measures: Parsed tenure cells that are zero or negative.
+    why: A zero or negative tenure breaks the instalment and maturity figures built from it.
     pass_share: "1 - count / parsed_cells"
     severity: warning
     applies_to: roles
@@ -361,6 +385,7 @@ checks:
     family: domain
     unit: cell
     measures: Parsed DPD cells below zero.
+    why: Days past due below zero is an error or an advance payment, and it can put the loan in the wrong delinquency bucket.
     pass_share: "1 - count / parsed_cells"
     severity: gate_candidate     # collections gate (section 8)
     applies_to: roles
@@ -376,6 +401,7 @@ checks:
     family: domain
     unit: cell
     measures: Parsed outstanding amount cells below zero. One finding per mapped role.
+    why: A negative outstanding amount understates exposure and distorts balance features and collections priority.
     pass_share: "1 - count / parsed_cells"
     severity: gate_candidate     # collections gate (section 8)
     applies_to: roles
@@ -391,6 +417,7 @@ checks:
     family: id_format
     unit: cell
     measures: Non-missing cells in a PAN column that fail the PAN pattern.
+    why: A PAN that fails its pattern may not match bureau or KYC records for the borrower.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: roles
@@ -405,6 +432,7 @@ checks:
     family: id_format
     unit: cell
     measures: Non-missing cells in an Aadhaar column that fail length, first digit or checksum.
+    why: An Aadhaar number that fails its checksum is wrong and cannot be relied on to identify the borrower.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: roles
@@ -419,6 +447,7 @@ checks:
     family: id_format
     unit: cell
     measures: Non-missing cells in a mobile column that are not a valid Indian mobile number.
+    why: An invalid mobile number cannot be reached, so collections contact fails for those borrowers.
     pass_share: "1 - count / non_missing_cells"
     severity: gate_candidate     # 90% valid (section 8, collections)
     applies_to: roles
@@ -433,6 +462,7 @@ checks:
     family: id_format
     unit: cell
     measures: Non-missing cells in an email column that fail the email pattern.
+    why: An invalid email cannot receive messages, so notices and reminders sent to it are lost.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: roles
@@ -447,6 +477,7 @@ checks:
     family: id_format
     unit: cell
     measures: Non-missing cells in an IFSC column that fail the IFSC pattern.
+    why: An invalid IFSC points to no branch, so payments or mandates that use it fail.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: roles
@@ -461,6 +492,7 @@ checks:
     family: id_format
     unit: cell
     measures: Non-missing cells in a bank account column that are not 9 to 18 digits. One space or hyphen between digits is allowed.
+    why: A bank account number of the wrong length is likely wrong, so debits and payouts to it can fail.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: roles
@@ -475,6 +507,7 @@ checks:
     family: id_format
     unit: cell
     measures: Non-missing cells in a PIN code column that are not six digits with a first digit of 1 to 9.
+    why: An invalid PIN code breaks location features and address matching built on it.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: roles
@@ -489,6 +522,7 @@ checks:
     family: outcome
     unit: column
     measures: The outcome column does not hold exactly the required number of distinct values. Compared after trimming and lower-casing. Count is 0 or 1.
+    why: A model cannot learn to tell outcomes apart unless the outcome column holds exactly the expected classes.
     pass_share: "1 if distinct_classes == classes_required else 0"
     severity: gate_candidate     # both classes present (section 8)
     applies_to: roles
@@ -505,6 +539,7 @@ checks:
     family: date_order
     unit: row
     measures: Rows where both dates parse and the sanction date is after the disbursal date.
+    why: A sanction after disbursal is out of order, which points to a wrong date that skews time-based features.
     pass_share: "1 - count / rows_with_both"
     severity: warning
     applies_to: roles
@@ -520,6 +555,7 @@ checks:
     family: date_order
     unit: row
     measures: Rows where both dates parse and the disbursal date is not before the maturity date.
+    why: A loan that matures on or before disbursal has a wrong date, so tenure and ageing figures go wrong.
     pass_share: "1 - count / rows_with_both"
     severity: warning
     applies_to: roles
@@ -534,7 +570,8 @@ checks:
     dimension: consistency
     family: amount_order
     unit: row
-    measures: Rows where both amounts parse and the disbursed amount is above the sanctioned amount by more than the tolerance.
+    measures: Rows where both amounts parse and the disbursed amount is above the sanctioned amount by more than a set allowance, in the column's units.
+    why: Disbursing more than was sanctioned is usually a data error, and it overstates exposure in anything built on it.
     pass_share: "1 - count / rows_with_both"
     severity: warning
     applies_to: roles
@@ -550,7 +587,8 @@ checks:
     dimension: validity
     family: excel_damage
     unit: cell
-    measures: Cells in an id or code column written like 4.12346E+11. In XLSX, also id cells stored as a number with xlsx_numeric_min_digits or more digits, which Excel's General format shows that way. Nothing is repaired.
+    measures: Cells in an id or code column written like 4.12346E+11. In XLSX, also id cells stored as a number with a set number of digits or more, which Excel's General format shows that way. Nothing is repaired.
+    why: An id shown like 4.12346E+11 may have lost digits, so it may no longer match the same record elsewhere.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: types
@@ -567,7 +605,8 @@ checks:
     dimension: validity
     family: excel_damage
     unit: cell
-    measures: All-digit cells shorter than the column's usual length by 1 to max_missing_digits, in an id or code column where at least modal_share_min of cells share one length. In XLSX, also id cells stored as a number and shorter than that length.
+    measures: All-digit cells shorter than the column's usual length by 1 to a set number of digits, in an id or code column where at least a set share of cells share one length. In XLSX, also id cells stored as a number and shorter than that length.
+    why: An id that lost its leading zeros no longer matches the same id in other systems.
     pass_share: "1 - count / non_missing_cells"
     severity: warning
     applies_to: types
@@ -584,7 +623,8 @@ checks:
     dimension: validity
     family: excel_damage
     unit: cell
-    measures: All-digit cells of 16 or more digits whose digits after the 15th are all zero. Excel keeps 15 significant digits. A 16-digit cell counts only when at least length_16_min_share of the column's 16-digit cells end in zero, because one in ten does by chance.
+    measures: All-digit cells of 16 or more digits whose digits after the 15th are all zero. Excel keeps 15 significant digits. A 16-digit cell counts only when at least a set share of the column's 16-digit cells end in zero, because one in ten does by chance.
+    why: Digits past the 15th that Excel turned to zeros are gone, so the id no longer matches its loan.
     pass_share: "1 - count / cells_with_16_or_more_digits"
     severity: warning
     applies_to: types
@@ -602,6 +642,7 @@ checks:
     family: excel_damage
     unit: cell
     measures: Cells in an amount column written with grouping commas, Indian (1,00,000) or Western (100,000). They are text, not numbers. Standardising parses them.
+    why: Amounts stored as text with commas are skipped or misread by tools that expect numbers.
     pass_share: "1 - count / non_missing_cells"
     severity: info
     applies_to: types
@@ -617,7 +658,8 @@ checks:
     dimension: outliers
     family: outliers
     unit: cell
-    measures: Positive amount cells whose natural log is more than k robust deviations from the column median. Robust deviation is mad_scale x median absolute deviation. For review only.
+    measures: Positive amount cells whose natural log is more than a set number of robust deviations from the column median. A robust deviation is the median absolute deviation, scaled to compare with a standard deviation. For review only.
+    why: A few extreme amounts can dominate averages and pull a model toward rare cases, so they are worth a look.
     pass_share: "1 - count / positive_parsed_cells"
     severity: info               # light weight in the score (section 5)
     applies_to: roles
@@ -635,7 +677,8 @@ checks:
     dimension: timeliness
     family: freshness
     unit: column
-    measures: The latest parsed date across the freshness roles is more than max_lag_days before the as-of date, or after it. One finding for the mapped roles together. Count is 0 or 1.
+    measures: The latest parsed date across the freshness roles is more than a set number of days before the as-of date, or after it. One finding for the mapped roles together. Count is 0 or 1.
+    why: Data far older than the as-of date describes a book that has moved on, and later dates point to errors.
     pass_share: "1 if 0 <= as_of - latest_date <= max_lag_days else 0"
     severity: warning
     applies_to: roles
@@ -651,6 +694,7 @@ checks:
     family: freshness
     unit: cell
     measures: Parsed date cells later than the as-of date, in roles that cannot be in the future.
+    why: A date after the as-of date has not happened yet, so it is likely a typo, a wrong column or a wrong as-of date.
     pass_share: "1 - count / parsed_date_cells"
     severity: warning
     applies_to: roles
@@ -665,6 +709,7 @@ checks:
     family: coverage
     unit: column
     measures: Calendar months with no row, inside the month window from the 5th to the 95th percentile of the coverage date. Count is the number of empty months in the window. Denominator is the number of months in the window, written only for a column that PII detection has cleared and that holds 100 dates or more.
+    why: Months with no rows can mean part of the book is missing, and trends and seasonality then come out wrong.
     pass_share: "1 - count / months_in_window"
     severity: warning
     applies_to: roles

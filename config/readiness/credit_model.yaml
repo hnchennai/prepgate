@@ -104,7 +104,10 @@ score:
     VAL-001: [VAL-002, VAL-003, VAL-020, VAL-021, VAL-022, VAL-023, VAL-024, VAL-025, VAL-026]
 
 # Gates, in the order the spec lists them. Each one names the checks it rests on (`check`
-# is the check it measures, `links` more checks a reader should look at).
+# is the check it measures, `links` more checks a reader should look at). `needs` is one
+# plain line on what the file must have for the gate to be met (spec D69). The readiness
+# page shows it under a failed gate, beside the measured and needed values, so it holds
+# no number of its own. Approved on 24 Dec 2026 (spec D69).
 gates:
   # Decided from columns.json and the mask step's lineage, not by scanning the export
   # again. It rests on detection: a column detection did not class is not seen here, and
@@ -119,6 +122,7 @@ gates:
   # person, and keeps its bank code by design.
   - id: no_unmasked_direct_identifiers
     name: No unmasked direct identifiers in the export
+    needs: Identifier columns tokenised, redacted or dropped, with no found ID kept. A column with a confirmed non-PII role kept with a reason may keep look-alike matches.
     kind: direct_identifiers_masked
     links: [VAL-020, VAL-021, VAL-022, VAL-023, VAL-025]
     classes: [pan, aadhaar, mobile, email, bank_account, name, address]
@@ -131,6 +135,7 @@ gates:
   # row can no longer be joined. Conservative choice, owner to confirm.
   - id: unique_loan_key
     name: A unique loan key with 0.5% or fewer duplicates
+    needs: A loan id column with almost no repeated or emptied keys in the export. A repeated key and a redacted key both count against it.
     kind: unique_key
     check: UNQ-002
     role: loan_id
@@ -139,12 +144,14 @@ gates:
 
   - id: outcome_named
     name: An outcome column is named
+    needs: An outcome column named at upload.
     kind: outcome_named
     check: CMP-003
     links: [VAL-030]
 
   - id: outcome_filled
     name: The outcome is 99% filled
+    needs: An outcome in almost every row of the export. A missing or redacted cell counts as empty.
     kind: outcome_filled
     check: CMP-003
     min_share: 0.99
@@ -155,6 +162,7 @@ gates:
   # not "both classes present" of a yes or no outcome (spec D39).
   - id: outcome_both_classes
     name: Both classes of the outcome are present
+    needs: Both classes of a yes or no outcome present after Apply's fixes, and no other class.
     kind: outcome_classes
     check: VAL-030
     more_than_required_passes: false
@@ -164,6 +172,7 @@ gates:
   # export (count_export_losses). Conservative choice, owner to confirm.
   - id: core_fields
     name: Core fields mapped and 95% filled
+    needs: Each core field (loan id, product, disbursal date, sanctioned amount, interest rate, tenure) on a column with a role, almost fully filled in the export.
     kind: roles_filled
     check: CMP-001
     roles: [loan_id, product, disbursal_date, sanctioned_amount, interest_rate, tenure]
@@ -179,6 +188,7 @@ gates:
   # names its evidence (the columns.json fields and the review's lineage events).
   - id: protected_attributes
     name: Protected attributes flagged and a keep or drop choice recorded
+    needs: A masking choice for each protected attribute column. The default choice counts. Keep chosen by a person needs a reason.
     kind: protected_choice
     default_counts: true
 

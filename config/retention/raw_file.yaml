@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.2.0
 
 # What Apply does with the raw input file it was given (spec "raw file life", D22, D30).
 # keep:   the input is never deleted. Lineage records "not deleted, local run". This is
@@ -8,5 +8,13 @@ version: 0.1.0
 #         checks the file is gone and records the time, SHA-256 and size in lineage. The
 #         local web app passes `--raw-retention delete` for its own copy of the upload.
 # The command-line flag `--raw-retention` wins over this value.
+#
+# idle_limit_minutes: how long the local server keeps an uploaded raw file that is
+# waiting for Apply (spec scenario 8, D47). The clock starts when Inspect finishes
+# `done`, or at upload when no job has started. Only starting Apply stops it. At the
+# limit the server deletes the raw file, records it and marks the run expired. A whole
+# number from 1 to 10080 (one week). A command-line run checks the value, so a bad one
+# is refused there too, but never acts on it.
 raw_file:
   retention: keep
+  idle_limit_minutes: 120

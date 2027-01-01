@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* DESIGN.md section 2: colour tokens. The test in tests/unit/guards.test.ts holds these to DESIGN.md. */
+@theme {
+  --color-paper: #FAFAF7;
+  --color-surface: #FFFFFF;
+  --color-ink: #14213D;
+  --color-ink-muted: #5B6475;
+  --color-rule: #E3E5E8;
+  --color-field-border: #7F8896;
+  --color-accent: #0F5C6E;
+  --color-accent-soft: #E3F0F2;
+  --color-pass: #1E7B4F;
+  --color-warn: #9A5B08;
+  --color-fail: #B3261E;
+  --color-pii: #6B3FA0;
+
+  /* From the approved preview: hover shades and the loading placeholder grey. */
+  --color-accent-hover: #0B4C5B;
+  --color-fail-soft: #FBEDEC;
+  --color-placeholder: #ECEDEF;
+
+  /* DESIGN.md section 3: 12 caption, 14 body, 16 lead, 20 section, 28 page title. */
+  --text-caption: 12px;
+  --text-caption--line-height: 1.5;
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+  --text-mono: 13px;
+  --text-mono--line-height: 1.5;
+  --text-lead: 16px;
+  --text-lead--line-height: 1.5;
+  --text-section: 20px;
+  --text-section--line-height: 1.2;
+  --text-title: 28px;
+  --text-title--line-height: 1.2;
+}
+
+/* Self-hosted fonts from next/font/local (app/fonts). Nothing is fetched from another host. */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* DESIGN.md section 8: prefers-reduced-motion turns all transitions off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

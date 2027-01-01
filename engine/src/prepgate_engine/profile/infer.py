@@ -16,12 +16,11 @@ from prepgate_engine.parsing import (
     amount_mask,
     any_date_gate,
     boolean_mask,
-    date_evidence_exprs,
+    date_evidences,
     integer_mask,
     is_missing,
     is_null_marker,
     plain_number_mask,
-    read_date_evidence,
     trimmed,
 )
 from prepgate_engine.settings import ParsingSettings
@@ -235,14 +234,8 @@ def collect_stats(frame: pl.DataFrame, settings: ParsingSettings, as_of: date) -
 
     dated = [index for index, column in enumerate(stats) if column.date_gate > 0]
     if dated:
-        second = [
-            expr
-            for index in dated
-            for expr in date_evidence_exprs(names[index], settings, as_of, prefix=str(index))
-        ]
-        date_row = frame.lazy().select(second).collect().row(0, named=True)
-        for index in dated:
-            evidence = read_date_evidence(date_row, str(index), settings)
+        found = date_evidences(frame, [names[index] for index in dated], settings, as_of)
+        for index, evidence in zip(dated, found, strict=True):
             stats[index] = ColumnStats(**{**stats[index].__dict__, "dates": evidence})
     return stats
 

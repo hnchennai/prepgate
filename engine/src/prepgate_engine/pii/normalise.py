@@ -117,6 +117,14 @@ def scan_copy(text: str) -> str:
     return pl.DataFrame({"t": [text]}).select(scan_copy_expr(pl.col("t"))).item()
 
 
+def scan_copies(texts: list[str]) -> list[str]:
+    """`scan_copy` of many texts in one pass: one frame, not one per text."""
+    if not texts:
+        return []
+    frame = pl.DataFrame({"t": texts}, schema={"t": pl.String})
+    return frame.select(scan_copy_expr(pl.col("t"))).to_series().to_list()
+
+
 # --- The compact form (fix round 2, R3) ---
 # Digit groups in a spelling no pattern reads (`95 10 49 04 95`, `(89026) 73043`,
 # `79382-x-57735`) are joined: separators between two digits are taken out, and so is a

@@ -6,7 +6,7 @@ code knows the kinds of gate and warning, what each kind measures, and a few lim
 config cannot move:
 - a gate or a lost point names checks of the catalogue, never another id;
 - VAL-001 is never weighted together with a more specific check for the same column
-  (no overlap is counted twice), so a file that weights VAL-001 must list them all;
+  (so no overlap is counted twice), so a file that weights VAL-001 must list them all;
 - a share is between 0 and 1, a weight between 0 and 100, the ready score 0 to 100.
 A file that breaks one is refused with `CONFIG_VALUE_INVALID`, and the log names it.
 """
@@ -54,8 +54,9 @@ MASKED_AS_VALUES = (
 # Gate kinds. Each maps its keys to how they are read. "links" is optional for kinds that
 # measure a check. A gate on masking choices or roles rests on no check: it links none and
 # names its evidence instead (fix round 1, S1). The identifier gate links the format checks
-# of the classes it reads.
-_COMMON = {"id", "name", "kind"}
+# of the classes it reads. Every gate has a plain "what it needs" line (slice 4b, spec D69):
+# the web shows it under a failed gate. scores.json does not carry it.
+_COMMON = {"id", "name", "kind", "needs"}
 GATE_KINDS: dict[str, dict[str, str]] = {
     "direct_identifiers_masked": {
         "links": "checks",
@@ -92,6 +93,8 @@ GATE_KINDS: dict[str, dict[str, str]] = {
         "min_share": "share",
         "count_suggestions": "bool",
         "role_none_counts": "bool",
+        # Slice 3b-1 (D60): a column with a description counts as one with a role.
+        "description_counts": "bool",
     },
     "check_share": {
         "check": "check",
@@ -132,6 +135,8 @@ class Gate:
     # The roles the measured check is about, from the catalogue. A finding with basis
     # `detected` has no role of its own: detection tagged the column with these.
     check_roles: tuple[str, ...] = ()
+    # What the file must have for the gate to be met, in one plain line (spec D69).
+    needs: str = ""
 
 
 @dataclass(frozen=True)
@@ -320,6 +325,7 @@ def _gate(
         check_ids=check_ids,
         params=params,
         check_roles=(entry.all_of + entry.any_of) if entry is not None else (),
+        needs=_text(item["needs"]),
     )
 
 

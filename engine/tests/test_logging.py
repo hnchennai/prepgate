@@ -119,6 +119,38 @@ def test_allow_listed_keys_take_a_token(stream: io.StringIO, key: str) -> None:
     assert lines(stream)[0][key] == "checks/sample_checks.yaml"
 
 
+@pytest.mark.parametrize("word", ["expired", "job_running", "applied", "busy"])
+def test_why_a_review_cannot_change_logs_one_of_four_words(stream: io.StringIO, word: str) -> None:
+    # Slice 3b-1 fix round 2, item 2: the key says what it is, and its value is fixed.
+    log_event(LogEvent.REVIEW_REFUSED, not_editable_because=word)
+    assert lines(stream)[0]["not_editable_because"] == word
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"not_editable_because": "refused"},
+        {"not_editable_because": "loan_id"},
+        {"reason": "applied"},
+        {"not_editable_because": ["busy"]},
+    ],
+)
+def test_why_a_review_cannot_change_takes_nothing_else(
+    stream: io.StringIO, fields: dict[str, object]
+) -> None:
+    with pytest.raises(EngineError) as caught:
+        log_event(LogEvent.REVIEW_REFUSED, **fields)  # type: ignore[arg-type]
+    assert caught.value.code is ErrorCode.LOG_FIELD_REFUSED
+    assert stream.getvalue() == ""
+
+
+def test_the_four_words_are_the_servers_four() -> None:
+    from prepgate_engine.logging_setup import NOT_EDITABLE_WORDS
+    from prepgate_engine.serve import _SAVE_REFUSED
+
+    assert frozenset(_SAVE_REFUSED) == NOT_EDITABLE_WORDS
+
+
 def test_columns_are_logged_by_position(stream: io.StringIO) -> None:
     log_event(LogEvent.STEP_STARTED, step="mask", column_index=4)
     assert lines(stream)[0]["column_index"] == 4

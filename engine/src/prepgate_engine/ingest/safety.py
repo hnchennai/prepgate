@@ -77,6 +77,14 @@ def folded_with_digit_breaks(text: str) -> str:
     return "".join(out)
 
 
+def reads_as_pattern(text: str) -> bool:
+    """True when Polars would not take `text` as the name of one column. A name that
+    starts with `^` and ends with `$` is a pattern to it, and `*` is every column. A
+    column called `^status$` would be read as the column `status`, and its own cells
+    would never be looked at."""
+    return text == "*" or (text.startswith("^") and text.endswith("$"))
+
+
 def is_safe_label(text: str, settings: IngestSettings, parsing: ParsingSettings) -> bool:
     """True when `text`, already trimmed and not empty, may be shown as a name."""
     if len(text) > settings.header_max_chars:

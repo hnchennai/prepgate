@@ -1,0 +1,9 @@
+#!/bin/sh
+# The one start command (slice 6, D75). `./prepgate` starts PrepGate on this laptop.
+# `./prepgate help` lists the rest. The work is in tools/. This file only finds Node.
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js is missing. Install Node.js 22.12 or later from nodejs.org, then try again." >&2
+  exit 1
+fi
+exec node "$here/tools/prepgate.cjs" "$@"

@@ -6,15 +6,14 @@ import contextlib
 import hashlib
 import json
 import logging
-import signal
+import os
 import sys
-import threading
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
 from typing import NoReturn
 
-from prepgate_engine import __version__, guard
+from prepgate_engine import __version__, guard, serve, sigterm
 from prepgate_engine.apply.checks import FINDINGS_AFTER_NAME, FINDINGS_BEFORE_NAME
 from prepgate_engine.apply.export import (
     DATASET_NAME,
@@ -39,9 +38,15 @@ from prepgate_engine.ingest.step import FILE_LOADED, read_raw
 from prepgate_engine.ingest.xlsx_reader import list_sheets
 from prepgate_engine.lineage import LINEAGE_NAME, LineageWriter, read_events, verify_chain
 from prepgate_engine.logging_setup import LogEvent, log_event, setup_logging
-from prepgate_engine.manifest import MANIFEST_NAME, lineage_mismatch, write_manifest
+from prepgate_engine.manifest import (
+    MANIFEST_NAME,
+    lineage_mismatch,
+    saved_file,
+    trailing_disposal,
+    write_manifest,
+)
 from prepgate_engine.pack.step import build_pack
-from prepgate_engine.pii.actions import build_plans, check_keep_reasons, unsure_defaults
+from prepgate_engine.pii.actions import check_descriptions, check_keep_reasons
 from prepgate_engine.pii.config import load_recognisers
 from prepgate_engine.pii.gate import REPORT_NAME as GATE_REPORT_NAME
 from prepgate_engine.pii.gate import report_bytes, run_gate
@@ -50,8 +55,14 @@ from prepgate_engine.pii.tokens import load_masking_settings
 from prepgate_engine.pipeline import PHASE_COMPLETED, PHASE_STARTED, RUNNER, Pipeline
 from prepgate_engine.preflight import preflight_config
 from prepgate_engine.profile.step import PROFILE_NAME
-from prepgate_engine.raw_file import RawRetention, dispose_after_failure, load_retention
+from prepgate_engine.raw_file import (
+    PENDING_NAME,
+    RawRetention,
+    dispose_after_failure,
+    load_retention,
+)
 from prepgate_engine.readiness import SCORES_NAME, read_inputs, score_readiness, scores_bytes
+from prepgate_engine.review_state import plans_for, recorded_columns
 from prepgate_engine.roles.reviewed import (
     MAX_REVIEWED_BYTES,
     ApplyReview,
@@ -81,30 +92,6 @@ MAX_INPUTS_FILE_BYTES = 64 * 1024
 
 EXIT_BROKEN = 1
 EXIT_TAIL_NOT_CHECKED = 3
-
-
-class _Terminated(KeyboardInterrupt):
-    """SIGTERM, from `docker stop` or a web app's cancel. It takes the cancel path of
-    Ctrl-C: the run stops as INTERRUPTED, and a `delete` retention still deletes the raw
-    file (fix round 1, S2). It carries nothing."""
-
-
-def _raise_terminated(signum: int, frame: object) -> None:
-    raise _Terminated
-
-
-@contextlib.contextmanager
-def _sigterm_cancels():
-    """While a run is under way, SIGTERM raises into the run like Ctrl-C. Signal handlers
-    can only be set from the main thread; elsewhere nothing changes."""
-    if threading.current_thread() is not threading.main_thread():
-        yield
-        return
-    previous = signal.signal(signal.SIGTERM, _raise_terminated)
-    try:
-        yield
-    finally:
-        signal.signal(signal.SIGTERM, previous)
 
 
 class _CleanExit(Exception):
@@ -156,6 +143,10 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--use-case", action="append", help="may be given more than once")
     run.add_argument("--delimiter", help="comma, semicolon, tab or pipe, to override the choice")
     run.add_argument("--header-row", type=int, help="row number of the header, to override")
+    run.add_argument(
+        "--run-id",
+        help="Inspect only: the id of this run, 32 characters 0-9 a-f (default: a new one)",
+    )
     run.add_argument("--inputs", help="one JSON file with the run inputs, instead of the flags")
     run.add_argument(
         "--columns",
@@ -199,6 +190,27 @@ def _parser() -> argparse.ArgumentParser:
     pack.add_argument("--bundle", required=True, help="the output folder of a finished Apply")
     pack.add_argument("--config", required=True, help="config folder")
     pack.add_argument("--out", required=True, help="PDF file to write, outside the bundle")
+
+    local = commands.add_parser(
+        "serve", help="serve the local web app over HTTP on 127.0.0.1 only (local demo)"
+    )
+    local.add_argument(
+        "--home",
+        default=None,
+        help="the local run store <home>/runs/<run_id>, an absolute path (default: "
+        "$PREPGATE_HOME, which must be absolute too, or ../.local/prepgate)",
+    )
+    local.add_argument(
+        "--config", default=serve.DEFAULT_CONFIG, help="config folder (default: ../config)"
+    )
+    local.add_argument(
+        "--port", type=int, default=serve.DEFAULT_PORT, help="port on 127.0.0.1 (0: any free one)"
+    )
+    local.add_argument(
+        "--web-origin",
+        default=serve.DEFAULT_WEB_ORIGIN,
+        help="the web app's origin, http://127.0.0.1:<port> or http://localhost:<port>",
+    )
 
     verify = commands.add_parser("verify-lineage", help="check the hash chain of a lineage file")
     verify.add_argument("path")
@@ -247,6 +259,10 @@ def _finished_inspect(out: Path, input_sha256: str) -> str:
             if STALE_TEMP.fullmatch(key):
                 storage.delete(key)
         raise EngineError(ErrorCode.APPLY_ALREADY_RUN)
+    if os.path.lexists(out / PENDING_NAME):
+        # Only an Apply writes that note. This one would carry it into a finished bundle,
+        # or write over the facts in it. It stays as it is (5b, fix round 5).
+        raise EngineError(ErrorCode.APPLY_ALREADY_RUN)
     intact = lineage_mismatch(out / MANIFEST_NAME, lineage_path, report) is None
     if not intact or Phase.INSPECT.value not in phases(PHASE_COMPLETED):
         raise EngineError(ErrorCode.APPLY_NEEDS_INSPECT)
@@ -258,6 +274,16 @@ def _finished_inspect(out: Path, input_sha256: str) -> str:
     if registered != {input_sha256}:
         raise EngineError(ErrorCode.APPLY_INPUT_MISMATCH)
     return report.run_id
+
+
+def _new_run_id(given: str | None) -> str:
+    """The id of a new run: the one the local server gives, which is the run's folder in the
+    store and what the web app shows, else a new one. A bad one is refused, never echoed."""
+    if given is None:
+        return uuid.uuid4().hex
+    if not serve.RUN_ID.fullmatch(given):
+        raise EngineError(ErrorCode.USAGE)
+    return given
 
 
 def _given_inputs(args: argparse.Namespace) -> dict[str, object]:
@@ -323,20 +349,6 @@ def _saved_inputs(out: Path, settings: IngestSettings) -> RunInputs:
     return read_run_inputs(data, settings)
 
 
-def _saved_file(out: Path, name: str) -> bytes:
-    """A file Inspect wrote, checked against the manifest Inspect wrote."""
-    data: bytes | None = None
-    recorded: object = None
-    try:
-        data = (out / name).read_bytes()
-        recorded = json.loads((out / MANIFEST_NAME).read_bytes())["files"][name]
-    except (OSError, ValueError, KeyError, TypeError):
-        data = None
-    if data is None or recorded != {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}:
-        raise EngineError(ErrorCode.APPLY_INPUTS_CHANGED)
-    return data
-
-
 def _same_config(out: Path, config: LoadedConfig) -> None:
     """Apply runs with the config Inspect ran with, file for file. Or it does not run."""
     recorded: object = None
@@ -361,16 +373,16 @@ def _apply_review(
     the review: the choices of `--columns`, or of the `columns.json` Inspect wrote when
     no file is given, which chooses nothing and so means every default.
 
-    Keep on a PII column with no usable reason is refused here (spec AC 9, scenario 6).
+    Keep on a PII column with no usable reason is refused here (spec AC 9, scenario 6),
+    and so is a keep reason or a description that breaks the typed text rules (D60).
     The bundle is untouched, so the person can fix the file and run Apply again.
     """
     dictionary = load_dictionary(config)
-    saved = _saved_file(out, COLUMNS_NAME)
+    saved = saved_file(out, COLUMNS_NAME)
     at_inspect = read_reviewed_columns(saved, dictionary, settings.max_columns)
     recorded = json.loads(saved)
     names = list(recorded)
     classes = {name: recorded[name].get("pii_class") for name in names}
-    suggested = {name: recorded[name].get("suggested_action") for name in names}
     reviewed = at_inspect
     if args.columns is not None:
         path = Path(args.columns)
@@ -384,20 +396,13 @@ def _apply_review(
             # Made from an Inspect of another file or config: its choices may not fit.
             raise EngineError(ErrorCode.REVIEWED_FROM_OTHER_INSPECT)
     recognisers = load_recognisers(config)
-    # Column order in the saved file is by name. The index an error names must be the
-    # column's place in the file, so the plans are put in that order first.
-    ordered = sorted(names, key=lambda name: recorded[name].get("position") or 0)
     masking = load_masking_settings(config)
-    unsure = unsure_defaults(
-        ordered,
-        classes,
-        {name: recorded[name].get("pii_basis") or [] for name in names},
-        {name: bool(recorded[name].get("needs_review")) for name in names},
-        masking,
-        {name: recorded[name].get("type") for name in names},
-    )
-    plans = build_plans(ordered, classes, suggested, reviewed, recognisers, unsure)
-    check_keep_reasons(plans, reviewed, masking, NativeScanner(recognisers))
+    # The plans come in the column's place in the file, so the index an error names is
+    # that place. The review screen takes its plans from the same function.
+    plans = plans_for(recorded_columns(saved), reviewed, recognisers, masking)
+    scanner = NativeScanner(recognisers)
+    check_keep_reasons(plans, reviewed, masking, scanner)
+    check_descriptions(plans, reviewed, masking, scanner)
     return at_inspect, ApplyReview(reviewed=reviewed, inspect_classes=classes)
 
 
@@ -452,10 +457,11 @@ def _run(args: argparse.Namespace, pipeline: Pipeline) -> int:
         reviewed = _reviewed_columns(args, config, settings)
         if out.exists() and (not out.is_dir() or any(out.iterdir())):
             raise EngineError(ErrorCode.OUTPUT_NOT_EMPTY)
-        run_id = uuid.uuid4().hex
+        run_id = _new_run_id(args.run_id)
     else:
-        if _given_inputs(args) or args.inputs is not None:
-            # Apply reads the file exactly as Inspect did. It takes no new run inputs.
+        if _given_inputs(args) or args.inputs is not None or args.run_id is not None:
+            # Apply reads the file exactly as Inspect did. It takes no new run inputs, and
+            # its run id is the one in the lineage of the Inspect it carries on.
             raise EngineError(ErrorCode.RUN_INPUT_INVALID)
         input_sha256 = raw.storage.sha256(raw.key)
         identity = raw.storage.identity(raw.key)
@@ -487,62 +493,66 @@ def _run(args: argparse.Namespace, pipeline: Pipeline) -> int:
         apply_review=review,
         raw_retention=retention.value,
     )
-    refusal: EngineError | None = None
-    try:
-        with _sigterm_cancels():
-            ctx = pipeline.run(ctx)
-    except EngineError as error:
-        if phase is not Phase.INSPECT or error.code not in FILE_REFUSALS:
+    # SIGTERM (`docker stop`, the local server's cancel) cancels the steps like Ctrl-C.
+    # After them it waits: the disposal after a failure and the manifest are never cut
+    # in half (slice 0b-1, fix round 1). See `sigterm.py`.
+    with sigterm.watch():
+        refusal: EngineError | None = None
+        try:
+            with sigterm.cancellable():
+                ctx = pipeline.run(ctx)
+        except EngineError as error:
+            if phase is not Phase.INSPECT or error.code not in FILE_REFUSALS:
+                dispose_after_failure(ctx)
+                raise
+            refusal = error
+        except BaseException:
+            # Scenario 10 and cancel: with `delete` the raw file goes whatever happened.
             dispose_after_failure(ctx)
             raise
-        refusal = error
-    except BaseException:
-        # Scenario 10 and cancel: with `delete` the raw file goes whatever happened.
-        dispose_after_failure(ctx)
-        raise
-    if refusal is not None:
-        _forget_refused_run(bundle, out, out_was_there)
-        log_event(LogEvent.FILE_REFUSED, level=logging.WARNING, code=refusal.code.value)
-        _say(
-            json.dumps(
-                {"status": "refused", "code": refusal.code.value, "phase": phase.value},
-                sort_keys=True,
+        if refusal is not None:
+            _forget_refused_run(bundle, out, out_was_there)
+            log_event(LogEvent.FILE_REFUSED, level=logging.WARNING, code=refusal.code.value)
+            _say(
+                json.dumps(
+                    {"status": "refused", "code": refusal.code.value, "phase": phase.value},
+                    sort_keys=True,
+                )
             )
-        )
-        raise refusal
-    result = {
-        "status": "ok",
-        "run_id": run_id,
-        "phase": args.phase,
-        "lineage": LINEAGE_NAME,
-        "manifest": MANIFEST_NAME,
-    }
-    if phase is Phase.INSPECT:
-        # The draft column sidecar and what the person said about the run. Metadata only.
-        columns = json.dumps(ctx.columns_json(), sort_keys=True, indent=2) + "\n"
-        bundle.write_bytes(COLUMNS_NAME, columns.encode("utf-8"))
-        bundle.write_bytes(RUN_INPUTS_NAME, run_inputs_bytes(inputs))
-        result.update(columns=COLUMNS_NAME, run_inputs=RUN_INPUTS_NAME)
-        if bundle.exists(PROFILE_NAME):
-            result["profile"] = PROFILE_NAME
-        if bundle.exists(FINDINGS_NAME):
-            result["findings"] = FINDINGS_NAME
-    else:
-        named = {
-            "dataset": DATASET_NAME,
-            "columns": COLUMNS_NAME,
-            "findings_before": FINDINGS_BEFORE_NAME,
-            "findings_after": FINDINGS_AFTER_NAME,
-            "export": MASKED_CSV_NAME if bundle.exists(MASKED_CSV_NAME) else MASKED_XLSX_NAME,
-            "scores": SCORES_NAME,
+            raise refusal
+        result = {
+            "status": "ok",
+            "run_id": run_id,
+            "phase": args.phase,
+            "lineage": LINEAGE_NAME,
+            "manifest": MANIFEST_NAME,
         }
-        result.update({key: name for key, name in named.items() if bundle.exists(name)})
-    write_manifest(bundle, config, lineage)
-    # Store these two outside the bundle. They are what catches a rewritten log.
-    result["lineage_event_count"] = lineage.next_seq
-    result["lineage_head_hash"] = lineage.head_hash
-    _say(json.dumps(result, sort_keys=True))
-    return 0
+        if phase is Phase.INSPECT:
+            # The draft column sidecar and what the person said about the run. Metadata only.
+            columns = json.dumps(ctx.columns_json(), sort_keys=True, indent=2) + "\n"
+            bundle.write_bytes(COLUMNS_NAME, columns.encode("utf-8"))
+            bundle.write_bytes(RUN_INPUTS_NAME, run_inputs_bytes(inputs))
+            result.update(columns=COLUMNS_NAME, run_inputs=RUN_INPUTS_NAME)
+            if bundle.exists(PROFILE_NAME):
+                result["profile"] = PROFILE_NAME
+            if bundle.exists(FINDINGS_NAME):
+                result["findings"] = FINDINGS_NAME
+        else:
+            named = {
+                "dataset": DATASET_NAME,
+                "columns": COLUMNS_NAME,
+                "findings_before": FINDINGS_BEFORE_NAME,
+                "findings_after": FINDINGS_AFTER_NAME,
+                "export": MASKED_CSV_NAME if bundle.exists(MASKED_CSV_NAME) else MASKED_XLSX_NAME,
+                "scores": SCORES_NAME,
+            }
+            result.update({key: name for key, name in named.items() if bundle.exists(name)})
+        write_manifest(bundle, config, lineage)
+        # Store these two outside the bundle. They are what catches a rewritten log.
+        result["lineage_event_count"] = lineage.next_seq
+        result["lineage_head_hash"] = lineage.head_hash
+        _say(json.dumps(result, sort_keys=True))
+        return 0
 
 
 def _sheets(args: argparse.Namespace) -> int:
@@ -711,7 +721,8 @@ def _pack(args: argparse.Namespace) -> int:
 
 
 def _verify(args: argparse.Namespace) -> int:
-    """0: verified. 1: broken. 3: the chain holds but there was no manifest to check the tail."""
+    """0: verified. 1: broken. 3: the chain holds, but part of it is not anchored: there
+    is no manifest to check the tail, or events follow the manifest (slice 2b-1)."""
     path = Path(args.path)
     if not path.is_file():
         raise EngineError(ErrorCode.LINEAGE_NOT_FOUND)
@@ -735,21 +746,65 @@ def _verify(args: argparse.Namespace) -> int:
         )
         return EXIT_TAIL_NOT_CHECKED
     mismatch = lineage_mismatch(manifest, path, report)
-    if mismatch is not None:
+    if mismatch is None:
+        missing = _missing_disposal(path)
+        if missing:
+            _say(f"BROKEN {missing}")
+            return EXIT_BROKEN
+        _say(f"OK {report.events} events, head {report.head_hash}{anchor or ''}")
+        return 0
+    # Events written after the manifest, in a shape the engine writes (slice 2b-1).
+    apply_steps = frozenset(
+        step.name for step in default_pipeline().steps if step.phase is Phase.APPLY
+    )
+    trailing = trailing_disposal(manifest, path, report, apply_steps)
+    if trailing is None:
         _say(f"BROKEN the log does not match the manifest: {mismatch}")
         return EXIT_BROKEN
-    _say(f"OK {report.events} events, head {report.head_hash}{anchor or ''}")
-    return 0
+    anchored = report.events - trailing.events
+    # Only the manifest's part may vouch for a pack anchor (fix round 1, B1).
+    anchor = _pack_anchor(path, upto=anchored)
+    if anchor is False:
+        _say("BROKEN the pack anchor is not on the chain")
+        return EXIT_BROKEN
+    noun = "event" if trailing.events == 1 else "events"
+    shape = "a failed Apply and its disposal" if trailing.failed_apply else "the server's disposal"
+    _say(
+        f"CHAIN OK {report.events} events. "
+        f"MANIFEST OK {anchored} events, head {_manifest_head(manifest)}{anchor or '.'} "
+        f"NOT ANCHORED: {trailing.events} {noun} after the manifest, not anchored by it: "
+        f"{shape}, ending with {trailing.operation} ({trailing.when}). "
+        f"Log head {report.head_hash}."
+    )
+    return EXIT_TAIL_NOT_CHECKED
 
 
-def _pack_anchor(path: Path) -> str | bool | None:
+def _missing_disposal(path: Path) -> str | None:
+    """A log in a local server's run folder whose run expired must hold the sweep's
+    disposal: the sweep records it in an intact lineage, and only when it cannot does it
+    write `raw_deletion.json` instead. A log cut back to its manifest would read clean
+    without this. Other disposals cannot be told from the bundle alone (ADR 0001)."""
+    run = path.parent.parent
+    if path.parent.name != "bundle" or not (run / "expired.json").is_file():
+        return None
+    if (run / "raw_deletion.json").exists():
+        return None
+    return "the run's expired.json records a deletion that is not in the log"
+
+
+def _manifest_head(manifest: Path) -> str:
+    """The head hash a manifest that `trailing_disposal` accepted holds."""
+    return str(json.loads(manifest.read_bytes())["lineage_head_hash"])
+
+
+def _pack_anchor(path: Path, upto: int | None = None) -> str | bool | None:
     """The anchor the evidence pack printed on its cover, checked against the chain.
 
     The pack is drawn before its own event and the end of the run, so its cover names an
     earlier head than the log's last one (fix round 1, S4). Returns the text to add to the
     result line, None when the log has no pack, or False when the anchor the pack recorded
     is not an event of this chain. Call only on a chain that verified."""
-    events = read_events(path)
+    events = read_events(path)[:upto]
     written = [e for e in events if e["step"] == "pack" and e["operation"] == "pack_written"]
     if not written:
         return None
@@ -763,6 +818,21 @@ def _pack_anchor(path: Path) -> str | bool | None:
     if events[seq]["hash"] != digest:
         return False
     return f". Pack anchor: {seq + 1} events, hash {digest}, on the chain."
+
+
+def _serve(args: argparse.Namespace) -> int:
+    """Serve the local web app until Ctrl-C or SIGTERM. One JSON line on stdout says where."""
+
+    def announce(port: int) -> None:
+        listening = {
+            "status": "listening",
+            "host": serve.HOST,
+            "port": port,
+            "engine_version": __version__,
+        }
+        _say(json.dumps(listening, sort_keys=True))
+
+    return serve.serve(args.home, Path(args.config), args.port, args.web_origin, announce=announce)
 
 
 def _dispatch(argv: Sequence[str] | None, pipeline: Pipeline | None) -> int:
@@ -781,6 +851,8 @@ def _dispatch(argv: Sequence[str] | None, pipeline: Pipeline | None) -> int:
             return _score(args)
         if args.command == "pack":
             return _pack(args)
+        if args.command == "serve":
+            return _serve(args)
         return _verify(args)
     except _CleanExit:
         return 0
@@ -833,6 +905,8 @@ def main(argv: Sequence[str] | None = None, *, pipeline: Pipeline | None = None)
 
 
 def entry(argv: Sequence[str] | None = None, *, pipeline: Pipeline | None = None) -> NoReturn:
-    """The console script. Keeps the hooks for the whole life of the process."""
+    """The console script. Keeps the hooks for the whole life of the process, and once a
+    run's steps have begun, a SIGTERM never ends it before it exits on its own."""
     guard.install()
+    sigterm.keep_to_exit()
     guard.exit_process(main(argv, pipeline=pipeline))

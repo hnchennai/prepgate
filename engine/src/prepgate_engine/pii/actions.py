@@ -19,9 +19,13 @@ Python touches single cells only where a text scanner found a span in them.
 Masking is one way: nothing here, or anywhere, turns a masked cell back.
 """
 
+import hashlib
 import re
+import threading
 import unicodedata
+import weakref
 from dataclasses import dataclass, field
+from enum import Enum
 
 import polars as pl
 
@@ -32,6 +36,7 @@ from prepgate_engine.pii.normalise import (
     NORMALISERS,
     generic_expr,
     normalise_expr,
+    scan_copies,
     scan_copy,
     valid_expr,
 )
@@ -39,7 +44,7 @@ from prepgate_engine.pii.text_scanner import Span, TextScanner
 from prepgate_engine.pii.tokens import MaskingSettings, Tokeniser
 from prepgate_engine.roles.reviewed import ColumnChoice, ReviewedColumns
 from prepgate_engine.settings import ParsingSettings
-from prepgate_engine.wording import holds_banned_word
+from prepgate_engine.wording import IGNORABLE, holds_banned_word
 
 TOKEN = "token"
 PARTIAL = "partial"
@@ -243,21 +248,205 @@ def _reason_fits(reason: str | None, limit: int) -> bool:
 
 
 _COMPACT_ID = re.compile(r"[0-9]{10,}|[A-Za-z]{3}[ABCFGHJLPTabcfghjlpt][A-Za-z][0-9]{4}[A-Za-z]")
-_SEPARATORS = re.compile(r"[\s.\-_/:,()+]")
+# Fix round 1 of slice 3b-1: any run of characters that are not ASCII letters or digits
+# parts two digit groups (`2345|6789|0123`, `2345 * 6789 * 0123`), not a short list.
+_SEPARATORS = re.compile(r"[^0-9A-Za-z]+")
+# Cyrillic and Greek letters that look like Latin ones, read as Latin before the PAN
+# shape is looked for (fix round 1 of slice 3b-1). Only typed text is read this way.
+# The Latin small capitals (fix round 2) are read as Latin capitals too: Unicode gives
+# them no compatibility form, so the scan copy keeps them as they are. X has none.
+_LOOK_ALIKES = str.maketrans(
+    "\u0410\u0412\u0415\u041a\u041c\u041d\u041e\u0420\u0421\u0422\u0423\u0425"
+    "\u0405\u0406\u0408\u051a\u051c"
+    "\u0430\u0435\u043e\u0440\u0441\u0443\u0445\u0455\u0456\u0458"
+    "\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03a5\u03a7"
+    "\u03bf"
+    "\u1d00\u0299\u1d04\u1d05\u1d07\ua730\u0262\u029c\u026a\u1d0a\u1d0b\u029f\u1d0d"
+    "\u0274\u1d0f\u1d18\ua7af\u0280\ua731\u1d1b\u1d1c\u1d20\u1d21\u028f\u1d22",
+    "ABEKMHOPCTYXSIJQWaeopcyxsijABEZHIKMNOPTYXoABCDEFGHIJKLMNOPQRSTUVWYZ",
+)
 
 
-def reason_holds_id(reason: str, scanner: TextScanner) -> bool:
+def reason_holds_id(reason: str, scanner: TextScanner, copy: str | None = None) -> bool:
     """True when the scanner reads an ID in the reason, in its scan copy, or when the
-    reason with every space and separator taken out holds ten digits in a row or the
-    shape of a PAN. Strict on purpose: the reason goes to lineage and the pack."""
-    copy = scan_copy(reason)
+    reason with every run of other characters taken out holds ten digits in a row or the
+    shape of a PAN. Strict on purpose: the reason goes to lineage and the pack.
+
+    Before any of it the default-ignorable fillers that `wording.py` drops are taken
+    out, as they print nothing. Cyrillic and Greek look-alikes and the Latin small
+    capitals are read as Latin.
+    `copy` is `scan_copy` of the reason with the fillers out, when already made."""
+    if copy is None:
+        copy = scan_copy(IGNORABLE.sub("", reason))
+    latin = copy.translate(_LOOK_ALIKES)
     return bool(
         scanner.too_costly(reason)
         or scanner.too_costly(copy)  # a copy the scanner would not start on is not clean
         or scanner.scan(reason)
         or scanner.scan(copy)
-        or _COMPACT_ID.search(_SEPARATORS.sub("", copy))
+        or (latin != copy and scanner.scan(latin))
+        or _COMPACT_ID.search(_SEPARATORS.sub("", latin))
     )
+
+
+class TextFault(Enum):
+    """What is wrong with text a person typed: a keep reason or a description (D60)."""
+
+    INVALID = "invalid"  # empty, over the cap, or a control or format character
+    HAS_ID = "has_id"  # something the PII text scanner reads as an ID
+    WORDING = "wording"  # a word that claims more than a pre-flight check can
+
+
+KEEP_REASON_CODES = {
+    TextFault.INVALID: ErrorCode.KEEP_REASON_INVALID,
+    TextFault.HAS_ID: ErrorCode.KEEP_REASON_HAS_PII,
+    TextFault.WORDING: ErrorCode.KEEP_REASON_WORDING,
+}
+DESCRIPTION_CODES = {
+    TextFault.INVALID: ErrorCode.DESCRIPTION_INVALID,
+    TextFault.HAS_ID: ErrorCode.DESCRIPTION_HAS_PII,
+    TextFault.WORDING: ErrorCode.DESCRIPTION_WORDING,
+}
+
+
+# What `typed_text_fault` said of a text, per scanner, by the text's SHA-256 and the cap:
+# a text a PUT checked is not scanned again by the GET that follows, nor by Apply's start
+# (fix round 1 of slice 3b-1, item 4). Only digests are kept, never the text. A scanner
+# is one loaded config; the cache goes with it.
+_FAULTS: "weakref.WeakKeyDictionary[object, dict[tuple[bytes, int], TextFault | None]]" = (
+    weakref.WeakKeyDictionary()
+)
+_FAULTS_LOCK = threading.Lock()
+_FAULTS_PER_SCANNER = 65536
+
+
+def typed_text_fault(text: str, limit: int, scanner: TextScanner) -> TextFault | None:
+    """The one rule for typed text, trimmed by the caller: the length cap of the keep
+    reason, no control or format character, no ID, no banned word. The text goes to
+    lineage, `columns.json` and the pack, so it is held to their rules. A keep reason
+    and a description are held to exactly this (D60). Each text is judged once per
+    scanner and cap."""
+    key = (_digest(text), limit)
+    with _FAULTS_LOCK:
+        known = _FAULTS.get(scanner)
+        if known is not None and key in known:
+            return known[key]
+    fault = _judge(text, limit, scanner)
+    _remember(scanner, key, fault)
+    return fault
+
+
+def _digest(text: str) -> bytes:
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+
+
+def _remember(scanner: TextScanner, key: tuple[bytes, int], fault: TextFault | None) -> None:
+    with _FAULTS_LOCK:
+        known = _FAULTS.setdefault(scanner, {})
+        if len(known) >= _FAULTS_PER_SCANNER:
+            known.clear()
+        known[key] = fault
+
+
+def judge_typed_texts(texts: list[str | None], limit: int, scanner: TextScanner) -> None:
+    """Judge many typed texts at once, so a later `typed_text_fault` of each is a look-up.
+    The scan copies of the texts not judged yet are made in one pass: a wide review is
+    one frame, not a frame per text (fix round 1 of slice 3b-1, item 4)."""
+    found: dict[tuple[bytes, int], str] = {}
+    for raw in texts:
+        text = typed(raw)
+        if text is not None:
+            found.setdefault((_digest(text), limit), text)
+    with _FAULTS_LOCK:
+        known = _FAULTS.get(scanner) or {}
+        todo = [(key, text) for key, text in found.items() if key not in known]
+    fitting = [(key, text) for key, text in todo if _reason_fits(text, limit)]
+    for key, text in todo:
+        if not _reason_fits(text, limit):
+            _remember(scanner, key, TextFault.INVALID)
+    copies = scan_copies([IGNORABLE.sub("", text) for _, text in fitting])
+    for (key, text), copy in zip(fitting, copies, strict=True):
+        _remember(scanner, key, _judge(text, limit, scanner, copy))
+
+
+def _judge(
+    text: str, limit: int, scanner: TextScanner, copy: str | None = None
+) -> TextFault | None:
+    if not _reason_fits(text, limit):
+        return TextFault.INVALID
+    if reason_holds_id(text, scanner, copy):
+        return TextFault.HAS_ID
+    if holds_banned_word(text):
+        # The pack prints the text as typed (fix round 1 of slice 5a, S7).
+        return TextFault.WORDING
+    return None
+
+
+def typed(text: str | None) -> str | None:
+    """Typed text as the engine keeps it: trimmed, and None when nothing is left."""
+    if text is None:
+        return None
+    text = text.strip()
+    return text or None
+
+
+@dataclass(frozen=True)
+class Problem:
+    """Why Apply would refuse a column: its 1-based place in the file and an engine code.
+    Never the text."""
+
+    position: int
+    code: ErrorCode
+    field: str
+
+
+def keep_reason_problems(
+    plans: list[ColumnPlan],
+    reviewed: ReviewedColumns | None,
+    settings: MaskingSettings,
+    scanner: TextScanner,
+) -> list[Problem]:
+    """Every keep that has no usable reason, then every typed reason that breaks the
+    rules, each by the column's place in the file.
+
+    The reason goes to lineage and to `columns.json`. Every typed reason is checked,
+    also one the column did not need: the reviewed file is one a person keeps and sends
+    on. A reason typed beside another action is not used and not written anywhere."""
+    limit = settings.reason_max_chars
+    found = [
+        Problem(plan.index + 1, ErrorCode.KEEP_NEEDS_REASON, "keep_reason")
+        for plan in plans
+        if plan.needs_reason and plan.reason is None
+    ]
+    texts: dict[int, str] = {plan.index + 1: plan.reason for plan in plans if plan.reason}
+    if reviewed is not None:
+        for plan in plans:
+            given = typed(reviewed.choices.get(plan.name, ColumnChoice()).reason)
+            if given is not None:
+                texts[plan.index + 1] = given
+    for place, text in sorted(texts.items()):
+        fault = typed_text_fault(text, limit, scanner)
+        if fault is not None:
+            found.append(Problem(place, KEEP_REASON_CODES[fault], "keep_reason"))
+    return found
+
+
+def description_problems(
+    plans: list[ColumnPlan],
+    reviewed: ReviewedColumns | None,
+    settings: MaskingSettings,
+    scanner: TextScanner,
+) -> list[Problem]:
+    """Every typed description that breaks the keep reason's rules (D60)."""
+    if reviewed is None:
+        return []
+    found: list[Problem] = []
+    for plan in plans:
+        text = typed(reviewed.choices.get(plan.name, ColumnChoice()).description)
+        fault = None if text is None else typed_text_fault(text, settings.reason_max_chars, scanner)
+        if fault is not None:
+            found.append(Problem(plan.index + 1, DESCRIPTION_CODES[fault], "description"))
+    return found
 
 
 def check_keep_reasons(
@@ -266,35 +455,85 @@ def check_keep_reasons(
     settings: MaskingSettings,
     scanner: TextScanner,
 ) -> None:
-    """Refuse the whole Apply when a keep has no usable reason (spec AC 9, scenario 6).
-
-    The reason goes to lineage and to `columns.json`, so it is held to their rules: a
-    length cap, no control character, and nothing the PII text scanner reads as an ID.
-    Every typed reason is checked, also one the column did not need.
-    """
-    limit = settings.reason_max_chars
-    missing = [plan.index for plan in plans if plan.needs_reason and plan.reason is None]
+    """Refuse the whole Apply when a keep has no usable reason (spec AC 9, scenario 6),
+    or a typed reason breaks the rules. The first problem names the run's error."""
+    found = keep_reason_problems(plans, reviewed, settings, scanner)
+    missing = [item for item in found if item.code is ErrorCode.KEEP_NEEDS_REASON]
     if missing:
-        first = missing[0] + 1  # the column's place in the file, counted from 1
-        raise EngineError(ErrorCode.KEEP_NEEDS_REASON, columns=len(missing), column_index=first)
-    typed: dict[int, str] = {
-        plan.index + 1: plan.reason for plan in plans if plan.reason is not None
-    }
-    if reviewed is not None:
-        # A reason typed beside another action is not used and not written anywhere. It
-        # is checked all the same: the reviewed file is one a person keeps and sends on.
-        for plan in plans:
-            given = reviewed.choices.get(plan.name, ColumnChoice()).reason
-            if given is not None and given.strip():
-                typed[plan.index + 1] = given.strip()
-    for place, reason in sorted(typed.items()):
-        if not _reason_fits(reason, limit):
-            raise EngineError(ErrorCode.KEEP_REASON_INVALID, column_index=place, limit=limit)
-        if reason_holds_id(reason, scanner):
-            raise EngineError(ErrorCode.KEEP_REASON_HAS_PII, column_index=place)
-        if holds_banned_word(reason):
-            # The pack prints the reason as typed (fix round 1 of slice 5a, S7).
-            raise EngineError(ErrorCode.KEEP_REASON_WORDING, column_index=place)
+        raise EngineError(
+            ErrorCode.KEEP_NEEDS_REASON, columns=len(missing), column_index=missing[0].position
+        )
+    if found:
+        first = found[0]
+        if first.code is ErrorCode.KEEP_REASON_INVALID:
+            raise EngineError(
+                first.code, column_index=first.position, limit=settings.reason_max_chars
+            )
+        raise EngineError(first.code, column_index=first.position)
+
+
+def check_descriptions(
+    plans: list[ColumnPlan],
+    reviewed: ReviewedColumns | None,
+    settings: MaskingSettings,
+    scanner: TextScanner,
+) -> None:
+    """Refuse the whole Apply when a typed description breaks the rules."""
+    found = description_problems(plans, reviewed, settings, scanner)
+    if not found:
+        return
+    first = found[0]
+    if first.code is ErrorCode.DESCRIPTION_INVALID:
+        raise EngineError(first.code, column_index=first.position, limit=settings.reason_max_chars)
+    raise EngineError(first.code, column_index=first.position)
+
+
+def whole_column_redacted(hits: int, filled: int, settings: MaskingSettings) -> bool:
+    """The residual scan's rule (D33): a column not masked whole whose hit cells reach
+    the configured share of its filled cells is redacted whole. Below it, only the hit
+    cells are. The mask step and the review screen's preview both ask this."""
+    return hits > 0 and hits >= settings.redact_column_share * max(filled, 1)
+
+
+def residual_redacts(plan: ColumnPlan) -> bool:
+    """Whether the residual scan may redact hit cells of this planned column: it is not
+    masked whole and not kept with a reason. The mask step and the review screen both ask
+    this, so there is one copy of the rule (D33)."""
+    return not plan.masks and not plan.kept_with_reason
+
+
+def residual_reachable(pii_class: str | None, unsure_action: str | None) -> bool:
+    """Whether the residual scan can redact cells of this column, whatever a review then
+    chooses. `unsure_action` is the default the engine gives a column it is unsure about
+    (`unsure_defaults`), None for any other column. A column of a masking or text class,
+    or an unsure one whose default masks it, is masked whole, or kept with a reason (which
+    the scan leaves alone), or its keep with no reason refuses Apply. A review can give a
+    column a class, never take one away. So only the others can lose cells to the scan
+    (D33). The config may set the unsure default to keep: such a column stays reachable."""
+    if _masks_by_default(pii_class):
+        return False
+    return unsure_action is None or unsure_action == KEEP
+
+
+def needs_review_after(flagged: bool, choice: ColumnChoice, plan: ColumnPlan) -> bool:
+    """Whether a column detection flagged "needs review" stays flagged (D65). Any choice
+    a person makes for it settles it: a class given or confirmed, an action chosen, or a
+    complete keep. A keep is complete when the column needs no reason, or a reason is
+    given; a keep that still needs a reason is no choice yet. The review screen and
+    Apply's columns.json both use this, so they agree."""
+    complete = not plan.needs_reason or typed(plan.reason) is not None
+    chose = (
+        choice.pii_class in MASKING_CLASSES
+        or plan.class_source == CLASS_CONFIRMED
+        or (plan.source == SOURCE_USER and (plan.action != KEEP or complete))
+    )
+    return flagged and not chose
+
+
+def cleared_after_review(cleared: bool, choice: ColumnChoice, pii_class: str | None) -> bool:
+    """A person may un-clear a column. A column a person gave a class is never shown as
+    cleared. Nobody clears a column by hand."""
+    return cleared and choice.cleared is not False and pii_class is None
 
 
 # --- the actions ---
@@ -302,10 +541,14 @@ def check_keep_reasons(
 
 @dataclass
 class Masked:
-    """The new column and the counts behind its lineage event. Never a value."""
+    """The new column and the counts behind its lineage event. Never a value.
+
+    `written`: where the mask step put a token inside a text, by row, as (start, end) in the
+    new cell. Places only. The residual scan reads them (slice 6, fix round 1)."""
 
     series: pl.Series = field(repr=False)
     stats: dict[str, int] = field(default_factory=dict)
+    written: dict[int, list[tuple[int, int]]] = field(default_factory=dict, repr=False)
 
 
 def _column(frame: pl.DataFrame, name: str, expr: pl.Expr) -> pl.Series:
@@ -483,13 +726,18 @@ def replace_found_column(
         for class_id, found in sorted(pieces.items())
     }
     rebuilt: list[str] = []
+    written: dict[int, list[tuple[int, int]]] = {}
     for row, text in zip(rows, texts, strict=True):
         parts: list[str] = []
-        at = 0
+        at = length = 0
         for span in spans[row]:
             token = rendered[span.pii_class].get(text[span.start : span.end])
             # No token for a found span: write the marker, never the text.
-            parts.extend((text[at : span.start], token or settings.redact_marker))
+            token = token or settings.redact_marker
+            parts.extend((text[at : span.start], token))
+            begin = length + span.start - at
+            length = begin + len(token)
+            written.setdefault(row, []).append((begin, length))
             at = span.end
         parts.append(text[at:])
         rebuilt.append("".join(parts))
@@ -510,14 +758,16 @@ def replace_found_column(
     for class_id in recognisers.scan_classes:
         stats[f"spans_{class_id}"] = len(pieces.get(class_id, []))
     del rendered, pieces, texts, rebuilt
-    return Masked(out.to_series(), stats)
+    return Masked(out.to_series(), stats, written)
 
 
 __all__ = [
     "ACTIONS",
     "CLASS_CONFIRMED",
+    "DESCRIPTION_CODES",
     "DROP",
     "KEEP",
+    "KEEP_REASON_CODES",
     "MASKING_CLASSES",
     "PARTIAL",
     "REDACT",
@@ -530,13 +780,26 @@ __all__ = [
     "TOKEN",
     "ColumnPlan",
     "Masked",
+    "Problem",
+    "TextFault",
     "build_plans",
+    "check_descriptions",
     "check_keep_reasons",
+    "cleared_after_review",
+    "description_problems",
     "drop_column",
+    "judge_typed_texts",
+    "keep_reason_problems",
+    "needs_review_after",
     "offered",
     "partial_column",
     "redact_column",
     "replace_found_column",
+    "residual_reachable",
+    "residual_redacts",
     "resolve_action",
     "token_column",
+    "typed",
+    "typed_text_fault",
+    "whole_column_redacted",
 ]

@@ -2,7 +2,7 @@
 
 Data quality checks: ids, settings and the columns they apply to.
 
-`checks.yaml` is the check catalogue. 42 entries. 34 have code. The 8 marked `slice: 3a` (ID formats and the shared mobile) report `not_run` with the reason `not_built` until slice 3a adds their code.
+`checks.yaml` is the check catalogue. 42 entries, each with its code in the engine.
 
 The engine holds the catalogue against its code at start-up. An entry with no code, a check in code with no entry, an entry marked for the wrong slice, or a setting a check does not declare stops the engine with a fixed error. So a typing slip in a setting name is refused, not ignored.
 

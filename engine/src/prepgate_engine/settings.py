@@ -582,6 +582,7 @@ _CHECK_KEYS = {
     "family",
     "unit",
     "measures",
+    "why",
     "pass_share",
     "severity",
     "applies_to",
@@ -591,6 +592,7 @@ _CHECK_KEYS = {
     "origin",
 }
 _PLAIN_TEXT = re.compile(r"[A-Za-z0-9 ,.()'-]{1,80}")
+MAX_WHY_CHARS = 200  # one plain sentence: why the check matters (spec D49)
 
 type ParamValue = int | float | bool | str
 
@@ -612,6 +614,7 @@ class CheckEntry:
     params: dict[str, ParamValue]
     slice: str
     origin: str
+    why: str = ""  # why the check matters, one sentence for the checks page (D49)
 
 
 @dataclass(frozen=True)
@@ -645,6 +648,9 @@ def _check_entry(item: Mapping[Any, Any], roles: frozenset[str]) -> CheckEntry:
     if not _NAME.fullmatch(family):
         raise _Refused
     read.text("measures")
+    why = read.text("why")
+    if not why.strip() or why != why.strip() or len(why) > MAX_WHY_CHARS:
+        raise _Refused
     read.text("pass_share")
     needs = item["roles"]
     if not isinstance(needs, Mapping) or not set(needs) <= {"all_of", "any_of"}:
@@ -683,6 +689,7 @@ def _check_entry(item: Mapping[Any, Any], roles: frozenset[str]) -> CheckEntry:
         params=dict(params),
         slice=read.text("slice", choices=CHECK_SLICES),
         origin=read.text("origin", choices=CHECK_ORIGINS),
+        why=why,
     )
 
 

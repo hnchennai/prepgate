@@ -7,6 +7,7 @@ from typing import Protocol, runtime_checkable
 
 import polars as pl
 
+from prepgate_engine import sigterm
 from prepgate_engine.context import Phase, RunContext
 from prepgate_engine.errors import (
     EngineError,
@@ -173,6 +174,9 @@ def _run_step(step: Step, ctx: RunContext) -> RunContext:
     failure: EngineError | None = None
     exc_class: type | None = None
     try:
+        # A cancel noted while an exception was handled in the last step stops the run
+        # here, recorded as this step's failure, like a cancel that lands inside it.
+        sigterm.checkpoint()
         before = column_fingerprints(ctx.frame)
         marks = metadata_marks(ctx)
         result = step.run(ctx)

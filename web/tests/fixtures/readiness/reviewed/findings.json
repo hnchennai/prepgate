@@ -1,0 +1,8259 @@
+{
+  "config": {
+    "checks": {
+      "sha256": "7e880da4ca8f8654ed98c425dabce76c59766c5a125efb7be960ee951699489d",
+      "version": "0.2.1"
+    },
+    "dictionary": {
+      "sha256": "92e1a3017849533d2b3ab86d5d3ac64d87fbad0a5789ece2dd91b847bd7e1760",
+      "version": "0.1.0"
+    },
+    "ingest": {
+      "sha256": "8dde7001d445aafaf701ea300360fff234c16024f16ba6a6eeace76b83853e98",
+      "version": "0.1.0"
+    },
+    "parsing": {
+      "sha256": "371f403753dc7ebfabd4dfa61b6e1c77e702e2cae065fd81f341534176077412",
+      "version": "0.1.0"
+    }
+  },
+  "coverage": {
+    "columns": [
+      {
+        "column": "loanAccountNumber",
+        "position": 1,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "customerId",
+        "position": 2,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "applicationNumber",
+        "position": 3,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "productCode",
+        "position": 4,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "schemeCode",
+        "position": 5,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "branchCode",
+        "position": 6,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "branchManagerName",
+        "position": 7,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "stateName",
+        "position": 8,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "cityName",
+        "position": 9,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "pinCode",
+        "position": 10,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "customerName",
+        "position": 11,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "dateOfBirth",
+        "position": 12,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "gender",
+        "position": 13,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "maritalStatus",
+        "position": 14,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "occupation",
+        "position": 15,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "monthlyIncome",
+        "position": 16,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "panNumber",
+        "position": 17,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "aadhaarNumber",
+        "position": 18,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "mobileNumber",
+        "position": 19,
+        "role_bound_checks": 2
+      },
+      {
+        "column": "emailAddress",
+        "position": 20,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "residenceAddress",
+        "position": 21,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "bankAccountNumber",
+        "position": 22,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "ifscCode",
+        "position": 23,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "sanctionDate",
+        "position": 24,
+        "role_bound_checks": 3
+      },
+      {
+        "column": "disbursalDate",
+        "position": 25,
+        "role_bound_checks": 5
+      },
+      {
+        "column": "firstEmiDate",
+        "position": 26,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "maturityDate",
+        "position": 27,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "sanctionedAmount",
+        "position": 28,
+        "role_bound_checks": 2
+      },
+      {
+        "column": "disbursedAmount",
+        "position": 29,
+        "role_bound_checks": 2
+      },
+      {
+        "column": "rateOfInterest",
+        "position": 30,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "tenureMonths",
+        "position": 31,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "emiAmount",
+        "position": 32,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "principalOutstanding",
+        "position": 33,
+        "role_bound_checks": 2
+      },
+      {
+        "column": "daysPastDue",
+        "position": 34,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "assetClassification",
+        "position": 35,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "bureauScore",
+        "position": 36,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "lastPaymentDate",
+        "position": 37,
+        "role_bound_checks": 2
+      },
+      {
+        "column": "collectionStatus",
+        "position": 38,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "writeOffDate",
+        "position": 39,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "closureDate",
+        "position": 40,
+        "role_bound_checks": 1
+      },
+      {
+        "column": "settlementFlag",
+        "position": 41,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "collectorRemarks",
+        "position": 42,
+        "role_bound_checks": 0
+      },
+      {
+        "column": "convertedFlag",
+        "position": 43,
+        "role_bound_checks": 2
+      }
+    ],
+    "columns_examined_by_no_role_bound_check": [
+      {
+        "column": "applicationNumber",
+        "position": 3
+      },
+      {
+        "column": "productCode",
+        "position": 4
+      },
+      {
+        "column": "schemeCode",
+        "position": 5
+      },
+      {
+        "column": "branchCode",
+        "position": 6
+      },
+      {
+        "column": "branchManagerName",
+        "position": 7
+      },
+      {
+        "column": "stateName",
+        "position": 8
+      },
+      {
+        "column": "cityName",
+        "position": 9
+      },
+      {
+        "column": "customerName",
+        "position": 11
+      },
+      {
+        "column": "gender",
+        "position": 13
+      },
+      {
+        "column": "maritalStatus",
+        "position": 14
+      },
+      {
+        "column": "occupation",
+        "position": 15
+      },
+      {
+        "column": "residenceAddress",
+        "position": 21
+      },
+      {
+        "column": "firstEmiDate",
+        "position": 26
+      },
+      {
+        "column": "assetClassification",
+        "position": 35
+      },
+      {
+        "column": "bureauScore",
+        "position": 36
+      },
+      {
+        "column": "collectionStatus",
+        "position": 38
+      },
+      {
+        "column": "settlementFlag",
+        "position": 41
+      },
+      {
+        "column": "collectorRemarks",
+        "position": 42
+      }
+    ],
+    "role_bound_checks": 22
+  },
+  "findings": [
+    {
+      "check_id": "STR-001",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 43,
+      "detail": {
+        "positions": []
+      },
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Blank headers",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "column"
+    },
+    {
+      "check_id": "STR-002",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 43,
+      "detail": {
+        "positions": []
+      },
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Duplicate headers",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "column"
+    },
+    {
+      "check_id": "STR-003",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 43,
+      "detail": {
+        "positions": []
+      },
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Empty columns",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "column"
+    },
+    {
+      "check_id": "STR-004",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "keyword": 0,
+        "sum_row": 0
+      },
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Total rows at the foot",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "STR-005",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 1,
+      "detail": {
+        "merged_ranges_data": 0,
+        "merged_ranges_header": 0,
+        "preamble_rows": 0
+      },
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Merged or multi-row header",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "file"
+    },
+    {
+      "check_id": "STR-006",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 1,
+      "detail": {},
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Multiple sheets",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "file"
+    },
+    {
+      "check_id": "STR-007",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "long": 0,
+        "overflow_columns": 0,
+        "short": 0
+      },
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Rows with the wrong number of fields",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "STR-008",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 1,
+      "detail": {
+        "pii_pattern_positions": [],
+        "positions": []
+      },
+      "dimension": "structure",
+      "family": "structure",
+      "name": "Header cells that are not plain names",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "file"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "loanAccountNumber",
+      "columns": [
+        "loanAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        1
+      ],
+      "reason": null,
+      "role": "loan_id",
+      "role_basis": "suggested",
+      "roles": [
+        "loan_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "customerId",
+      "columns": [
+        "customerId"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        2
+      ],
+      "reason": null,
+      "role": "customer_id",
+      "role_basis": "suggested",
+      "roles": [
+        "customer_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "applicationNumber",
+      "columns": [
+        "applicationNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        3
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "productCode",
+      "columns": [
+        "productCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        4
+      ],
+      "reason": null,
+      "role": "product",
+      "role_basis": "suggested",
+      "roles": [
+        "product"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "schemeCode",
+      "columns": [
+        "schemeCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        5
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "branchCode",
+      "columns": [
+        "branchCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        6
+      ],
+      "reason": null,
+      "role": "branch",
+      "role_basis": "suggested",
+      "roles": [
+        "branch"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "branchManagerName",
+      "columns": [
+        "branchManagerName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        7
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "stateName",
+      "columns": [
+        "stateName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        8
+      ],
+      "reason": null,
+      "role": "state",
+      "role_basis": "suggested",
+      "roles": [
+        "state"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "cityName",
+      "columns": [
+        "cityName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        9
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "pinCode",
+      "columns": [
+        "pinCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        10
+      ],
+      "reason": null,
+      "role": "pin_code",
+      "role_basis": "suggested",
+      "roles": [
+        "pin_code"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "customerName",
+      "columns": [
+        "customerName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        11
+      ],
+      "reason": null,
+      "role": "name",
+      "role_basis": "suggested",
+      "roles": [
+        "name"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "dateOfBirth",
+      "columns": [
+        "dateOfBirth"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        12
+      ],
+      "reason": null,
+      "role": "date_of_birth",
+      "role_basis": "suggested",
+      "roles": [
+        "date_of_birth"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "gender",
+      "columns": [
+        "gender"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        13
+      ],
+      "reason": null,
+      "role": "gender",
+      "role_basis": "suggested",
+      "roles": [
+        "gender"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "maritalStatus",
+      "columns": [
+        "maritalStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        14
+      ],
+      "reason": null,
+      "role": "marital_status",
+      "role_basis": "suggested",
+      "roles": [
+        "marital_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "occupation",
+      "columns": [
+        "occupation"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        15
+      ],
+      "reason": null,
+      "role": "occupation",
+      "role_basis": "suggested",
+      "roles": [
+        "occupation"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "monthlyIncome",
+      "columns": [
+        "monthlyIncome"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        16
+      ],
+      "reason": null,
+      "role": "income",
+      "role_basis": "suggested",
+      "roles": [
+        "income"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "panNumber",
+      "columns": [
+        "panNumber"
+      ],
+      "count": 9,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.9775,
+      "positions": [
+        17
+      ],
+      "reason": null,
+      "role": "pan",
+      "role_basis": "suggested",
+      "roles": [
+        "pan"
+      ],
+      "sample_rows": [
+        9,
+        37,
+        39,
+        55,
+        125,
+        230,
+        308,
+        312,
+        346
+      ],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "aadhaarNumber",
+      "columns": [
+        "aadhaarNumber"
+      ],
+      "count": 10,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.975,
+      "positions": [
+        18
+      ],
+      "reason": null,
+      "role": "aadhaar",
+      "role_basis": "suggested",
+      "roles": [
+        "aadhaar"
+      ],
+      "sample_rows": [
+        10,
+        24,
+        76,
+        79,
+        96,
+        219,
+        256,
+        321,
+        322,
+        326
+      ],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        19
+      ],
+      "reason": null,
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "emailAddress",
+      "columns": [
+        "emailAddress"
+      ],
+      "count": 74,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.815,
+      "positions": [
+        20
+      ],
+      "reason": null,
+      "role": "email",
+      "role_basis": "suggested",
+      "roles": [
+        "email"
+      ],
+      "sample_rows": [
+        3,
+        4,
+        6,
+        7,
+        12,
+        14,
+        20,
+        29,
+        34,
+        39,
+        43,
+        44,
+        48,
+        53,
+        54,
+        55,
+        68,
+        73,
+        84,
+        88
+      ],
+      "sample_rows_truncated": true,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "residenceAddress",
+      "columns": [
+        "residenceAddress"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        21
+      ],
+      "reason": null,
+      "role": "address",
+      "role_basis": "suggested",
+      "roles": [
+        "address"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "bankAccountNumber",
+      "columns": [
+        "bankAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        22
+      ],
+      "reason": null,
+      "role": "bank_account_number",
+      "role_basis": "suggested",
+      "roles": [
+        "bank_account_number"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "ifscCode",
+      "columns": [
+        "ifscCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        23
+      ],
+      "reason": null,
+      "role": "ifsc",
+      "role_basis": "suggested",
+      "roles": [
+        "ifsc"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        24
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "firstEmiDate",
+      "columns": [
+        "firstEmiDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        26
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "maturityDate",
+      "columns": [
+        "maturityDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        27
+      ],
+      "reason": null,
+      "role": "maturity_date",
+      "role_basis": "suggested",
+      "roles": [
+        "maturity_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "sanctionedAmount",
+      "columns": [
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        28
+      ],
+      "reason": null,
+      "role": "sanctioned_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        29
+      ],
+      "reason": null,
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "rateOfInterest",
+      "columns": [
+        "rateOfInterest"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        30
+      ],
+      "reason": null,
+      "role": "interest_rate",
+      "role_basis": "suggested",
+      "roles": [
+        "interest_rate"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "tenureMonths",
+      "columns": [
+        "tenureMonths"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        31
+      ],
+      "reason": null,
+      "role": "tenure",
+      "role_basis": "suggested",
+      "roles": [
+        "tenure"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "emiAmount",
+      "columns": [
+        "emiAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        32
+      ],
+      "reason": null,
+      "role": "emi_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "emi_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "principalOutstanding",
+      "columns": [
+        "principalOutstanding"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        33
+      ],
+      "reason": null,
+      "role": "outstanding_principal",
+      "role_basis": "suggested",
+      "roles": [
+        "outstanding_principal"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "daysPastDue",
+      "columns": [
+        "daysPastDue"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        34
+      ],
+      "reason": null,
+      "role": "dpd",
+      "role_basis": "suggested",
+      "roles": [
+        "dpd"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "assetClassification",
+      "columns": [
+        "assetClassification"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        35
+      ],
+      "reason": null,
+      "role": "asset_classification",
+      "role_basis": "suggested",
+      "roles": [
+        "asset_classification"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "bureauScore",
+      "columns": [
+        "bureauScore"
+      ],
+      "count": 26,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.935,
+      "positions": [
+        36
+      ],
+      "reason": null,
+      "role": "bureau_score",
+      "role_basis": "suggested",
+      "roles": [
+        "bureau_score"
+      ],
+      "sample_rows": [
+        25,
+        32,
+        38,
+        59,
+        64,
+        74,
+        94,
+        107,
+        121,
+        127,
+        155,
+        190,
+        191,
+        225,
+        235,
+        243,
+        246,
+        269,
+        318,
+        322
+      ],
+      "sample_rows_truncated": true,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate"
+      ],
+      "count": 34,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.915,
+      "positions": [
+        37
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date"
+      ],
+      "sample_rows": [
+        24,
+        25,
+        43,
+        46,
+        64,
+        71,
+        72,
+        75,
+        84,
+        102,
+        112,
+        132,
+        155,
+        162,
+        166,
+        177,
+        182,
+        236,
+        254,
+        258
+      ],
+      "sample_rows_truncated": true,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "collectionStatus",
+      "columns": [
+        "collectionStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        38
+      ],
+      "reason": null,
+      "role": "collection_status",
+      "role_basis": "suggested",
+      "roles": [
+        "collection_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "writeOffDate",
+      "columns": [
+        "writeOffDate"
+      ],
+      "count": 397,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.0075,
+      "positions": [
+        39
+      ],
+      "reason": null,
+      "role": "write_off_date",
+      "role_basis": "suggested",
+      "roles": [
+        "write_off_date"
+      ],
+      "sample_rows": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "sample_rows_truncated": true,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "closureDate",
+      "columns": [
+        "closureDate"
+      ],
+      "count": 296,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.26,
+      "positions": [
+        40
+      ],
+      "reason": null,
+      "role": "closure_date",
+      "role_basis": "suggested",
+      "roles": [
+        "closure_date"
+      ],
+      "sample_rows": [
+        2,
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        13,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        27,
+        28
+      ],
+      "sample_rows_truncated": true,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "settlementFlag",
+      "columns": [
+        "settlementFlag"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        41
+      ],
+      "reason": null,
+      "role": "settlement_flag",
+      "role_basis": "suggested",
+      "roles": [
+        "settlement_flag"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "collectorRemarks",
+      "columns": [
+        "collectorRemarks"
+      ],
+      "count": 352,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 0.12,
+      "positions": [
+        42
+      ],
+      "reason": null,
+      "role": "remarks",
+      "role_basis": "suggested",
+      "roles": [
+        "remarks"
+      ],
+      "sample_rows": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        20,
+        22,
+        23,
+        24,
+        25
+      ],
+      "sample_rows_truncated": true,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-001",
+      "column": "convertedFlag",
+      "columns": [
+        "convertedFlag"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Missing values",
+      "pass_share": 1.0,
+      "positions": [
+        43
+      ],
+      "reason": null,
+      "role": "outcome",
+      "role_basis": "suggested",
+      "roles": [
+        "outcome"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "loanAccountNumber",
+      "columns": [
+        "loanAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        1
+      ],
+      "reason": null,
+      "role": "loan_id",
+      "role_basis": "suggested",
+      "roles": [
+        "loan_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "customerId",
+      "columns": [
+        "customerId"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        2
+      ],
+      "reason": null,
+      "role": "customer_id",
+      "role_basis": "suggested",
+      "roles": [
+        "customer_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "applicationNumber",
+      "columns": [
+        "applicationNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        3
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "productCode",
+      "columns": [
+        "productCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        4
+      ],
+      "reason": null,
+      "role": "product",
+      "role_basis": "suggested",
+      "roles": [
+        "product"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "schemeCode",
+      "columns": [
+        "schemeCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        5
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "branchCode",
+      "columns": [
+        "branchCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        6
+      ],
+      "reason": null,
+      "role": "branch",
+      "role_basis": "suggested",
+      "roles": [
+        "branch"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "branchManagerName",
+      "columns": [
+        "branchManagerName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        7
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "stateName",
+      "columns": [
+        "stateName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        8
+      ],
+      "reason": null,
+      "role": "state",
+      "role_basis": "suggested",
+      "roles": [
+        "state"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "cityName",
+      "columns": [
+        "cityName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        9
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "pinCode",
+      "columns": [
+        "pinCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        10
+      ],
+      "reason": null,
+      "role": "pin_code",
+      "role_basis": "suggested",
+      "roles": [
+        "pin_code"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "customerName",
+      "columns": [
+        "customerName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        11
+      ],
+      "reason": null,
+      "role": "name",
+      "role_basis": "suggested",
+      "roles": [
+        "name"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "dateOfBirth",
+      "columns": [
+        "dateOfBirth"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        12
+      ],
+      "reason": null,
+      "role": "date_of_birth",
+      "role_basis": "suggested",
+      "roles": [
+        "date_of_birth"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "gender",
+      "columns": [
+        "gender"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        13
+      ],
+      "reason": null,
+      "role": "gender",
+      "role_basis": "suggested",
+      "roles": [
+        "gender"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "maritalStatus",
+      "columns": [
+        "maritalStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        14
+      ],
+      "reason": null,
+      "role": "marital_status",
+      "role_basis": "suggested",
+      "roles": [
+        "marital_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "occupation",
+      "columns": [
+        "occupation"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        15
+      ],
+      "reason": null,
+      "role": "occupation",
+      "role_basis": "suggested",
+      "roles": [
+        "occupation"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "monthlyIncome",
+      "columns": [
+        "monthlyIncome"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        16
+      ],
+      "reason": null,
+      "role": "income",
+      "role_basis": "suggested",
+      "roles": [
+        "income"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "panNumber",
+      "columns": [
+        "panNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        17
+      ],
+      "reason": null,
+      "role": "pan",
+      "role_basis": "suggested",
+      "roles": [
+        "pan"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "aadhaarNumber",
+      "columns": [
+        "aadhaarNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        18
+      ],
+      "reason": null,
+      "role": "aadhaar",
+      "role_basis": "suggested",
+      "roles": [
+        "aadhaar"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        19
+      ],
+      "reason": null,
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "emailAddress",
+      "columns": [
+        "emailAddress"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        20
+      ],
+      "reason": null,
+      "role": "email",
+      "role_basis": "suggested",
+      "roles": [
+        "email"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "residenceAddress",
+      "columns": [
+        "residenceAddress"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        21
+      ],
+      "reason": null,
+      "role": "address",
+      "role_basis": "suggested",
+      "roles": [
+        "address"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "bankAccountNumber",
+      "columns": [
+        "bankAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        22
+      ],
+      "reason": null,
+      "role": "bank_account_number",
+      "role_basis": "suggested",
+      "roles": [
+        "bank_account_number"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "ifscCode",
+      "columns": [
+        "ifscCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        23
+      ],
+      "reason": null,
+      "role": "ifsc",
+      "role_basis": "suggested",
+      "roles": [
+        "ifsc"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        24
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "firstEmiDate",
+      "columns": [
+        "firstEmiDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        26
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "maturityDate",
+      "columns": [
+        "maturityDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        27
+      ],
+      "reason": null,
+      "role": "maturity_date",
+      "role_basis": "suggested",
+      "roles": [
+        "maturity_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "sanctionedAmount",
+      "columns": [
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        28
+      ],
+      "reason": null,
+      "role": "sanctioned_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        29
+      ],
+      "reason": null,
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "rateOfInterest",
+      "columns": [
+        "rateOfInterest"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        30
+      ],
+      "reason": null,
+      "role": "interest_rate",
+      "role_basis": "suggested",
+      "roles": [
+        "interest_rate"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "tenureMonths",
+      "columns": [
+        "tenureMonths"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        31
+      ],
+      "reason": null,
+      "role": "tenure",
+      "role_basis": "suggested",
+      "roles": [
+        "tenure"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "emiAmount",
+      "columns": [
+        "emiAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        32
+      ],
+      "reason": null,
+      "role": "emi_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "emi_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "principalOutstanding",
+      "columns": [
+        "principalOutstanding"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        33
+      ],
+      "reason": null,
+      "role": "outstanding_principal",
+      "role_basis": "suggested",
+      "roles": [
+        "outstanding_principal"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "daysPastDue",
+      "columns": [
+        "daysPastDue"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        34
+      ],
+      "reason": null,
+      "role": "dpd",
+      "role_basis": "suggested",
+      "roles": [
+        "dpd"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "assetClassification",
+      "columns": [
+        "assetClassification"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        35
+      ],
+      "reason": null,
+      "role": "asset_classification",
+      "role_basis": "suggested",
+      "roles": [
+        "asset_classification"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "bureauScore",
+      "columns": [
+        "bureauScore"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        36
+      ],
+      "reason": null,
+      "role": "bureau_score",
+      "role_basis": "suggested",
+      "roles": [
+        "bureau_score"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        37
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "collectionStatus",
+      "columns": [
+        "collectionStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        38
+      ],
+      "reason": null,
+      "role": "collection_status",
+      "role_basis": "suggested",
+      "roles": [
+        "collection_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "writeOffDate",
+      "columns": [
+        "writeOffDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        39
+      ],
+      "reason": null,
+      "role": "write_off_date",
+      "role_basis": "suggested",
+      "roles": [
+        "write_off_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "closureDate",
+      "columns": [
+        "closureDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        40
+      ],
+      "reason": null,
+      "role": "closure_date",
+      "role_basis": "suggested",
+      "roles": [
+        "closure_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "settlementFlag",
+      "columns": [
+        "settlementFlag"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        41
+      ],
+      "reason": null,
+      "role": "settlement_flag",
+      "role_basis": "suggested",
+      "roles": [
+        "settlement_flag"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "collectorRemarks",
+      "columns": [
+        "collectorRemarks"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        42
+      ],
+      "reason": null,
+      "role": "remarks",
+      "role_basis": "suggested",
+      "roles": [
+        "remarks"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-002",
+      "column": "convertedFlag",
+      "columns": [
+        "convertedFlag"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "nulls",
+      "name": "Null markers",
+      "pass_share": 1.0,
+      "positions": [
+        43
+      ],
+      "reason": null,
+      "role": "outcome",
+      "role_basis": "suggested",
+      "roles": [
+        "outcome"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "CMP-003",
+      "column": "convertedFlag",
+      "columns": [
+        "convertedFlag"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "completeness",
+      "family": "outcome",
+      "name": "Outcome filled",
+      "pass_share": 1.0,
+      "positions": [
+        43
+      ],
+      "reason": null,
+      "role": "outcome",
+      "role_basis": "run_input",
+      "roles": [
+        "outcome"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "UNQ-001",
+      "column": null,
+      "columns": [],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "uniqueness",
+      "family": "duplicates",
+      "name": "Exact duplicate rows",
+      "pass_share": 1.0,
+      "positions": [],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "UNQ-002",
+      "column": "loanAccountNumber",
+      "columns": [
+        "loanAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "uniqueness",
+      "family": "duplicates",
+      "name": "Duplicate loan keys",
+      "pass_share": 1.0,
+      "positions": [
+        1
+      ],
+      "reason": null,
+      "role": "loan_id",
+      "role_basis": "suggested",
+      "roles": [
+        "loan_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "UNQ-003",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber",
+        "customerId"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "uniqueness",
+      "family": "duplicates",
+      "name": "Mobile shared across borrowers",
+      "pass_share": 1.0,
+      "positions": [
+        19,
+        2
+      ],
+      "reason": null,
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile",
+        "customer_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "loanAccountNumber",
+      "columns": [
+        "loanAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        1
+      ],
+      "reason": null,
+      "role": "loan_id",
+      "role_basis": "suggested",
+      "roles": [
+        "loan_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "customerId",
+      "columns": [
+        "customerId"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        2
+      ],
+      "reason": null,
+      "role": "customer_id",
+      "role_basis": "suggested",
+      "roles": [
+        "customer_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "applicationNumber",
+      "columns": [
+        "applicationNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        3
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "productCode",
+      "columns": [
+        "productCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        4
+      ],
+      "reason": null,
+      "role": "product",
+      "role_basis": "suggested",
+      "roles": [
+        "product"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "schemeCode",
+      "columns": [
+        "schemeCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        5
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "branchCode",
+      "columns": [
+        "branchCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        6
+      ],
+      "reason": null,
+      "role": "branch",
+      "role_basis": "suggested",
+      "roles": [
+        "branch"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "branchManagerName",
+      "columns": [
+        "branchManagerName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        7
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "stateName",
+      "columns": [
+        "stateName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        8
+      ],
+      "reason": null,
+      "role": "state",
+      "role_basis": "suggested",
+      "roles": [
+        "state"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "cityName",
+      "columns": [
+        "cityName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        9
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "pinCode",
+      "columns": [
+        "pinCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        10
+      ],
+      "reason": null,
+      "role": "pin_code",
+      "role_basis": "suggested",
+      "roles": [
+        "pin_code"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "customerName",
+      "columns": [
+        "customerName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        11
+      ],
+      "reason": null,
+      "role": "name",
+      "role_basis": "suggested",
+      "roles": [
+        "name"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "dateOfBirth",
+      "columns": [
+        "dateOfBirth"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        12
+      ],
+      "reason": null,
+      "role": "date_of_birth",
+      "role_basis": "suggested",
+      "roles": [
+        "date_of_birth"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "gender",
+      "columns": [
+        "gender"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        13
+      ],
+      "reason": null,
+      "role": "gender",
+      "role_basis": "suggested",
+      "roles": [
+        "gender"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "maritalStatus",
+      "columns": [
+        "maritalStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        14
+      ],
+      "reason": null,
+      "role": "marital_status",
+      "role_basis": "suggested",
+      "roles": [
+        "marital_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "occupation",
+      "columns": [
+        "occupation"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        15
+      ],
+      "reason": null,
+      "role": "occupation",
+      "role_basis": "suggested",
+      "roles": [
+        "occupation"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "monthlyIncome",
+      "columns": [
+        "monthlyIncome"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        16
+      ],
+      "reason": null,
+      "role": "income",
+      "role_basis": "suggested",
+      "roles": [
+        "income"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "panNumber",
+      "columns": [
+        "panNumber"
+      ],
+      "count": 0,
+      "denominator": 391,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        17
+      ],
+      "reason": null,
+      "role": "pan",
+      "role_basis": "suggested",
+      "roles": [
+        "pan"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "aadhaarNumber",
+      "columns": [
+        "aadhaarNumber"
+      ],
+      "count": 0,
+      "denominator": 390,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        18
+      ],
+      "reason": null,
+      "role": "aadhaar",
+      "role_basis": "suggested",
+      "roles": [
+        "aadhaar"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber"
+      ],
+      "count": 2,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 0.995,
+      "positions": [
+        19
+      ],
+      "reason": null,
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile"
+      ],
+      "sample_rows": [
+        83,
+        88
+      ],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "emailAddress",
+      "columns": [
+        "emailAddress"
+      ],
+      "count": 0,
+      "denominator": 326,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        20
+      ],
+      "reason": null,
+      "role": "email",
+      "role_basis": "suggested",
+      "roles": [
+        "email"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "residenceAddress",
+      "columns": [
+        "residenceAddress"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        21
+      ],
+      "reason": null,
+      "role": "address",
+      "role_basis": "suggested",
+      "roles": [
+        "address"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "bankAccountNumber",
+      "columns": [
+        "bankAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        22
+      ],
+      "reason": null,
+      "role": "bank_account_number",
+      "role_basis": "suggested",
+      "roles": [
+        "bank_account_number"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "ifscCode",
+      "columns": [
+        "ifscCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        23
+      ],
+      "reason": null,
+      "role": "ifsc",
+      "role_basis": "suggested",
+      "roles": [
+        "ifsc"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        24
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "firstEmiDate",
+      "columns": [
+        "firstEmiDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        26
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "maturityDate",
+      "columns": [
+        "maturityDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        27
+      ],
+      "reason": null,
+      "role": "maturity_date",
+      "role_basis": "suggested",
+      "roles": [
+        "maturity_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "sanctionedAmount",
+      "columns": [
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        28
+      ],
+      "reason": null,
+      "role": "sanctioned_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        29
+      ],
+      "reason": null,
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "rateOfInterest",
+      "columns": [
+        "rateOfInterest"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        30
+      ],
+      "reason": null,
+      "role": "interest_rate",
+      "role_basis": "suggested",
+      "roles": [
+        "interest_rate"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "tenureMonths",
+      "columns": [
+        "tenureMonths"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        31
+      ],
+      "reason": null,
+      "role": "tenure",
+      "role_basis": "suggested",
+      "roles": [
+        "tenure"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "emiAmount",
+      "columns": [
+        "emiAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        32
+      ],
+      "reason": null,
+      "role": "emi_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "emi_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "principalOutstanding",
+      "columns": [
+        "principalOutstanding"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        33
+      ],
+      "reason": null,
+      "role": "outstanding_principal",
+      "role_basis": "suggested",
+      "roles": [
+        "outstanding_principal"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "daysPastDue",
+      "columns": [
+        "daysPastDue"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        34
+      ],
+      "reason": null,
+      "role": "dpd",
+      "role_basis": "suggested",
+      "roles": [
+        "dpd"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "assetClassification",
+      "columns": [
+        "assetClassification"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        35
+      ],
+      "reason": null,
+      "role": "asset_classification",
+      "role_basis": "suggested",
+      "roles": [
+        "asset_classification"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "bureauScore",
+      "columns": [
+        "bureauScore"
+      ],
+      "count": 0,
+      "denominator": 374,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        36
+      ],
+      "reason": null,
+      "role": "bureau_score",
+      "role_basis": "suggested",
+      "roles": [
+        "bureau_score"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate"
+      ],
+      "count": 0,
+      "denominator": 366,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        37
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "collectionStatus",
+      "columns": [
+        "collectionStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        38
+      ],
+      "reason": null,
+      "role": "collection_status",
+      "role_basis": "suggested",
+      "roles": [
+        "collection_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "writeOffDate",
+      "columns": [
+        "writeOffDate"
+      ],
+      "count": 0,
+      "denominator": 3,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        39
+      ],
+      "reason": null,
+      "role": "write_off_date",
+      "role_basis": "suggested",
+      "roles": [
+        "write_off_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "closureDate",
+      "columns": [
+        "closureDate"
+      ],
+      "count": 0,
+      "denominator": 104,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        40
+      ],
+      "reason": null,
+      "role": "closure_date",
+      "role_basis": "suggested",
+      "roles": [
+        "closure_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "settlementFlag",
+      "columns": [
+        "settlementFlag"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        41
+      ],
+      "reason": null,
+      "role": "settlement_flag",
+      "role_basis": "suggested",
+      "roles": [
+        "settlement_flag"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "collectorRemarks",
+      "columns": [
+        "collectorRemarks"
+      ],
+      "count": 0,
+      "denominator": 48,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        42
+      ],
+      "reason": null,
+      "role": "remarks",
+      "role_basis": "suggested",
+      "roles": [
+        "remarks"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-001",
+      "column": "convertedFlag",
+      "columns": [
+        "convertedFlag"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "types",
+      "name": "Type conformance",
+      "pass_share": 1.0,
+      "positions": [
+        43
+      ],
+      "reason": null,
+      "role": "outcome",
+      "role_basis": "suggested",
+      "roles": [
+        "outcome"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "dateOfBirth",
+      "columns": [
+        "dateOfBirth"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        12
+      ],
+      "reason": null,
+      "role": "date_of_birth",
+      "role_basis": "suggested",
+      "roles": [
+        "date_of_birth"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        24
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "firstEmiDate",
+      "columns": [
+        "firstEmiDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        26
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "maturityDate",
+      "columns": [
+        "maturityDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        27
+      ],
+      "reason": null,
+      "role": "maturity_date",
+      "role_basis": "suggested",
+      "roles": [
+        "maturity_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate"
+      ],
+      "count": 0,
+      "denominator": 366,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        37
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "writeOffDate",
+      "columns": [
+        "writeOffDate"
+      ],
+      "count": 0,
+      "denominator": 3,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        39
+      ],
+      "reason": null,
+      "role": "write_off_date",
+      "role_basis": "suggested",
+      "roles": [
+        "write_off_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-002",
+      "column": "closureDate",
+      "columns": [
+        "closureDate"
+      ],
+      "count": 0,
+      "denominator": 104,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Date parsing",
+      "pass_share": 1.0,
+      "positions": [
+        40
+      ],
+      "reason": null,
+      "role": "closure_date",
+      "role_basis": "suggested",
+      "roles": [
+        "closure_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "monthlyIncome",
+      "columns": [
+        "monthlyIncome"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        16
+      ],
+      "reason": null,
+      "role": "income",
+      "role_basis": "suggested",
+      "roles": [
+        "income"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "sanctionedAmount",
+      "columns": [
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        28
+      ],
+      "reason": null,
+      "role": "sanctioned_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        29
+      ],
+      "reason": null,
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "rateOfInterest",
+      "columns": [
+        "rateOfInterest"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        30
+      ],
+      "reason": null,
+      "role": "interest_rate",
+      "role_basis": "suggested",
+      "roles": [
+        "interest_rate"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "tenureMonths",
+      "columns": [
+        "tenureMonths"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        31
+      ],
+      "reason": null,
+      "role": "tenure",
+      "role_basis": "suggested",
+      "roles": [
+        "tenure"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "emiAmount",
+      "columns": [
+        "emiAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        32
+      ],
+      "reason": null,
+      "role": "emi_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "emi_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "principalOutstanding",
+      "columns": [
+        "principalOutstanding"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        33
+      ],
+      "reason": null,
+      "role": "outstanding_principal",
+      "role_basis": "suggested",
+      "roles": [
+        "outstanding_principal"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "daysPastDue",
+      "columns": [
+        "daysPastDue"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        34
+      ],
+      "reason": null,
+      "role": "dpd",
+      "role_basis": "suggested",
+      "roles": [
+        "dpd"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-003",
+      "column": "bureauScore",
+      "columns": [
+        "bureauScore"
+      ],
+      "count": 0,
+      "denominator": 374,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Number parsing",
+      "pass_share": 1.0,
+      "positions": [
+        36
+      ],
+      "reason": null,
+      "role": "bureau_score",
+      "role_basis": "suggested",
+      "roles": [
+        "bureau_score"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "dateOfBirth",
+      "columns": [
+        "dateOfBirth"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        12
+      ],
+      "reason": null,
+      "role": "date_of_birth",
+      "role_basis": "suggested",
+      "roles": [
+        "date_of_birth"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        24
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "firstEmiDate",
+      "columns": [
+        "firstEmiDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        26
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "maturityDate",
+      "columns": [
+        "maturityDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        27
+      ],
+      "reason": null,
+      "role": "maturity_date",
+      "role_basis": "suggested",
+      "roles": [
+        "maturity_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate"
+      ],
+      "count": 0,
+      "denominator": 366,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        37
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "writeOffDate",
+      "columns": [
+        "writeOffDate"
+      ],
+      "count": 0,
+      "denominator": 3,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        39
+      ],
+      "reason": null,
+      "role": "write_off_date",
+      "role_basis": "suggested",
+      "roles": [
+        "write_off_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-004",
+      "column": "closureDate",
+      "columns": [
+        "closureDate"
+      ],
+      "count": 0,
+      "denominator": 104,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Mixed date formats",
+      "pass_share": 1.0,
+      "positions": [
+        40
+      ],
+      "reason": null,
+      "role": "closure_date",
+      "role_basis": "suggested",
+      "roles": [
+        "closure_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "dateOfBirth",
+      "columns": [
+        "dateOfBirth"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        12
+      ],
+      "reason": null,
+      "role": "date_of_birth",
+      "role_basis": "suggested",
+      "roles": [
+        "date_of_birth"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        24
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "firstEmiDate",
+      "columns": [
+        "firstEmiDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        26
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "maturityDate",
+      "columns": [
+        "maturityDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        27
+      ],
+      "reason": null,
+      "role": "maturity_date",
+      "role_basis": "suggested",
+      "roles": [
+        "maturity_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate"
+      ],
+      "count": 0,
+      "denominator": 366,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        37
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "writeOffDate",
+      "columns": [
+        "writeOffDate"
+      ],
+      "count": 0,
+      "denominator": 3,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        39
+      ],
+      "reason": null,
+      "role": "write_off_date",
+      "role_basis": "suggested",
+      "roles": [
+        "write_off_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-005",
+      "column": "closureDate",
+      "columns": [
+        "closureDate"
+      ],
+      "count": 0,
+      "denominator": 104,
+      "detail": {},
+      "dimension": "validity",
+      "family": "parsing",
+      "name": "Ambiguous dates",
+      "pass_share": 1.0,
+      "positions": [
+        40
+      ],
+      "reason": null,
+      "role": "closure_date",
+      "role_basis": "suggested",
+      "roles": [
+        "closure_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-010",
+      "column": "rateOfInterest",
+      "columns": [
+        "rateOfInterest"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "possible_fraction": false
+      },
+      "dimension": "validity",
+      "family": "domain",
+      "name": "Interest rate in range",
+      "pass_share": 1.0,
+      "positions": [
+        30
+      ],
+      "reason": null,
+      "role": "interest_rate",
+      "role_basis": "suggested",
+      "roles": [
+        "interest_rate"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-011",
+      "column": "tenureMonths",
+      "columns": [
+        "tenureMonths"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "domain",
+      "name": "Tenure above zero",
+      "pass_share": 1.0,
+      "positions": [
+        31
+      ],
+      "reason": null,
+      "role": "tenure",
+      "role_basis": "suggested",
+      "roles": [
+        "tenure"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-012",
+      "column": "daysPastDue",
+      "columns": [
+        "daysPastDue"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "domain",
+      "name": "DPD not negative",
+      "pass_share": 1.0,
+      "positions": [
+        34
+      ],
+      "reason": null,
+      "role": "dpd",
+      "role_basis": "suggested",
+      "roles": [
+        "dpd"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-013",
+      "column": "principalOutstanding",
+      "columns": [
+        "principalOutstanding"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "domain",
+      "name": "Outstanding amount not negative",
+      "pass_share": 1.0,
+      "positions": [
+        33
+      ],
+      "reason": null,
+      "role": "outstanding_principal",
+      "role_basis": "suggested",
+      "roles": [
+        "outstanding_principal"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-020",
+      "column": "panNumber",
+      "columns": [
+        "panNumber"
+      ],
+      "count": 0,
+      "denominator": 391,
+      "detail": {},
+      "dimension": "validity",
+      "family": "id_format",
+      "name": "PAN format",
+      "pass_share": 1.0,
+      "positions": [
+        17
+      ],
+      "reason": null,
+      "role": "pan",
+      "role_basis": "suggested",
+      "roles": [
+        "pan"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-021",
+      "column": "aadhaarNumber",
+      "columns": [
+        "aadhaarNumber"
+      ],
+      "count": 0,
+      "denominator": 390,
+      "detail": {},
+      "dimension": "validity",
+      "family": "id_format",
+      "name": "Aadhaar format",
+      "pass_share": 1.0,
+      "positions": [
+        18
+      ],
+      "reason": null,
+      "role": "aadhaar",
+      "role_basis": "suggested",
+      "roles": [
+        "aadhaar"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-022",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "id_format",
+      "name": "Mobile format",
+      "pass_share": 1.0,
+      "positions": [
+        19
+      ],
+      "reason": null,
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-023",
+      "column": "emailAddress",
+      "columns": [
+        "emailAddress"
+      ],
+      "count": 0,
+      "denominator": 326,
+      "detail": {},
+      "dimension": "validity",
+      "family": "id_format",
+      "name": "Email format",
+      "pass_share": 1.0,
+      "positions": [
+        20
+      ],
+      "reason": null,
+      "role": "email",
+      "role_basis": "suggested",
+      "roles": [
+        "email"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-024",
+      "column": "ifscCode",
+      "columns": [
+        "ifscCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "id_format",
+      "name": "IFSC format",
+      "pass_share": 1.0,
+      "positions": [
+        23
+      ],
+      "reason": null,
+      "role": "ifsc",
+      "role_basis": "suggested",
+      "roles": [
+        "ifsc"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-025",
+      "column": "bankAccountNumber",
+      "columns": [
+        "bankAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "id_format",
+      "name": "Bank account number format",
+      "pass_share": 1.0,
+      "positions": [
+        22
+      ],
+      "reason": null,
+      "role": "bank_account_number",
+      "role_basis": "suggested",
+      "roles": [
+        "bank_account_number"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-026",
+      "column": "pinCode",
+      "columns": [
+        "pinCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "id_format",
+      "name": "PIN code format",
+      "pass_share": 1.0,
+      "positions": [
+        10
+      ],
+      "reason": null,
+      "role": "pin_code",
+      "role_basis": "suggested",
+      "roles": [
+        "pin_code"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "VAL-030",
+      "column": "convertedFlag",
+      "columns": [
+        "convertedFlag"
+      ],
+      "count": 0,
+      "denominator": 1,
+      "detail": {
+        "distinct_classes": 2
+      },
+      "dimension": "validity",
+      "family": "outcome",
+      "name": "Outcome has both classes",
+      "pass_share": 1.0,
+      "positions": [
+        43
+      ],
+      "reason": null,
+      "role": "outcome",
+      "role_basis": "run_input",
+      "roles": [
+        "outcome"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "gate_candidate",
+      "status": "ok",
+      "unit": "column"
+    },
+    {
+      "check_id": "CON-001",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate",
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "consistency",
+      "family": "date_order",
+      "name": "Sanction date not after disbursal date",
+      "pass_share": 1.0,
+      "positions": [
+        24,
+        25
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date",
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "CON-002",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate",
+        "maturityDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "consistency",
+      "family": "date_order",
+      "name": "Disbursal date before maturity date",
+      "pass_share": 1.0,
+      "positions": [
+        25,
+        27
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date",
+        "maturity_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "CON-003",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount",
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "consistency",
+      "family": "amount_order",
+      "name": "Disbursed amount not above sanctioned amount",
+      "pass_share": 1.0,
+      "positions": [
+        29,
+        28
+      ],
+      "reason": null,
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount",
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "row"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "loanAccountNumber",
+      "columns": [
+        "loanAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        1
+      ],
+      "reason": null,
+      "role": "loan_id",
+      "role_basis": "suggested",
+      "roles": [
+        "loan_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "customerId",
+      "columns": [
+        "customerId"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        2
+      ],
+      "reason": null,
+      "role": "customer_id",
+      "role_basis": "suggested",
+      "roles": [
+        "customer_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "applicationNumber",
+      "columns": [
+        "applicationNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        3
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "productCode",
+      "columns": [
+        "productCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        4
+      ],
+      "reason": null,
+      "role": "product",
+      "role_basis": "suggested",
+      "roles": [
+        "product"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "schemeCode",
+      "columns": [
+        "schemeCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        5
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "branchCode",
+      "columns": [
+        "branchCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        6
+      ],
+      "reason": null,
+      "role": "branch",
+      "role_basis": "suggested",
+      "roles": [
+        "branch"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "cityName",
+      "columns": [
+        "cityName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        9
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "pinCode",
+      "columns": [
+        "pinCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        10
+      ],
+      "reason": null,
+      "role": "pin_code",
+      "role_basis": "suggested",
+      "roles": [
+        "pin_code"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "customerName",
+      "columns": [
+        "customerName"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        11
+      ],
+      "reason": null,
+      "role": "name",
+      "role_basis": "suggested",
+      "roles": [
+        "name"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "gender",
+      "columns": [
+        "gender"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        13
+      ],
+      "reason": null,
+      "role": "gender",
+      "role_basis": "suggested",
+      "roles": [
+        "gender"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "maritalStatus",
+      "columns": [
+        "maritalStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        14
+      ],
+      "reason": null,
+      "role": "marital_status",
+      "role_basis": "suggested",
+      "roles": [
+        "marital_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "panNumber",
+      "columns": [
+        "panNumber"
+      ],
+      "count": 0,
+      "denominator": 391,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        17
+      ],
+      "reason": null,
+      "role": "pan",
+      "role_basis": "suggested",
+      "roles": [
+        "pan"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "aadhaarNumber",
+      "columns": [
+        "aadhaarNumber"
+      ],
+      "count": 0,
+      "denominator": 390,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        18
+      ],
+      "reason": null,
+      "role": "aadhaar",
+      "role_basis": "suggested",
+      "roles": [
+        "aadhaar"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        19
+      ],
+      "reason": null,
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "emailAddress",
+      "columns": [
+        "emailAddress"
+      ],
+      "count": 0,
+      "denominator": 326,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        20
+      ],
+      "reason": null,
+      "role": "email",
+      "role_basis": "suggested",
+      "roles": [
+        "email"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "bankAccountNumber",
+      "columns": [
+        "bankAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        22
+      ],
+      "reason": null,
+      "role": "bank_account_number",
+      "role_basis": "suggested",
+      "roles": [
+        "bank_account_number"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "ifscCode",
+      "columns": [
+        "ifscCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        23
+      ],
+      "reason": null,
+      "role": "ifsc",
+      "role_basis": "suggested",
+      "roles": [
+        "ifsc"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "assetClassification",
+      "columns": [
+        "assetClassification"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        35
+      ],
+      "reason": null,
+      "role": "asset_classification",
+      "role_basis": "suggested",
+      "roles": [
+        "asset_classification"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-001",
+      "column": "collectionStatus",
+      "columns": [
+        "collectionStatus"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0,
+        "text_scientific": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "IDs in scientific notation",
+      "pass_share": 1.0,
+      "positions": [
+        38
+      ],
+      "reason": null,
+      "role": "collection_status",
+      "role_basis": "suggested",
+      "roles": [
+        "collection_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "loanAccountNumber",
+      "columns": [
+        "loanAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        1
+      ],
+      "reason": null,
+      "role": "loan_id",
+      "role_basis": "suggested",
+      "roles": [
+        "loan_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "customerId",
+      "columns": [
+        "customerId"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        2
+      ],
+      "reason": null,
+      "role": "customer_id",
+      "role_basis": "suggested",
+      "roles": [
+        "customer_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "applicationNumber",
+      "columns": [
+        "applicationNumber"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        3
+      ],
+      "reason": null,
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "productCode",
+      "columns": [
+        "productCode"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        4
+      ],
+      "reason": "no_usual_length",
+      "role": "product",
+      "role_basis": "suggested",
+      "roles": [
+        "product"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "schemeCode",
+      "columns": [
+        "schemeCode"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        5
+      ],
+      "reason": "no_usual_length",
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "branchCode",
+      "columns": [
+        "branchCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        6
+      ],
+      "reason": null,
+      "role": "branch",
+      "role_basis": "suggested",
+      "roles": [
+        "branch"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "cityName",
+      "columns": [
+        "cityName"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        9
+      ],
+      "reason": "no_usual_length",
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "pinCode",
+      "columns": [
+        "pinCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        10
+      ],
+      "reason": null,
+      "role": "pin_code",
+      "role_basis": "suggested",
+      "roles": [
+        "pin_code"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "gender",
+      "columns": [
+        "gender"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        13
+      ],
+      "reason": null,
+      "role": "gender",
+      "role_basis": "suggested",
+      "roles": [
+        "gender"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "maritalStatus",
+      "columns": [
+        "maritalStatus"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        14
+      ],
+      "reason": "no_usual_length",
+      "role": "marital_status",
+      "role_basis": "suggested",
+      "roles": [
+        "marital_status"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "panNumber",
+      "columns": [
+        "panNumber"
+      ],
+      "count": 0,
+      "denominator": 391,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        17
+      ],
+      "reason": null,
+      "role": "pan",
+      "role_basis": "suggested",
+      "roles": [
+        "pan"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "aadhaarNumber",
+      "columns": [
+        "aadhaarNumber"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        18
+      ],
+      "reason": "no_usual_length",
+      "role": "aadhaar",
+      "role_basis": "suggested",
+      "roles": [
+        "aadhaar"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        19
+      ],
+      "reason": "no_usual_length",
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "bankAccountNumber",
+      "columns": [
+        "bankAccountNumber"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        22
+      ],
+      "reason": "no_usual_length",
+      "role": "bank_account_number",
+      "role_basis": "suggested",
+      "roles": [
+        "bank_account_number"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "ifscCode",
+      "columns": [
+        "ifscCode"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "numeric_stored": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": 1.0,
+      "positions": [
+        23
+      ],
+      "reason": null,
+      "role": "ifsc",
+      "role_basis": "suggested",
+      "roles": [
+        "ifsc"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "assetClassification",
+      "columns": [
+        "assetClassification"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        35
+      ],
+      "reason": "no_usual_length",
+      "role": "asset_classification",
+      "role_basis": "suggested",
+      "roles": [
+        "asset_classification"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-002",
+      "column": "collectionStatus",
+      "columns": [
+        "collectionStatus"
+      ],
+      "count": null,
+      "denominator": null,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lost leading zeros",
+      "pass_share": null,
+      "positions": [
+        38
+      ],
+      "reason": "no_usual_length",
+      "role": "collection_status",
+      "role_basis": "suggested",
+      "roles": [
+        "collection_status"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "loanAccountNumber",
+      "columns": [
+        "loanAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        1
+      ],
+      "reason": "nothing_to_examine",
+      "role": "loan_id",
+      "role_basis": "suggested",
+      "roles": [
+        "loan_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "customerId",
+      "columns": [
+        "customerId"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        2
+      ],
+      "reason": "nothing_to_examine",
+      "role": "customer_id",
+      "role_basis": "suggested",
+      "roles": [
+        "customer_id"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "applicationNumber",
+      "columns": [
+        "applicationNumber"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        3
+      ],
+      "reason": "nothing_to_examine",
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "productCode",
+      "columns": [
+        "productCode"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        4
+      ],
+      "reason": "nothing_to_examine",
+      "role": "product",
+      "role_basis": "suggested",
+      "roles": [
+        "product"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "schemeCode",
+      "columns": [
+        "schemeCode"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        5
+      ],
+      "reason": "nothing_to_examine",
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "branchCode",
+      "columns": [
+        "branchCode"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        6
+      ],
+      "reason": "nothing_to_examine",
+      "role": "branch",
+      "role_basis": "suggested",
+      "roles": [
+        "branch"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "cityName",
+      "columns": [
+        "cityName"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        9
+      ],
+      "reason": "nothing_to_examine",
+      "role": null,
+      "role_basis": null,
+      "roles": [
+        null
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "pinCode",
+      "columns": [
+        "pinCode"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        10
+      ],
+      "reason": "nothing_to_examine",
+      "role": "pin_code",
+      "role_basis": "suggested",
+      "roles": [
+        "pin_code"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "gender",
+      "columns": [
+        "gender"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        13
+      ],
+      "reason": "nothing_to_examine",
+      "role": "gender",
+      "role_basis": "suggested",
+      "roles": [
+        "gender"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "maritalStatus",
+      "columns": [
+        "maritalStatus"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        14
+      ],
+      "reason": "nothing_to_examine",
+      "role": "marital_status",
+      "role_basis": "suggested",
+      "roles": [
+        "marital_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "monthlyIncome",
+      "columns": [
+        "monthlyIncome"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        16
+      ],
+      "reason": "nothing_to_examine",
+      "role": "income",
+      "role_basis": "suggested",
+      "roles": [
+        "income"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "panNumber",
+      "columns": [
+        "panNumber"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        17
+      ],
+      "reason": "nothing_to_examine",
+      "role": "pan",
+      "role_basis": "suggested",
+      "roles": [
+        "pan"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "aadhaarNumber",
+      "columns": [
+        "aadhaarNumber"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        18
+      ],
+      "reason": "nothing_to_examine",
+      "role": "aadhaar",
+      "role_basis": "suggested",
+      "roles": [
+        "aadhaar"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "mobileNumber",
+      "columns": [
+        "mobileNumber"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        19
+      ],
+      "reason": "nothing_to_examine",
+      "role": "mobile",
+      "role_basis": "suggested",
+      "roles": [
+        "mobile"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "bankAccountNumber",
+      "columns": [
+        "bankAccountNumber"
+      ],
+      "count": 0,
+      "denominator": 64,
+      "detail": {
+        "one_over_cells": 48,
+        "one_over_counted": false,
+        "one_over_zero_tail": 3
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": 1.0,
+      "positions": [
+        22
+      ],
+      "reason": null,
+      "role": "bank_account_number",
+      "role_basis": "suggested",
+      "roles": [
+        "bank_account_number"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "ifscCode",
+      "columns": [
+        "ifscCode"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        23
+      ],
+      "reason": "nothing_to_examine",
+      "role": "ifsc",
+      "role_basis": "suggested",
+      "roles": [
+        "ifsc"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "sanctionedAmount",
+      "columns": [
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        28
+      ],
+      "reason": "nothing_to_examine",
+      "role": "sanctioned_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        29
+      ],
+      "reason": "nothing_to_examine",
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "tenureMonths",
+      "columns": [
+        "tenureMonths"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        31
+      ],
+      "reason": "nothing_to_examine",
+      "role": "tenure",
+      "role_basis": "suggested",
+      "roles": [
+        "tenure"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "emiAmount",
+      "columns": [
+        "emiAmount"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        32
+      ],
+      "reason": "nothing_to_examine",
+      "role": "emi_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "emi_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "daysPastDue",
+      "columns": [
+        "daysPastDue"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        34
+      ],
+      "reason": "nothing_to_examine",
+      "role": "dpd",
+      "role_basis": "suggested",
+      "roles": [
+        "dpd"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "assetClassification",
+      "columns": [
+        "assetClassification"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        35
+      ],
+      "reason": "nothing_to_examine",
+      "role": "asset_classification",
+      "role_basis": "suggested",
+      "roles": [
+        "asset_classification"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "bureauScore",
+      "columns": [
+        "bureauScore"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        36
+      ],
+      "reason": "nothing_to_examine",
+      "role": "bureau_score",
+      "role_basis": "suggested",
+      "roles": [
+        "bureau_score"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-003",
+      "column": "collectionStatus",
+      "columns": [
+        "collectionStatus"
+      ],
+      "count": 0,
+      "denominator": 0,
+      "detail": {
+        "one_over_cells": 0,
+        "one_over_counted": false,
+        "one_over_zero_tail": 0
+      },
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "15-digit truncation",
+      "pass_share": null,
+      "positions": [
+        38
+      ],
+      "reason": "nothing_to_examine",
+      "role": "collection_status",
+      "role_basis": "suggested",
+      "roles": [
+        "collection_status"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "not_evaluable",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "monthlyIncome",
+      "columns": [
+        "monthlyIncome"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        16
+      ],
+      "reason": null,
+      "role": "income",
+      "role_basis": "suggested",
+      "roles": [
+        "income"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "sanctionedAmount",
+      "columns": [
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        28
+      ],
+      "reason": null,
+      "role": "sanctioned_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        29
+      ],
+      "reason": null,
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "rateOfInterest",
+      "columns": [
+        "rateOfInterest"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        30
+      ],
+      "reason": null,
+      "role": "interest_rate",
+      "role_basis": "suggested",
+      "roles": [
+        "interest_rate"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "tenureMonths",
+      "columns": [
+        "tenureMonths"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        31
+      ],
+      "reason": null,
+      "role": "tenure",
+      "role_basis": "suggested",
+      "roles": [
+        "tenure"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "emiAmount",
+      "columns": [
+        "emiAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        32
+      ],
+      "reason": null,
+      "role": "emi_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "emi_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "principalOutstanding",
+      "columns": [
+        "principalOutstanding"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        33
+      ],
+      "reason": null,
+      "role": "outstanding_principal",
+      "role_basis": "suggested",
+      "roles": [
+        "outstanding_principal"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "daysPastDue",
+      "columns": [
+        "daysPastDue"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        34
+      ],
+      "reason": null,
+      "role": "dpd",
+      "role_basis": "suggested",
+      "roles": [
+        "dpd"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "EXD-004",
+      "column": "bureauScore",
+      "columns": [
+        "bureauScore"
+      ],
+      "count": 0,
+      "denominator": 374,
+      "detail": {},
+      "dimension": "validity",
+      "family": "excel_damage",
+      "name": "Lakh commas stored as text",
+      "pass_share": 1.0,
+      "positions": [
+        36
+      ],
+      "reason": null,
+      "role": "bureau_score",
+      "role_basis": "suggested",
+      "roles": [
+        "bureau_score"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "OUT-001",
+      "column": "monthlyIncome",
+      "columns": [
+        "monthlyIncome"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "outliers",
+      "family": "outliers",
+      "name": "Amount outliers",
+      "pass_share": 1.0,
+      "positions": [
+        16
+      ],
+      "reason": null,
+      "role": "income",
+      "role_basis": "suggested",
+      "roles": [
+        "income"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "OUT-001",
+      "column": "sanctionedAmount",
+      "columns": [
+        "sanctionedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "log_spread_thousandths": 1600,
+        "median_amount_rounded": 200000
+      },
+      "dimension": "outliers",
+      "family": "outliers",
+      "name": "Amount outliers",
+      "pass_share": 1.0,
+      "positions": [
+        28
+      ],
+      "reason": null,
+      "role": "sanctioned_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "sanctioned_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "OUT-001",
+      "column": "disbursedAmount",
+      "columns": [
+        "disbursedAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "log_spread_thousandths": 1600,
+        "median_amount_rounded": 200000
+      },
+      "dimension": "outliers",
+      "family": "outliers",
+      "name": "Amount outliers",
+      "pass_share": 1.0,
+      "positions": [
+        29
+      ],
+      "reason": null,
+      "role": "disbursed_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursed_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "OUT-001",
+      "column": "emiAmount",
+      "columns": [
+        "emiAmount"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {
+        "log_spread_thousandths": 1100,
+        "median_amount_rounded": 11000
+      },
+      "dimension": "outliers",
+      "family": "outliers",
+      "name": "Amount outliers",
+      "pass_share": 1.0,
+      "positions": [
+        32
+      ],
+      "reason": null,
+      "role": "emi_amount",
+      "role_basis": "suggested",
+      "roles": [
+        "emi_amount"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "OUT-001",
+      "column": "principalOutstanding",
+      "columns": [
+        "principalOutstanding"
+      ],
+      "count": 0,
+      "denominator": 296,
+      "detail": {
+        "log_spread_thousandths": 1700,
+        "median_amount_rounded": 160000
+      },
+      "dimension": "outliers",
+      "family": "outliers",
+      "name": "Amount outliers",
+      "pass_share": 1.0,
+      "positions": [
+        33
+      ],
+      "reason": null,
+      "role": "outstanding_principal",
+      "role_basis": "suggested",
+      "roles": [
+        "outstanding_principal"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "info",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "TIM-001",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate",
+        "disbursalDate",
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 1,
+      "detail": {
+        "lag_months": 0,
+        "latest_yyyymm": 202610
+      },
+      "dimension": "timeliness",
+      "family": "freshness",
+      "name": "Latest date against the as-of date",
+      "pass_share": 1.0,
+      "positions": [
+        37,
+        25,
+        24
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date",
+        "disbursal_date",
+        "sanction_date"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "column"
+    },
+    {
+      "check_id": "TIM-002",
+      "column": "dateOfBirth",
+      "columns": [
+        "dateOfBirth"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "timeliness",
+      "family": "freshness",
+      "name": "Dates after the as-of date",
+      "pass_share": 1.0,
+      "positions": [
+        12
+      ],
+      "reason": null,
+      "role": "date_of_birth",
+      "role_basis": "suggested",
+      "roles": [
+        "date_of_birth"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "TIM-002",
+      "column": "sanctionDate",
+      "columns": [
+        "sanctionDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "timeliness",
+      "family": "freshness",
+      "name": "Dates after the as-of date",
+      "pass_share": 1.0,
+      "positions": [
+        24
+      ],
+      "reason": null,
+      "role": "sanction_date",
+      "role_basis": "suggested",
+      "roles": [
+        "sanction_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "TIM-002",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 400,
+      "detail": {},
+      "dimension": "timeliness",
+      "family": "freshness",
+      "name": "Dates after the as-of date",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "TIM-002",
+      "column": "lastPaymentDate",
+      "columns": [
+        "lastPaymentDate"
+      ],
+      "count": 0,
+      "denominator": 366,
+      "detail": {},
+      "dimension": "timeliness",
+      "family": "freshness",
+      "name": "Dates after the as-of date",
+      "pass_share": 1.0,
+      "positions": [
+        37
+      ],
+      "reason": null,
+      "role": "last_payment_date",
+      "role_basis": "suggested",
+      "roles": [
+        "last_payment_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "TIM-002",
+      "column": "writeOffDate",
+      "columns": [
+        "writeOffDate"
+      ],
+      "count": 0,
+      "denominator": 3,
+      "detail": {},
+      "dimension": "timeliness",
+      "family": "freshness",
+      "name": "Dates after the as-of date",
+      "pass_share": 1.0,
+      "positions": [
+        39
+      ],
+      "reason": null,
+      "role": "write_off_date",
+      "role_basis": "suggested",
+      "roles": [
+        "write_off_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "TIM-002",
+      "column": "closureDate",
+      "columns": [
+        "closureDate"
+      ],
+      "count": 0,
+      "denominator": 104,
+      "detail": {},
+      "dimension": "timeliness",
+      "family": "freshness",
+      "name": "Dates after the as-of date",
+      "pass_share": 1.0,
+      "positions": [
+        40
+      ],
+      "reason": null,
+      "role": "closure_date",
+      "role_basis": "suggested",
+      "roles": [
+        "closure_date"
+      ],
+      "sample_rows": [],
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "cell"
+    },
+    {
+      "check_id": "TIM-003",
+      "column": "disbursalDate",
+      "columns": [
+        "disbursalDate"
+      ],
+      "count": 0,
+      "denominator": 22,
+      "detail": {
+        "empty_months_yyyymm": [],
+        "window_from_yyyymm": 202412,
+        "window_to_yyyymm": 202609
+      },
+      "dimension": "timeliness",
+      "family": "coverage",
+      "name": "Gaps in monthly coverage",
+      "pass_share": 1.0,
+      "positions": [
+        25
+      ],
+      "reason": null,
+      "role": "disbursal_date",
+      "role_basis": "suggested",
+      "roles": [
+        "disbursal_date"
+      ],
+      "sample_rows": null,
+      "sample_rows_truncated": false,
+      "severity": "warning",
+      "status": "ok",
+      "unit": "column"
+    }
+  ],
+  "roles": {
+    "findings_on_confirmed_roles": 0,
+    "findings_on_detected_classes": 0,
+    "findings_on_suggested_roles": 233,
+    "min_band_for_suggestions": "high"
+  },
+  "rows": {
+    "data_rows": 400,
+    "data_start_row": 2,
+    "row_number": "source_row",
+    "sample_rows_max": 20
+  },
+  "schema_version": "1.1",
+  "stage": "inspect",
+  "summary": {
+    "checks_in_config": 42,
+    "checks_not_evaluable": 0,
+    "checks_not_run": 0,
+    "checks_ran": 42,
+    "findings": 271,
+    "findings_not_evaluable": 32,
+    "findings_not_run": 0,
+    "findings_ok": 239,
+    "findings_with_failures": 9
+  },
+  "total_rows_left_out": {
+    "count": 0,
+    "source_rows": []
+  }
+}

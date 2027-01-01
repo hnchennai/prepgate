@@ -185,11 +185,57 @@ def _id_like(
     return found
 
 
+Event = tuple[str, str, int, dict[str, Any]]
+
+
 class StandardiseStep:
     name = STEP_NAME
     phase = Phase.APPLY
 
     def run(self, ctx: RunContext) -> RunContext:
+        frame, events = self.fixed(ctx)
+        fixes = load_safe_fixes(ctx.config)
+        rows_in = frame.height  # `fixed` held the shape: rows in are rows out
+        cells = 0
+        for name, operation, rows, parameters in events:
+            if rows:
+                ctx.columns[name].fixes.append(operation)
+                cells += rows
+            ctx.lineage.emit(
+                step=self.name,
+                operation=operation,
+                column=name,
+                parameters=parameters,
+                rows_affected=rows,
+            )
+        ctx.frame = frame
+        columns_changed = len({name for name, _, rows, _ in events if rows})
+        ctx.lineage.emit(
+            step=self.name,
+            operation=OP_SUMMARY,
+            parameters={
+                "columns_examined": frame.width,
+                "columns_changed": columns_changed,
+                "cells_changed": cells,
+                "fixes_enabled": fixes.enabled,
+                "rows_in": rows_in,
+                "rows_out": frame.height,
+                "fix_version": fixes.version,
+            },
+        )
+        log_event(
+            LogEvent.STANDARDISED,
+            level=logging.INFO,
+            columns_changed=columns_changed,
+            cells_changed=cells,
+        )
+        return ctx
+
+    def fixed(self, ctx: RunContext) -> tuple[pl.DataFrame, list[Event]]:
+        """The fixed frame and one event per fix and column, in column order. Sets the
+        date format, unparsed count and unit of the columns in `ctx.columns`, and emits
+        nothing. Inspect's preview of the residual scan runs this on a copy of the
+        columns (slice 3b-1)."""
         if ctx.frame is None:
             raise EngineError(ErrorCode.RAW_FILE_MISSING)
         before = ctx.frame
@@ -202,7 +248,7 @@ class StandardiseStep:
             frozenset(ingest_report(ctx).overflow_columns),
         )
         frame = before
-        events: list[tuple[str, str, int, dict[str, Any]]] = []
+        events: list[Event] = []
         common = {"fix_version": fixes.version}
 
         if fixes.trim:
@@ -241,40 +287,7 @@ class StandardiseStep:
         assert_same_shape(before, frame)
         order = {name: place for place, name in enumerate(frame.columns)}
         events.sort(key=lambda item: order[item[0]])  # stable: fix order kept per column
-        cells = 0
-        for name, operation, rows, parameters in events:
-            if rows:
-                ctx.columns[name].fixes.append(operation)
-                cells += rows
-            ctx.lineage.emit(
-                step=self.name,
-                operation=operation,
-                column=name,
-                parameters=parameters,
-                rows_affected=rows,
-            )
-        ctx.frame = frame
-        columns_changed = len({name for name, _, rows, _ in events if rows})
-        ctx.lineage.emit(
-            step=self.name,
-            operation=OP_SUMMARY,
-            parameters={
-                "columns_examined": frame.width,
-                "columns_changed": columns_changed,
-                "cells_changed": cells,
-                "fixes_enabled": fixes.enabled,
-                "rows_in": before.height,
-                "rows_out": frame.height,
-                "fix_version": fixes.version,
-            },
-        )
-        log_event(
-            LogEvent.STANDARDISED,
-            level=logging.INFO,
-            columns_changed=columns_changed,
-            cells_changed=cells,
-        )
-        return ctx
+        return frame, events
 
     @staticmethod
     def _nulls(

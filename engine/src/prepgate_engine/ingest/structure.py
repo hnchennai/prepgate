@@ -15,7 +15,7 @@ import polars as pl
 
 from prepgate_engine.errors import EngineError, ErrorCode
 from prepgate_engine.ingest.report import RaggedRows, TotalRow
-from prepgate_engine.ingest.safety import is_safe_label, one_line
+from prepgate_engine.ingest.safety import is_safe_label, one_line, reads_as_pattern
 from prepgate_engine.parsing import is_missing, parse_number
 from prepgate_engine.roles import HeaderVocabulary
 from prepgate_engine.settings import IngestSettings, ParsingSettings
@@ -220,7 +220,7 @@ def _name_columns(
         elif not text:
             reason = RENAMED_BLANK
             layout.blank_headers.append(position)
-        elif not is_safe_label(text, settings, parsing):
+        elif reads_as_pattern(text) or not is_safe_label(text, settings, parsing):
             reason = RENAMED_UNSAFE
             layout.unsafe_headers.append(position)
         elif carries_pii is not None and carries_pii(text):

@@ -658,7 +658,8 @@ def test_rag_fails_on_free_text_that_may_hold_names_and_on_unconfirmed_roles(bun
     assert {c["reason"] for c in ids["columns"]} == {"free_text_may_hold_names"}
     roles = gate(result, "roles_or_descriptions")
     assert roles["met"] is False and roles["reason"] == "below_threshold"
-    assert roles["detail"]["confirmed"] == 0
+    # On defaults only the outcome named at upload holds a confirmed role (D61 as amended).
+    assert roles["detail"]["confirmed"] == 1
     actions = gate(result, "free_text_actions_recorded")
     assert actions["met"] is False and actions["reason"] == "free_text_action_not_recorded"
 

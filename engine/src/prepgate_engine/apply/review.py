@@ -9,12 +9,14 @@ Order of work:
    and the config are the same (the command line checked both), so a difference means
    the engine itself changed between the two phases. The run stops.
 3. The confirmed roles, as in Inspect.
-4. One masking plan per column (`pii.actions.build_plans`), and the keep reasons checked
-   once more. The command line ran the same check before the run started.
+4. One masking plan per column (`pii.actions.build_plans`), and the keep reasons and
+   descriptions checked once more. The command line ran the same checks before the run
+   started.
 
 Every change of column metadata is one lineage event that names the column. A keep
-reason is the one lineage parameter a person typed. It is trimmed, capped, free of
-control characters and was scanned for IDs.
+reason and a description (slice 3b-1, D60) are the only lineage parameters a person
+typed. Each is trimmed, capped, free of control characters, scanned for IDs and free of
+banned words, by one function (`pii.actions.typed_text_fault`).
 """
 
 import logging
@@ -29,14 +31,22 @@ from prepgate_engine.pii.actions import (
     SOURCE_USER,
     ColumnPlan,
     build_plans,
+    check_descriptions,
     check_keep_reasons,
+    cleared_after_review,
+    needs_review_after,
+    typed,
     unsure_defaults,
 )
 from prepgate_engine.pii.config import load_recognisers
 from prepgate_engine.pii.text_scanner import NativeScanner
 from prepgate_engine.pii.tokens import load_masking_settings
 from prepgate_engine.profile.facts import column_facts
-from prepgate_engine.roles.reviewed import ColumnChoice, apply_reviewed_roles
+from prepgate_engine.roles.reviewed import (
+    ColumnChoice,
+    apply_reviewed_roles,
+    confirm_outcome_role,
+)
 
 STEP_NAME = "review"
 MASK_PLANS = "mask_plans"  # key in ctx.scratch. Use `mask_plans(ctx)` to read
@@ -89,6 +99,8 @@ class ReviewStep:
             raise EngineError(ErrorCode.REVIEWED_COLUMNS_INVALID)
         ctx.reviewed = reviewed
         confirmed = apply_reviewed_roles(ctx)
+        # The outcome column holds the outcome role, confirmed with no click (D61).
+        outcome = confirm_outcome_role(ctx)
         ctx.lineage.emit(
             step=self.name,
             operation=OP_ROLES_CONFIRMED,
@@ -96,6 +108,7 @@ class ReviewStep:
                 "columns_reviewed": len(reviewed.names) if reviewed is not None else 0,
                 "roles": confirmed,
                 "no_role": len(reviewed.no_role) if reviewed is not None else 0,
+                "outcome_role": outcome,
             },
         )
 
@@ -118,7 +131,9 @@ class ReviewStep:
             recognisers,
             unsure,
         )
-        check_keep_reasons(plans, reviewed, settings, NativeScanner(recognisers))
+        scanner = NativeScanner(recognisers)
+        check_keep_reasons(plans, reviewed, settings, scanner)
+        check_descriptions(plans, reviewed, settings, scanner)
 
         uncleared = 0
         for plan in plans:
@@ -129,15 +144,15 @@ class ReviewStep:
                 meta.pii_class = plan.pii_class
                 meta.pii_basis = [CLASS_CONFIRMED]
                 meta.suggested_action = recognisers.of(plan.pii_class or "").suggested_action
-                meta.needs_review = False
-            # A person may un-clear a column. A column a person gave a class is never
-            # shown as cleared. Nobody clears a column by hand.
-            if meta.pii_cleared and (choice.cleared is False or meta.pii_class is not None):
+            meta.needs_review = needs_review_after(meta.needs_review, choice, plan)
+            cleared = cleared_after_review(meta.pii_cleared, choice, meta.pii_class)
+            if meta.pii_cleared and not cleared:
                 meta.pii_cleared = False
                 uncleared += 1
             meta.masking_action = plan.action
             meta.action_source = plan.source
             meta.keep_reason = plan.reason if plan.action == KEEP else None
+            meta.description = typed(choice.description)
             parameters: dict[str, int | bool | str | None] = {
                 "pii_class": meta.pii_class,
                 "class_source": plan.class_source,
@@ -148,6 +163,8 @@ class ReviewStep:
             }
             if meta.keep_reason is not None:
                 parameters["keep_reason"] = meta.keep_reason
+            if meta.description is not None:
+                parameters["description"] = meta.description
             ctx.lineage.emit(
                 step=self.name, operation=OP_ACTION_SET, column=plan.name, parameters=parameters
             )

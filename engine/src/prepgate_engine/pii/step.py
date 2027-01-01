@@ -22,7 +22,9 @@ from prepgate_engine.context import PROTECTED_HEADER, Phase, RunContext
 from prepgate_engine.errors import EngineError, ErrorCode
 from prepgate_engine.ingest.report import cell_kinds, ingest_report
 from prepgate_engine.logging_setup import LogEvent, log_event
+from prepgate_engine.parsing import CELL, distinct_cells, rows_where
 from prepgate_engine.pii.column_classifier import (
+    COPY,
     IN_TEXT_HITS,
     NOT_PROBED,
     SHARE_DECIMALS,
@@ -135,37 +137,43 @@ def scan_column(
     frame: pl.DataFrame, name: str, recognisers: Recognisers, scanner: TextScanner
 ) -> ColumnScan:
     """Level B. Polars marks the candidate cells. Only those pass through the scanner.
+    Each different cell is read once, and its answer goes to every row that holds it.
 
     A cell that would cost too much is not scanned span by span (fix round 1, S4). Polars
     counts those cells, and the caller suggests redacting the whole column.
     """
-    cell = pl.col(name)
-    copied = (
-        frame.lazy()
-        .select(cell.alias("cell"))
-        .with_columns(scan_copy_expr(pl.col("cell")).alias("copy"))
-    )
-    costly = costly_expr(pl.col("cell"), recognisers, pl.col("copy"))
-    too_long = int(copied.select(costly.sum()).collect().item())
+    cell, copied = pl.col(CELL), pl.col(COPY)
+    # The copy is made once, here, and read by both queries below.
+    cells = distinct_cells(frame, name).with_columns(scan_copy_expr(cell).alias(COPY)).collect()
+    costly = costly_expr(cell, recognisers, copied)
+    made = ColumnScan(too_long=int(cells.select(rows_where(costly)).item()))
     marked = (
-        copied.with_row_index("row")
+        cells.lazy()
         .filter(~costly)
-        .with_columns(compact_expr(pl.col("copy")).alias("compact"))
+        .with_columns(compact_expr(copied).alias("compact"))
         .filter(
-            candidate_expr(pl.col("cell"), recognisers, pl.col("copy"))
-            | compact_candidate_expr(pl.col("compact"))
+            candidate_expr(cell, recognisers, copied) | compact_candidate_expr(pl.col("compact"))
         )
         .collect()
     )
-    made = ColumnScan(too_long=too_long)
-    columns = ("row", "cell", "copy", "compact")
-    rows, texts, copies, compacts = (marked[key].to_list() for key in columns)
-    for row, text, copy, compact in zip(rows, texts, copies, compacts, strict=True):
+    texts, copies, compacts = (marked[key].to_list() for key in (CELL, COPY, "compact"))
+    hits: dict[str, list[Span] | None] = {}  # a cell -> its spans, None for an odd spelling
+    for text, copy, compact in zip(texts, copies, compacts, strict=True):
         found = scanner.scan(text)
         if _reads_more(text, found, copy, compact, scanner):
-            made.odd.append(int(row))
+            hits[text] = None
         elif found:
-            made.spans[int(row)] = found
+            hits[text] = found
+    if not hits:
+        return made
+    column = frame.get_column(name)
+    rows = column.is_in(pl.Series(list(hits), dtype=pl.String).implode()).arg_true()
+    for row, text in zip(rows.to_list(), column.gather(rows).to_list(), strict=True):
+        spans = hits[text]
+        if spans is None:
+            made.odd.append(row)
+        else:
+            made.spans[row] = list(spans)  # its own list: no row shares one with another
     return made
 
 

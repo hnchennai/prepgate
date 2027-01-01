@@ -1,0 +1,12 @@
+; Only this Mac may be reached. Any other connection, and any name lookup, ends the program that
+; tried it and is written to the Mac's own log with this walk's word. The kill stops the walk when a
+; program it waits for tried. The log shows the tries of every program, also of one nobody waits for.
+; run.sh reads it. Two limits: a Mac drops reports from its log when many come at once, so a try that
+; is killed unseen could be missed, and a program that asks a system service to connect for it is not
+; this program's try. The Linux wall counts every packet instead. It is the proof, this is the help.
+(version 1)
+(allow default)
+(deny network-outbound (with send-signal SIGKILL) (with message "@WORD@"))
+(allow network-outbound (remote ip "localhost:*") (remote unix-socket))
+(deny network-outbound (literal "/private/var/run/mDNSResponder") (with send-signal SIGKILL) (with message "@WORD@"))
+(deny mach-lookup (global-name "com.apple.dnssd.service") (with send-signal SIGKILL) (with message "@WORD@"))

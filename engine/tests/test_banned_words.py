@@ -2,8 +2,8 @@
 """Spec AC 21: three words never appear in user-facing text.
 
 PrepGate is a check, not a certification. This file states the rule, so it is not scanned.
-Docs that state the rule (CONSTITUTION.md, DESIGN.md, CLAUDE.md, docs/) are not
-scanned either. Later slices add the rendered pack text to the scan.
+Docs that state the rule (CONSTITUTION.md, DESIGN.md, CLAUDE.md, the rest of docs/)
+are not scanned either. Later slices add the rendered pack text to the scan.
 """
 
 import re
@@ -87,7 +87,7 @@ def test_scan_fails_on_a_planted_sample(tmp_path: Path) -> None:
     assert hits == [("messages.py", 1, "compliant"), ("templates/pack.html", 2, "certified")]
 
 
-@pytest.mark.parametrize("folder", ["engine/src", "config", "web"])
+@pytest.mark.parametrize("folder", ["engine/src", "config", "web", "tools"])
 def test_repo_user_facing_text_has_no_banned_words(folder: str) -> None:
     root = REPO / folder
     if folder == "web" and not root.exists():
@@ -95,6 +95,14 @@ def test_repo_user_facing_text_has_no_banned_words(folder: str) -> None:
     scanned, hits = scan_tree(root)
     assert scanned > 0, f"nothing was scanned under {folder}"
     assert hits == []
+
+
+@pytest.mark.parametrize("name", ["README.md", "docs/try-it.md", "prepgate"])
+def test_what_a_stranger_reads_first_has_no_banned_words(name: str) -> None:
+    """Slice 6: the README, the try-it walk and the start command."""
+    text = (REPO / name).read_text(encoding="utf-8")
+    assert len(text) > 200
+    assert find_banned(text) == []
 
 
 # --- slice 5a: the rendered evidence pack (spec AC 21, criterion C) ---

@@ -77,6 +77,8 @@ REASONS = {
     "changed_since_read": "Not deleted: the file changed after Apply read it",
     "not_found": "Not deleted: the file was not there",
     "still_present": "Not deleted: the file was still there after the delete",
+    "moved": "Not deleted or not confirmed: the file was moved, or the disk cannot tell",
+    "raw_folder_missing": "Not deleted: the folder of the file was not there",
 }
 
 
@@ -420,10 +422,18 @@ def _classification(bundle: Bundle, pack: PackConfig) -> str:
         role, basis = _role(meta)
         tier, tier_basis = tier_of(meta, classes)
         pii = meta.get("pii_class")
+        # What a person typed about the column on the review screen (D39, D60), beside
+        # its name. Escaped like every text of the bundle. Nothing when there is none.
+        described = meta.get("description")
+        note = (
+            f'<br><span class="muted">{esc(described)}</span>'
+            if isinstance(described, str) and described
+            else ""
+        )
         rows.append(
             (
                 count(meta.get("position")),
-                f'<span class="mono">{esc(name)}</span>',
+                f'<span class="mono">{esc(name)}</span>{note}',
                 words(meta.get("type") or "not inferred"),
                 f'{esc(role) if role else "none"}<br><span class="muted">{esc(basis)}</span>',
                 f'<span class="pii">{words(pii)}</span>' if pii else "none",
@@ -464,7 +474,9 @@ def _metadata(bundle: Bundle, run: RunFacts) -> str:
 
     def given(key: str) -> str:
         value = inputs.get(key)
-        return esc(value) if value else '<span class="muted">not given</span>'
+        # A blank or whitespace-only value prints "not given", never an empty cell (D53).
+        blank = value is None or (isinstance(value, str) and not value.strip())
+        return '<span class="muted">not given</span>' if blank else esc(value)
 
     outcome = [name for name, meta in _ordered(bundle.columns) if meta.get("outcome")]
     try:

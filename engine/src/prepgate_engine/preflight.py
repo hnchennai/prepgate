@@ -20,7 +20,7 @@ from prepgate_engine.pack.config import load_pack_config
 from prepgate_engine.pii.config import load_recognisers
 from prepgate_engine.pii.step import check_clearable_roles
 from prepgate_engine.pii.tokens import load_masking_settings
-from prepgate_engine.raw_file import load_retention
+from prepgate_engine.raw_file import load_idle_limit, load_retention
 from prepgate_engine.readiness.config import load_use_case
 from prepgate_engine.settings import (
     IngestSettings,
@@ -48,6 +48,7 @@ def preflight_config(config: LoadedConfig) -> IngestSettings:
     load_masking_settings(config)
     load_safe_fixes(config)
     load_retention(config)
+    load_idle_limit(config)
     # Every use case the config knows, chosen at upload or not: a run with none chosen
     # scores them all, and a config is checked whole, not per run.
     for use_case in settings.use_cases:

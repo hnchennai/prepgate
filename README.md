@@ -1,117 +1,79 @@
 # PrepGate
 
-A pre-flight check for lender data before it reaches an AI model.
+PrepGate checks a lender's data file before it goes near an AI model.
+It finds personal data, runs data quality checks, and masks the file after a person has reviewed it.
+Then it scores the file for each use case and writes an evidence pack as a PDF.
 
-PrepGate reads a loan tape (CSV or XLSX), profiles it, finds Indian PII (PAN, Aadhaar, mobile, email, account numbers, IFSC, names and addresses), masks it, scores the file's readiness for three AI use cases, and writes an evidence pack PDF. Every transform goes into a hash-chained lineage log.
+It runs on one laptop, with the network off. It is a pre-flight check, not a certification.
 
-It is a check, not a certification. It says what it found, what it did, and what it cannot tell from the file.
-
-Created by Suresh Kumar Rajendran ([@hnchennai](https://github.com/hnchennai)). Licensed under Apache-2.0.
-
-## What it does
-
-- **Inspect.** Reads the file as text, detects PII before any value is shown, profiles each column, and runs 42 data quality checks. Nothing is changed.
-- **Review.** A person confirms column roles and picks an action per PII column: token, partial mask, redact, drop, replace the IDs found in free text, or keep with a typed reason.
-- **Apply.** Lossless fixes only (trim, unify nulls, parse dates and numbers), then masking with keyed tokens, a residual scan of every exported cell, and the export as CSV or XLSX plus Parquet.
-- **Readiness.** A verdict per use case (credit model, RAG / LLM, collections bot). Gates decide the verdict. A score shows before and after the fixes. Each verdict lists what cannot be told from the file.
-- **Evidence pack.** A ten-section PDF: what was checked, what was found, what was masked and how, the lineage, the readiness verdicts, and a mapping to the RBI draft guidance on data governance (July 2026).
-
-## What it will not do
-
-- Send data anywhere. The engine opens no socket. CI runs its Docker image with the network off.
-- Write a raw value to a log, an error, the pack or any output other than the masked export's kept columns.
-- Use an LLM. There is none in v0.1.
-- Keep the raw file. It is deleted after processing by default. Retention is a config value.
-- Make a credit decision.
+PrepGate by Suresh Kumar Rajendran.
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/) and Python 3.12. The PDF needs Pango (`brew install pango` on a Mac, `libpango-1.0-0` and `libpangoft2-1.0-0` on Debian).
+**Synthetic data only.** Do not use real customer data with this version. The repo, its tests and its sample files hold made-up data, and PrepGate makes two sample files for you.
 
-All data here is synthetic. Make a demo tape first:
+You need a Mac or Linux laptop with:
 
-```bash
-cd synth && uv sync --frozen && uv run prepgate-synth build --set demo --out out/demo && cd ..
+- Node.js 22.12 or later, from nodejs.org
+- pnpm 11.2.2: `npm install --global pnpm@11.2.2`
+- uv 0.10.6 or later, from docs.astral.sh/uv. It brings the right Python with it.
+- Pango, which draws the PDF. On a Mac: `brew install pango`. On Debian or Ubuntu: `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0`
+
+Get the code:
+
+```
+git clone https://github.com/hnchennai/prepgate.git
+cd prepgate
 ```
 
-Inspect it, then apply the default actions:
+Start PrepGate:
 
-```bash
-cd engine && uv sync --frozen
-uv run prepgate-engine run --phase inspect --input ../synth/out/demo/nbfc_retail_100k.csv --out ../runs/demo --config ../config --workspace demo --as-of 2026-10-31 --synthetic
-uv run prepgate-engine run --phase apply --input ../synth/out/demo/nbfc_retail_100k.csv --out ../runs/demo --config ../config --workspace demo
+```
+./prepgate
 ```
 
-Open `runs/demo/evidence_pack.pdf`. On the default actions all three use cases come out Not ready, and the pack says why: the demo tape plants defects on purpose, and a few loan numbers pass the Aadhaar checksum by chance, so they are hidden until a person keeps that column with a reason. Apply runs once per folder: to try other choices, run Inspect into a new folder, edit its `columns.json`, and pass it to Apply with `--columns`.
+The first start needs the internet. It installs what PrepGate needs, builds it and makes the sample files. If something is missing, it says what, and how to get it. After that you can turn the network off, and a later start takes a few seconds.
 
-Check the lineage:
+When it says **PrepGate is running**, open http://127.0.0.1:3000 in your browser.
 
-```bash
-uv run prepgate-engine verify-lineage ../runs/demo/lineage.jsonl
-```
+**Next:** [Try PrepGate in 10 minutes](docs/try-it.md) walks a sample loan book from upload to evidence pack.
 
-A command-line run never deletes the input file it was given. The masking key for the workspace is made on first use in `~/.prepgate/keys` (see `engine/README.md`, "Where the workspace key lives in CLI runs").
+**To stop:** press Ctrl-C in the terminal where you started it. Your runs stay on this laptop. To remove a run, open it and press **Delete this run**.
 
-## Repository
+**A port is taken?** Start on others: `./prepgate --port 3001 --engine-port 8788`
 
-| Path | What it is |
-|---|---|
-| `engine/` | The processing engine. Python 3.12, Polars, one Docker image. Runs from a CLI on a local folder with the network off. `engine/README.md` documents every step, file and limit. |
-| `synth/` | The synthetic loan tape generator. Writes a ground-truth manifest beside each file. CI measures detection against it. |
-| `config/` | Everything that is policy, not code: the column dictionary, PII patterns, checks, readiness gates and weights, retention, and the regulatory mapping. Each file is versioned, and the pack prints each one's version and SHA-256. |
-| `docs/specs/v0.1.md` | The v0.1 spec and its decisions. |
-| `docs/design/` | Design passes written before the build. |
-| `CONSTITUTION.md` | The rules every change obeys. |
-| `DESIGN.md` | Look and feel for the web app (not built yet). |
+**Where things are kept.** Your runs are in the store, the folder `.local/prepgate`. Set `PREPGATE_HOME` to a full path to keep them in another folder. The key that makes the tokens is not in the store. It is in your home folder, in `~/.prepgate/keys`, or in the folder that `PREPGATE_KEY_DIR` names. Keep it: without it, new tokens will not match old ones.
+
+## What it will not do
+- Send data anywhere. The engine and the web app listen only on this laptop's own address, `127.0.0.1`, and call out to nothing. CI runs the whole flow with the network off.
+- Write a raw value to a log, an error or the evidence pack. Columns you keep are written unmasked in the masked export and its Parquet copy, apart from cells the last scan redacts. The run's `profile.json` also lists the common values of a code or category column with no personal data found, when 10 or more rows share the value.
+- Use an LLM. There is none in v0.1.
+- Keep the upload. The app deletes its copy after processing. The command line keeps the file unless you pass `--raw-retention delete` or change `config/retention/raw_file.yaml`.
+- Make a credit decision.
 
 ## Limits, stated plainly
-
-- **Detection is measured, not complete.** On an independent reviewer's set of headers, 64% of 94 PII columns were tagged, and none of the missed ones was cleared for display. A missed column is hidden, not shown, but it is not masked either. Names and addresses inside free text are not detected. `engine/README.md` lists every known gap under "Limits".
+- **Detection is measured, not complete.** During the build, a reviewer wrote their own set of headers for 94 PII columns. 64% were tagged, and none of the missed ones was cleared for display. Four name words were added after that, and the set was not measured again. A missed column is hidden, not shown, but it is not masked either. Names and addresses inside free text are not detected. `engine/README.md` lists every known gap under "Limits".
 - **The regulatory mapping is unverified.** Every row of `config/regulatory/rbi-dg-draft-2026-07.yaml` is a proposal, and the pack prints it as "Proposed, unverified". The RBI guidance is itself a draft. Check each row against the source text before you rely on it.
 - **Tokens are a keyed hash.** Anyone with the workspace key can test candidate PAN, Aadhaar or mobile values. Equal values give equal tokens. Protect the key.
-- **v0.1 is a single-user tool for one laptop.** No web app yet, no sign-in, no multi-tenant storage.
+- **v0.1 is a single-user tool for one laptop.** No sign-in, no multi-tenant storage.
 
-## Data
+## What it rests on
 
-Synthetic data only, in this repo, its tests and its demo. Never commit a real file, a real name tied to a real ID, or a real export. `synth/README.md` explains how the synthetic data is made.
+PrepGate maps its results to the RBI guidance on data governance of July 2026. That guidance is still a draft, so the mapping can change. It is kept in files you can edit, in `config/regulatory/`.
 
-## Contributing and security
+## In this repo
 
-See `CONTRIBUTING.md`. To report a vulnerability, see `SECURITY.md`. Please do not open a public issue for one.
+- `docs/try-it.md`: the 10 minute walk.
+- `docs/specs/v0.1.md`: the v0.1 spec.
+- `CONSTITUTION.md`: the rules every change obeys.
+- `DESIGN.md`: look and feel.
+- `engine/`: the Python engine. It does all the work on the data. See [engine/README.md](engine/README.md).
+- `web/`: the browser app. See [web/README.md](web/README.md).
+- `synth/`: makes the synthetic loan files. See [synth/README.md](synth/README.md).
+- `config/`: the checks, the gates and the mapping.
 
-## Dependencies and their licences
+## Help, security and licence
 
-Every dependency is pinned in `engine/uv.lock` and `synth/uv.lock`. Licences are as declared by each package.
-
-Run time (installed in the engine image):
-
-| Package | Version | Licence |
-|---|---|---|
-| brotli | 1.2.1 | MIT |
-| brotlicffi | 1.2.1.0 | MIT (PyPy only, not installed on CPython) |
-| cffi | 2.1.1 | MIT-0 |
-| cssselect2 | 0.10.1 | BSD-3-Clause |
-| fonttools | 4.69.1 | MIT |
-| pillow | 13.0.0 | MIT-CMU |
-| polars | 2.2.0 | MIT |
-| polars-runtime-32 | 2.2.0 | MIT |
-| pycparser | 3.12 | BSD-3-Clause |
-| pydyf | 0.13.0 | BSD-3-Clause |
-| pyphen | 0.19.0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1, used under MPL-1.1 |
-| python-calamine | 0.9.1 | MIT |
-| pyyaml | 6.0.4 | MIT |
-| tinycss2 | 1.5.1 | BSD-3-Clause |
-| tinyhtml5 | 2.1.0 | MIT |
-| weasyprint | 70.0 | BSD-3-Clause |
-| webencodings | 0.6.1 | BSD-3-Clause |
-| xlsxwriter | 3.3.4 | BSD-2-Clause |
-| zopfli | 0.4.3 | Apache-2.0 |
-
-Fonts embedded in the pack (in `engine/src/prepgate_engine/pack/fonts/`, each beside its licence text): Inter and IBM Plex Mono, SIL Open Font License 1.1.
-
-Development and CI only (tests, lint and the Presidio cross-check). None of these is in the engine image:
-
-- MIT: annotated-doc, annotated-types, anyio, catalogue, charset-normalizer, cloudpathlib, confection, cymem, filelock, h11, iniconfig, markdown-it-py, mdurl, murmurhash, pluggy, preshed, presidio-analyzer, pydantic, pydantic-core, pytest, rich, ruff, setuptools, smart-open, spacy, spacy-legacy, spacy-loggers, srsly, thinc, typer, typing-inspection, urllib3, wasabi, weasel.
-- BSD-3-Clause: click, colorama, httpcore, httpx, idna, jinja2, markupsafe, pypdf, tldextract. BSD: blis. BSD-2-Clause: pygments, wrapt. ISC: shellingham.
-- Apache-2.0: phonenumbers, requests, requests-file. Apache-2.0 OR BSD-2-Clause: packaging. Apache-2.0 AND CNRI-Python: regex.
-- numpy: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0. certifi: MPL-2.0. tqdm: MPL-2.0 AND MIT. typing-extensions: PSF-2.0.
+- To report a security problem, follow [SECURITY.md](SECURITY.md). Please do not open a public issue for one.
+- To change something, read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+- PrepGate is licensed under Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The packages it installs, with their licences, are in [THIRD_PARTY.md](THIRD_PARTY.md).

@@ -19,7 +19,7 @@ import polars as pl
 from prepgate_engine.context import PROTECTED_HEADER
 from prepgate_engine.ingest.report import CellKinds
 from prepgate_engine.ingest.xlsx_reader import KIND_NUMBER
-from prepgate_engine.parsing import parse_date
+from prepgate_engine.parsing import CELL, ROWS, distinct_cells, parse_date, rows_where
 from prepgate_engine.pii.config import PATTERN_CLASSES, Recognisers, rust_pattern
 from prepgate_engine.pii.headers import HeaderHint
 from prepgate_engine.pii.normalise import scan_copy_expr
@@ -31,6 +31,7 @@ SHARE_DECIMALS = 6
 _BATCH_COLUMNS = 6
 _ID_CLASSES = (*PATTERN_CLASSES, "bank_account")
 _LEAD_DIGITS = "6789"
+VALUE, COPY = "value", "copy"  # working columns beside `cell` and `rows`
 _QUASI = ("quasi_dob", "quasi_pin_code", "quasi_gender")
 _NUMERIC_TYPES = ("integer", "decimal", "amount")
 _TEXT_TYPES = ("text", "free_text", "mixed")
@@ -164,9 +165,10 @@ def candidate_expr(
     )
 
 
-def _feature_exprs(index: int, recognisers: Recognisers) -> list[pl.Expr]:
-    value = pl.col(f"{index}~v")
-    made: dict[str, pl.Expr] = {"non_null": value.is_not_null().sum()}
+def _feature_exprs(recognisers: Recognisers) -> list[pl.Expr]:
+    """Counts of rows, from the different cells of one column (`_read_cells`)."""
+    value = pl.col(VALUE)
+    made: dict[str, pl.Expr] = {"non_null": rows_where(value.is_not_null())}
 
     def hit(pattern: str) -> pl.Expr:
         return value.str.contains(rust_pattern(pattern)).fill_null(False)
@@ -175,49 +177,69 @@ def _feature_exprs(index: int, recognisers: Recognisers) -> list[pl.Expr]:
     for class_id in _ID_CLASSES:
         item = recognisers.of(class_id)
         shape = hit(item.cell or "")
-        made[f"shape.{class_id}"] = shape.sum()
+        made[f"shape.{class_id}"] = rows_where(shape)
         damaged = [hit(pattern) for pattern in item.damaged.values()]
         # A damaged shape is one that is not also the clean shape: the pattern for a PAN
         # with spaces inside it also takes a PAN with none.
         made[f"damaged.{class_id}"] = (
-            (pl.any_horizontal(damaged) & ~shape).sum() if damaged else pl.lit(0, dtype=pl.UInt32)
+            rows_where(pl.any_horizontal(damaged) & ~shape)
+            if damaged
+            else pl.lit(0, dtype=pl.UInt32)
         )
         in_text = hit(item.text or "")
-        made[f"text.{class_id}"] = in_text.sum()
+        made[f"text.{class_id}"] = rows_where(in_text)
         if class_id in recognisers.scan_classes:
             any_text.append(in_text)
-    copy = changed_copy(value, pl.col(f"{index}~c"))
-    made["candidates"] = (pl.any_horizontal(any_text) | _any_text_pattern(copy, recognisers)).sum()
+    copy = changed_copy(value, pl.col(COPY))
+    made["candidates"] = rows_where(
+        pl.any_horizontal(any_text) | _any_text_pattern(copy, recognisers)
+    )
     address = recognisers.of("address")
     pin, gender = recognisers.of("quasi_pin_code"), recognisers.of("quasi_gender")
-    made["tokens"] = value.str.count_matches(r"\S+").sum()
-    made["digit_cells"] = hit(r"[0-9]").sum()
+    made["tokens"] = (value.str.count_matches(r"\S+") * pl.col(ROWS)).sum()
+    made["digit_cells"] = rows_where(hit(r"[0-9]"))
     keywords = "|".join(address.words)
     keyword = value.str.to_lowercase().str.contains(rf"(?-u:\b)(?:{keywords})(?-u:\b)")
-    made["keyword_or_pin"] = (keyword.fill_null(False) | hit(pin.patterns["in_text"])).sum()
-    made["pin_cells"] = hit(pin.cell or "").sum()
-    made["gender_cells"] = value.str.to_lowercase().is_in(list(gender.words)).fill_null(False).sum()
-    return [expr.alias(f"{index}|{key}") for key, expr in made.items()]
+    made["keyword_or_pin"] = rows_where(keyword.fill_null(False) | hit(pin.patterns["in_text"]))
+    made["pin_cells"] = rows_where(hit(pin.cell or ""))
+    made["gender_cells"] = rows_where(value.str.to_lowercase().is_in(list(gender.words)))
+    return [expr.alias(key) for key, expr in made.items()]
 
 
-def _second_exprs(index: int, recognisers: Recognisers, wanted: set[str]) -> list[pl.Expr]:
+def _second_exprs(recognisers: Recognisers, wanted: set[str]) -> list[pl.Expr]:
     """The costly counts, asked only of the columns that can have them: the checksum where
     a cell has the 12-digit shape, the leading digits where a cell is a mobile, the name
     shape where the column is text."""
-    value = pl.col(f"{index}~v")
+    value = pl.col(VALUE)
     made: dict[str, pl.Expr] = {}
     if "verhoeff" in wanted:
         shape = value.str.contains(rust_pattern(recognisers.of("aadhaar").cell or ""))
-        made["valid.aadhaar"] = (shape.fill_null(False) & verhoeff_expr(value)).sum()
+        made["valid.aadhaar"] = rows_where(shape & verhoeff_expr(value))
     if "lead" in wanted:
         mobile = value.str.contains(rust_pattern(recognisers.of("mobile").cell or ""))
         lead = pl.when(mobile).then(value.str.replace_all(r"[^0-9]", "").str.slice(-10, 1))
         for digit in _LEAD_DIGITS:
-            made[f"lead.{digit}"] = (lead == digit).sum()
+            made[f"lead.{digit}"] = rows_where(lead == digit)
     if "name" in wanted:
         pattern = recognisers.of("name").patterns["name_cell"]
-        made["name_shape"] = value.str.contains(pattern).fill_null(False).sum()
-    return [expr.alias(f"{index}|{key}") for key, expr in made.items()]
+        made["name_shape"] = rows_where(value.str.contains(pattern))
+    return [expr.alias(key) for key, expr in made.items()]
+
+
+def _read_cells(frame: pl.DataFrame, name: str, parsing: ParsingSettings) -> pl.LazyFrame:
+    """The different cells of one column with their row counts, and each one's value: the
+    trimmed cell where it is not missing, else null. Each cell is matched once."""
+    return distinct_cells(frame, name).with_columns(values_expr(CELL, parsing).alias(VALUE))
+
+
+def _count(queries: dict[int, pl.LazyFrame], row: dict[str, object]) -> None:
+    """Run one query of counts per column, a few columns at a time, and add each count to
+    `row` under `<index>|<count>`."""
+    indexes = list(queries)
+    for start in range(0, len(indexes), _BATCH_COLUMNS):
+        batch = indexes[start : start + _BATCH_COLUMNS]
+        for index, found in zip(batch, pl.collect_all([queries[i] for i in batch]), strict=True):
+            row.update({f"{index}|{key}": n for key, n in found.row(0, named=True).items()})
 
 
 def collect_features(
@@ -231,14 +253,16 @@ def collect_features(
     """Every cell of every column against every pattern. Counts come back, values do not."""
     names = frame.columns
     row: dict[str, object] = {}
-    for start in range(0, len(names), _BATCH_COLUMNS):
-        batch = list(enumerate(names))[start : start + _BATCH_COLUMNS]
-        helpers = [values_expr(name, parsing).alias(f"{index}~v") for index, name in batch]
-        counts = [expr for index, _ in batch for expr in _feature_exprs(index, recognisers)]
-        # The scan copy is a column of its own, built once per cell (fix round 1, S1).
-        copies = [scan_copy_expr(pl.col(f"{index}~v")).alias(f"{index}~c") for index, _ in batch]
-        part = frame.lazy().select([name for _, name in batch]).select(helpers).with_columns(copies)
-        row.update(part.select(counts).collect().row(0, named=True))
+    counts = _feature_exprs(recognisers)
+    # The scan copy is a column of its own, built once per cell (fix round 1, S1).
+    copied = scan_copy_expr(pl.col(VALUE)).alias(COPY)
+    _count(
+        {
+            index: _read_cells(frame, name, parsing).with_columns(copied).select(counts)
+            for index, name in enumerate(names)
+        },
+        row,
+    )
 
     # Second pass, for the few columns each costly count can apply to.
     wanted: dict[int, set[str]] = {}
@@ -252,13 +276,15 @@ def collect_features(
             asks.add("name")
         if asks:
             wanted[index] = asks
-    asked = sorted(wanted)
-    for start in range(0, len(asked), _BATCH_COLUMNS):
-        batch_indexes = asked[start : start + _BATCH_COLUMNS]
-        helpers = [values_expr(names[i], parsing).alias(f"{i}~v") for i in batch_indexes]
-        counts = [e for i in batch_indexes for e in _second_exprs(i, recognisers, wanted[i])]
-        part = frame.lazy().select([names[i] for i in batch_indexes]).select(helpers)
-        row.update(part.select(counts).collect().row(0, named=True))
+    _count(
+        {
+            index: _read_cells(frame, names[index], parsing).select(
+                _second_exprs(recognisers, asks)
+            )
+            for index, asks in wanted.items()
+        },
+        row,
+    )
 
     stored = [0] * len(names)
     if kinds is not None:
@@ -269,19 +295,14 @@ def collect_features(
 
     # Dates of birth with no header to say so: how many of a date column's days are old.
     dated = [index for index, kind in enumerate(inferred) if kind.type == "date"]
-    old: dict[int, tuple[int, int]] = {}
     if dated:
         cutoff = old_date_cutoff(as_of, recognisers)
-        exprs = []
-        for index in dated:
-            parsed = parse_date(pl.col(names[index]), parsing, as_of, order_proven=True).value
-            exprs.append((parsed < cutoff).sum().alias(f"{index}|old"))
-            exprs.append(parsed.is_not_null().sum().alias(f"{index}|dated"))
-        date_row = frame.lazy().select(exprs).collect().row(0, named=True)
-        old = {
-            index: (int(date_row[f"{index}|old"]), int(date_row[f"{index}|dated"]))
-            for index in dated
-        }
+        parsed = parse_date(pl.col(CELL), parsing, as_of, order_proven=True).value
+        ages = [
+            rows_where(parsed < cutoff).alias("old"),
+            rows_where(parsed.is_not_null()).alias("dated"),
+        ]
+        _count({index: distinct_cells(frame, names[index]).select(ages) for index in dated}, row)
 
     def number(index: int, key: str) -> int:
         found = row.get(f"{index}|{key}")
@@ -309,8 +330,8 @@ def collect_features(
                 pin_cells=number(index, "pin_cells"),
                 gender_cells=number(index, "gender_cells"),
                 stored_number=stored[index],
-                old_dates=old.get(index, (0, 0))[0],
-                dated=old.get(index, (0, 0))[1],
+                old_dates=number(index, "old"),
+                dated=number(index, "dated"),
             )
         )
     return features

@@ -48,9 +48,15 @@ def test_the_repo_mapping_loads_and_every_row_is_unverified() -> None:
         "¶52 to 55",
         "¶56 to 59",
         "¶15",
+        "¶8",
+        "¶9 to 14",
+        "¶22 to 31",
+        "¶60 to 63",
+        "¶16 to 21, 32 to 37, 43 to 46",
     ]
     not_covered = [row.topic for row in instrument.rows if row.coverage == "not_covered"]
-    assert not_covered == ["Board", "Committees", "Roles", "Third parties"]
+    assert not_covered == ["Board", "Committees", "Roles", "Third parties", "Other paragraphs"]
+    assert all(row.clause for row in instrument.rows), "every row names its paragraphs"
     assert all(row.verified_on is None and not row.verified_by for row in instrument.rows)
     # Fix round 1, S6: every row is the builder's proposal until the owner agrees it.
     assert {row.status for row in instrument.rows} == {"proposed"}

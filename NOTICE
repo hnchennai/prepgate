@@ -4,9 +4,35 @@ Copyright 2026 Suresh Kumar Rajendran
 This product includes software developed by Suresh Kumar Rajendran,
 licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This product embeds the following fonts in the evidence pack it draws, each under the
-SIL Open Font License, Version 1.1. Their licence texts are in
-engine/src/prepgate_engine/pack/fonts/.
+This repository holds copies of the work of others, listed here. The packages that PrepGate
+installs from PyPI and npm are not in this repository. They are listed in THIRD_PARTY.md.
+
+Fonts, in engine/src/prepgate_engine/pack/fonts/ and web/app/fonts/, each under the
+SIL Open Font License, Version 1.1. The evidence pack embeds them. Their licence texts are
+beside them in both folders.
 
 - Inter, Copyright (c) 2016 The Inter Project Authors
 - IBM Plex Mono, Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex"
+
+The button in web/components/ui/button.tsx started from shadcn/ui (https://ui.shadcn.com)
+and was changed. shadcn/ui is under the MIT License:
+
+    Copyright (c) 2023 shadcn
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.

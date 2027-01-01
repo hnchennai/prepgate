@@ -381,3 +381,151 @@ def test_control_a_sentinel_drawn_into_the_pack_is_found_in_its_text(
     monkeypatch.setattr(build, "PRODUCT", "PrepGate " + SENTINELS["pan"])
     text, _ = _apply_with_pack(workdir, capfd, monkeypatch)
     assert find_sentinels([text]) == [("text", "pan")]
+
+
+# --- Slice 0b-1: the local HTTP API (spec AC 14, "API responses", and AC 24) ---
+
+
+def test_inspect_and_apply_through_the_http_api_leak_nothing(tmp_path: Path) -> None:
+    """The server as its own process, the real CLI as its jobs. Every response body, both
+    job.json files and everything the server printed are searched."""
+    from serve_helpers import new_run, run_folder, server_process
+
+    home = tmp_path / "home"
+    home.mkdir()
+    inputs = {"as_of_date": "2026-10-31", "dataset_name": "Canary tape", "synthetic": True}
+    with server_process(home) as running:
+        client = running.client
+        run_id = new_run(home, CANARY_FIXTURE, inputs)
+        folder = run_folder(home, run_id)
+        assert client.request("POST", f"/runs/{run_id}/inspect").status == 202
+        assert client.wait_for_job(run_id)["state"] == "done"
+        after_inspect = (folder / "job.json").read_bytes()
+        assert '"rows": 7' in (folder / "bundle" / "profile.json").read_text(), "cells were read"
+        assert client.request("POST", f"/runs/{run_id}/apply").status == 202
+        assert client.wait_for_job(run_id)["state"] == "done"
+        assert client.request("POST", f"/runs/{run_id}/cancel").status == 409
+        out, err, code = running.stop()
+    assert code == 0
+    assert list((folder / "raw").iterdir()) == [], "Apply deleted the raw file"
+    assert '"event": "job_done"' in err, "the scan below is looking at the server's log"
+    assert len(client.seen) > 4
+    assert_no_sentinels([*client.seen, after_inspect, folder / "job.json", out, err])
+
+
+def test_control_a_child_that_prints_every_sentinel_reaches_no_response_or_log(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """The child's stdout and stderr are read for its failure code only. This child
+    prints every sentinel to both, and its failure line carries them too."""
+    from prepgate_engine.logging_setup import setup_logging
+    from serve_helpers import FAKE_CHILD, in_process, new_run, run_folder
+
+    marks = tmp_path / "marks"
+    marks.mkdir()
+    monkeypatch.setenv("FAKE_CHILD_DIR", str(marks))
+    monkeypatch.setenv("FAKE_CHILD_MODE", "noisy_fail")
+    # Precondition: the child really prints them.
+    done = subprocess.run(
+        [sys.executable, str(FAKE_CHILD)], capture_output=True, text=True, check=False
+    )
+    assert len(find_sentinels([done.stdout])) == len(SENTINELS)
+    assert len(find_sentinels([done.stderr])) >= len(SENTINELS)
+
+    setup_logging()
+    home = tmp_path / "home"
+    with in_process(home, command=[sys.executable, str(FAKE_CHILD)]) as (client, _):
+        run_id = new_run(home, CANARY_FIXTURE)
+        client.request("POST", f"/runs/{run_id}/inspect")
+        record = client.wait_for_job(run_id)
+    assert record["error_code"] == "RAW_FILE_CHANGED", "the failure line was read"
+    captured = capfd.readouterr()
+    assert '"event": "job_failed"' in captured.err
+    folder = run_folder(home, run_id)
+    # Fix round 1: the failed job's raw file went, recorded beside the run.
+    assert (folder / "raw_deletion.json").is_file()
+    assert_no_sentinels([*client.seen, folder / "job.json", folder / "raw_deletion.json"])
+    assert_no_sentinels([captured.out, captured.err])
+
+
+# --- Slice 3b-1: the review routes (D64). Typed text is checked before it is stored ---
+
+REVIEW_NAMES = ("customer_name", "loan_amount", "collector_remarks", "aadhaar_no")
+REVIEW_NAMES += ("bank_account_no", "ifsc_code", "residence_address")
+
+
+def test_a_sentinel_typed_into_the_review_is_refused_and_lands_nowhere(tmp_path: Path) -> None:
+    """The server as its own process, the real CLI as its jobs. A sentinel ID typed into
+    a description or a keep reason through `PUT /review` is refused. It is in no
+    response, no log line, no file of the run folder that holds no cells, and no lineage
+    line. No column name is in any review response or in the server's log either."""
+    from serve_helpers import new_run, run_folder, server_process
+
+    home = tmp_path / "home"
+    home.mkdir()
+    inputs = {"as_of_date": "2026-10-31", "dataset_name": "Canary tape", "synthetic": True}
+    typed = [
+        f"Owner said so, call {SENTINELS['mobile']}",
+        f"Same as {SENTINELS['pan_spaced']}",
+        f"Kept, {SENTINELS['twelve_digit_id_hyphenated']}",
+        f"Mail {SENTINELS['email']}",
+        f"Aadhaar {SENTINELS['aadhaar_valid']}",
+        f"Account {SENTINELS['bank_account_spaced']}",
+    ]
+    with server_process(home) as running:
+        client = running.client
+        run_id = new_run(home, CANARY_FIXTURE, inputs)
+        folder = run_folder(home, run_id)
+        assert client.request("POST", f"/runs/{run_id}/inspect").status == 202
+        assert client.wait_for_job(run_id)["state"] == "done"
+        reviews = [client.request("GET", f"/runs/{run_id}/review")]
+        assert reviews[0].status == 200
+        decision = [c["position"] for c in reviews[0].json["columns"] if c["pii_class"]]
+        for text in typed:
+            for field in ("description", "keep_reason"):
+                draft = {"position": decision[0], field: text}
+                if field == "keep_reason":
+                    draft["masking_action"] = "keep"
+                body = json.dumps({"schema": 1, "columns": [draft]}).encode()
+                reply = client.request("PUT", f"/runs/{run_id}/review", body=body)
+                assert reply.status == 422, reply.body
+                code = "DESCRIPTION_HAS_PII" if field == "description" else "KEEP_REASON_HAS_PII"
+                assert reply.json["problems"][0]["code"] == code
+                reviews.append(reply)
+        assert not (folder / "reviewed_columns.json").exists(), "nothing was stored"
+        good = {"position": decision[0], "masking_action": "redact", "description": "Checked"}
+        body = json.dumps({"schema": 1, "columns": [good]}).encode()
+        reviews.append(client.request("PUT", f"/runs/{run_id}/review", body=body))
+        assert reviews[-1].status == 200
+        assert client.request("POST", f"/runs/{run_id}/apply").status == 202
+        assert client.wait_for_job(run_id)["state"] == "done"
+        reviews.append(client.request("GET", f"/runs/{run_id}/review"))
+        out, err, code = running.stop()
+    assert code == 0
+    assert '"event": "review_saved"' in err, "the scan below is looking at the server's log"
+    bundle = folder / "bundle"
+    cell_free = [
+        folder / "reviewed_columns.json",
+        folder / "job.json",
+        bundle / "lineage.jsonl",
+        bundle / "columns.json",
+        bundle / "manifest.json",
+    ]
+    assert_no_sentinels([*client.seen, out, err, *cell_free])
+    for text in typed:
+        assert all(text not in part.decode("latin-1") for part in client.seen)
+    for name in REVIEW_NAMES:
+        assert all(name.encode() not in reply.body for reply in reviews), name
+        assert name not in err, name
+
+
+def test_control_the_review_search_finds_a_name_and_a_sentinel_where_they_are(
+    tmp_path: Path,
+) -> None:
+    """The control of the test above: the names are in the run's columns.json, and a
+    sentinel typed into a stored file is found by the same search."""
+    stored = tmp_path / "reviewed_columns.json"
+    stored.write_text(json.dumps({"x": {"description": SENTINELS["mobile"]}}), encoding="utf-8")
+    assert find_sentinels([stored])
+    names = CANARY_FIXTURE.read_text(encoding="utf-8").splitlines()[0]
+    assert all(name in names for name in REVIEW_NAMES)

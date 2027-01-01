@@ -21,6 +21,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from prepgate_engine.errors import EngineError, ErrorCode
+from prepgate_engine.pack.library import load_weasyprint
 
 _PACKAGE = "prepgate_engine.pack"
 FONT_FILES = ("Inter-Regular.ttf", "Inter-SemiBold.ttf", "IBMPlexMono-Regular.ttf")
@@ -39,7 +40,7 @@ def _fonts_only(allowed: dict[str, Path]) -> object:
 
     Any other address stops the rendering (`FatalURLFetchingError`), so the pack fails
     closed instead of drawing with what it could not fetch. WeasyPrint is imported here,
-    not at the top: only drawing a pack needs Pango.
+    not at the top: only drawing a pack needs Pango. `render_pdf` has loaded it by then.
     """
     from weasyprint.urls import FatalURLFetchingError, URLFetcher, URLFetcherResponse
 
@@ -110,8 +111,7 @@ def _pack_fonts_only(fonts: Path) -> Iterator[None]:
 
 def render_pdf(document: str, made_at: datetime) -> tuple[bytes, int]:
     """The PDF bytes and the number of pages."""
-    import weasyprint
-
+    weasyprint = load_weasyprint()
     base = _package_dir()
     allowed = {(base / "fonts" / name).as_uri(): base / "fonts" / name for name in FONT_FILES}
     if not all(path.is_file() for path in allowed.values()):

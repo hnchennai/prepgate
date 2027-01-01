@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Static checks on the CI workflow and the Dockerfile. Docker itself runs in CI."""
 
+import json
 import re
 import tomllib
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO = Path(__file__).parents[2]
@@ -19,15 +21,23 @@ def test_every_action_is_pinned_to_a_full_commit_sha_with_its_tag() -> None:
         assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", line.strip()), line
 
 
-def test_workflow_has_least_privilege_and_both_jobs() -> None:
+def test_workflow_has_least_privilege_and_every_job() -> None:
     workflow = yaml.safe_load(WORKFLOW.read_text())
     assert workflow["permissions"] == {"contents": "read"}
-    assert set(workflow["jobs"]) == {"engine", "engine_slow", "docker"}
+    assert set(workflow["jobs"]) == {"engine", "engine_slow", "docker", "web"}
     # The fast job runs every test not marked slow, the slow job the rest: together, all.
     fast = " ".join(step.get("run", "") for step in workflow["jobs"]["engine"]["steps"])
     slow = " ".join(step.get("run", "") for step in workflow["jobs"]["engine_slow"]["steps"])
     assert 'uv run pytest -m "not slow"' in fast
     assert "uv run pytest -m slow" in slow
+    # The fast job's parts are 1 to n, and each takes every nth file. One part less, or
+    # another n, would leave files out with every check green.
+    parts = workflow["jobs"]["engine"]["strategy"]["matrix"]["part"]
+    assert parts == list(range(1, len(parts) + 1))
+    assert re.findall(r"NR % (\d+) == part - 1", fast) == [str(len(parts))]
+    assert f"of {len(parts)})" in workflow["jobs"]["engine"]["name"]
+    # Both names pytest collects. The listing knows only the first, so the second fails.
+    assert "find tests -name 'test_*.py' -o -name '*_test.py' | sort | diff" in fast
     triggers = workflow[True]  # YAML reads the key `on` as a boolean
     assert set(triggers) == {"pull_request", "push"}
     assert triggers["push"] == {"branches": ["main"]}
@@ -54,6 +64,27 @@ def test_workflow_has_least_privilege_and_both_jobs() -> None:
     assert "('prepgate_synth', 'pytest', 'ruff')" in docker_steps
     assert "u.find_spec('xlsxwriter') is not None" in docker_steps
     assert "u.find_spec('weasyprint') is not None" in docker_steps
+
+
+def test_the_web_job_walks_the_whole_flow_with_the_network_off() -> None:
+    """Slice 6, spec AC 28. The walk needs the engine, the build and the samples, so it runs
+    after `prepgate prepare`, in the job that has them. Nothing may let it fail in silence."""
+    steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["web"]["steps"]
+    commands = [step.get("run", "") for step in steps]
+    prepare = commands.index("../prepgate prepare || { pnpm build; exit 1; }")
+    walk = commands.index("pnpm test:offline")
+    assert prepare < commands.index("pnpm test:built") < walk
+    assert any("setup-uv" in step.get("uses", "") for step in steps[:prepare])
+    assert not any("continue-on-error" in step or "if" in step for step in steps)
+
+    package = json.loads((REPO / "web" / "package.json").read_text())
+    assert package["scripts"]["test:offline"] == "sh tests/offline/run.sh"
+    run = (REPO / "web" / "tests" / "offline" / "run.sh").read_text()
+    linux = (REPO / "web" / "tests" / "offline" / "linux.sh").read_text()
+    assert "unshare --net --mount" in run
+    assert "iptables -A OUTPUT ! -d 127.0.0.0/8 -j DROP" in linux
+    assert "ip6tables -A OUTPUT ! -d ::1/128 -j DROP" in linux
+    assert 'if [ "$tried" != 0 ]; then' in linux
 
 
 def test_dockerfile_is_slim_frozen_and_not_root() -> None:
@@ -83,6 +114,61 @@ def test_the_image_has_the_system_libraries_the_pack_needs_and_stays_slim() -> N
     assert "rm -rf /var/lib/apt/lists/*" in final
     assert final.index("apt-get install") < final.index("USER 10001:10001")
     assert "fonts-" not in text
+
+
+def images_from_outside(dockerfile: str) -> list[str]:
+    """Every image a Dockerfile takes from elsewhere: FROM, COPY --from and RUN --mount from=."""
+    text = re.sub(r"\\\n", " ", dockerfile)
+    lines = [line for line in text.splitlines() if not line.lstrip().startswith("#")]
+    stages: set[str] = set()
+    found: list[str] = []
+    for line in lines:
+        words = line.split()
+        if words and words[0].upper() == "ONBUILD":
+            words = words[1:]
+        if not words:
+            continue
+        if words[0].upper() == "FROM":
+            rest = [word for word in words[1:] if not word.startswith("--")]
+            found.append(rest[0])
+            if len(rest) == 3 and rest[1].upper() == "AS":
+                stages.add(rest[2].lower())
+        elif words[0].upper() in {"COPY", "ADD", "RUN"}:
+            found.extend(re.findall(r"(?:--|,|--mount=)from=([^\s,]+)", line, flags=re.IGNORECASE))
+    return [name for name in found if name.lower() not in stages]
+
+
+PINNED = re.compile(r"[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}")
+
+
+def test_every_image_the_build_starts_from_is_pinned_by_digest() -> None:
+    """Release check R4. A tag can move to another image. A digest cannot."""
+    outside = images_from_outside(DOCKERFILE.read_text())
+    assert len(outside) == 3
+    for image in outside:
+        assert PINNED.fullmatch(image), image
+    bases = [image for image in outside if image.startswith("python:")]
+    assert len(bases) == 2 and len(set(bases)) == 1, "both stages start from the same image"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "FROM python:3.12",
+        "from python:3.12 as late",
+        "FROM --platform=linux/amd64 python:3.12 AS late",
+        "COPY --from=busybox:1 /bin/sh /bin/sh",
+        "COPY --chown=1:1 --from=busybox:1 /bin/sh /bin/sh",
+        "COPY --chown=1:1 \\\n  --from=busybox:1 /bin/sh /bin/sh",
+        "RUN --mount=type=bind,from=busybox:1,target=/x true",
+        "RUN --mount=from=busybox:1,target=/x true",
+        "ONBUILD COPY --from=busybox:1 /bin/sh /bin/sh",
+    ],
+)
+def test_an_image_that_is_not_pinned_is_found_however_it_is_written(line: str) -> None:
+    outside = images_from_outside(DOCKERFILE.read_text() + "\n" + line + "\n")
+    assert len(outside) == 4
+    assert not PINNED.fullmatch(outside[-1])
 
 
 def test_working_directory_belongs_to_the_non_root_user() -> None:

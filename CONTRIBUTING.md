@@ -23,12 +23,21 @@ uv run ruff check . && uv run ruff format --check .
 
 The same for `synth/`. `uv run pytest -m slow` runs the demo tapes and speed limits (about 10 minutes).
 
+For the web app, from `web/`:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm lint && pnpm typecheck && pnpm test
+```
+
+Some web tests need a built app. `web/README.md` says how to run those.
+
 ## Pull requests
 
-- One topic per pull request. Squash merge.
+- One topic per pull request.
 - Say what changed and why, which acceptance criterion or issue it answers, and the test that failed before your change.
-- List any dependency change at the top, with its licence.
-- CI must be green: engine tests and lint, slow tests, the engine image run with the network off, the generator, and the Presidio cross-check.
-- The maintainer merges.
+- List any dependency change at the top, with its licence, and add it to `THIRD_PARTY.md`.
+- CI must be green: engine tests and lint, slow tests, the engine image run with the network off, the web app, the generator, and the Presidio cross-check.
+- The maintainer, or the coding agent that works for them, merges once CI is green and the review has nothing open.
 
 By contributing you agree that your contribution is licensed under Apache-2.0, as section 5 of `LICENSE` says.

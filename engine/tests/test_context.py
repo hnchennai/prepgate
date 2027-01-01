@@ -30,6 +30,9 @@ NEW_IN_2A = {
     "masked_as": None,
     "date_format": None,
     "cells_unparsed": None,
+    # Slice 3b-1: what a person typed about the column, and the residual scan's preview.
+    "description": None,
+    "residual_preview": None,
     # Fix round 1 of 3a-2: every column carries the fingerprint of its Inspect (the
     # upload and the config), so a reviewed file from another can be refused. Not a
     # ColumnMeta field: written from the context. No ingest ran here, so it is null.
@@ -89,3 +92,8 @@ def test_repr_of_the_context_never_shows_scratch_or_what_a_person_typed(tmp_path
 
 def test_no_column_is_cleared_by_default() -> None:
     assert ColumnMeta().pii_cleared is False
+
+
+def test_repr_of_a_column_never_shows_its_description() -> None:
+    meta = ColumnMeta(description="MARKER-DESCRIPTION", keep_reason="MARKER-REASON")
+    assert "MARKER" not in repr(meta) and "MARKER" not in str(meta)

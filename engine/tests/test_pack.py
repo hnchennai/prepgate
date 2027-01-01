@@ -35,6 +35,7 @@ from pack_helpers import (
 )
 from prepgate_engine import cli
 from prepgate_engine.lineage import read_events
+from prepgate_engine.pack.library import load_weasyprint
 from test_banned_words import BANNED
 
 README = Path(__file__).parents[1] / "README.md"
@@ -107,6 +108,8 @@ def test_5c_a_without_a_branding_file_the_cover_says_prepgate_and_names_no_one(
     assert text[0].splitlines()[0] == PRODUCT
     joined = one_line(" ".join(text))
     assert f"{PRODUCT} by" not in joined
+    for part in ("Suresh", "Rajendran"):
+        assert part not in joined, part
 
 
 def test_a_every_page_has_the_footer_the_run_id_and_page_x_of_y(
@@ -223,11 +226,11 @@ def test_s3_every_mapping_and_cross_reference_row_prints_proposed_unverified(
     keys = [row.topic for instrument in pack.instruments for row in instrument.rows]
     keys += [ref.instrument for ref in pack.cross_references]
     rows = row_cells(mapping, keys)
-    assert len(rows) == 11 + 3
+    assert len(rows) == 12 + 3
     for key, row in zip(keys, rows, strict=True):
         assert "Proposed, unverified" in row, (key, row)
         assert row.count("unverified") == 1, (key, row)
-    assert mapping.count("unverified") == mapping.count("Proposed, unverified") == 14
+    assert mapping.count("unverified") == mapping.count("Proposed, unverified") == 15
 
 
 # --- B: spec AC 20, the mapping is config ---
@@ -240,7 +243,7 @@ def test_b_editing_the_mapping_yaml_changes_the_table_and_the_cover_with_no_code
         tmp_path,
         {
             MAPPING: [
-                ("version: 0.1.0", "version: 0.1.1"),
+                ("version: 0.1.1", "version: 0.1.2"),
                 ("topic: Disposal", "topic: Disposal of raw files"),
                 (
                     "coverage: partial\n    status: proposed\n"
@@ -264,7 +267,7 @@ def test_b_editing_the_mapping_yaml_changes_the_table_and_the_cover_with_no_code
     )
     cover = section(edited_text, 1)
     digest = hashlib.sha256((edited / MAPPING).read_bytes()).hexdigest()
-    assert digest in cover and "0.1.1" in cover
+    assert digest in cover and "0.1.2" in cover
 
 
 # --- D: spec AC 13, scenarios 7 and 8 (engine side) ---
@@ -745,6 +748,7 @@ def test_ci_fonts_trimmed_by_fonttools_carry_the_run_time_not_the_clock(
     seconds apart then differ inside the embedded fonts. The run's own time is used."""
     import time
 
+    load_weasyprint()
     import weasyprint.pdf.fonts
 
     from prepgate_engine.pack.render import render_pdf, stylesheet
@@ -905,3 +909,57 @@ def test_5c_c_the_run_is_refused_by_a_branding_file_off_its_shape(
     assert cli.main(apply) == 1
     refused("".join(capfd.readouterr()))
     assert not (out / PACK).exists()
+
+
+# --- D53 (slice 2b-2 fix round 1): purpose and retention are optional at upload ---
+
+
+@pytest.mark.parametrize(
+    ("purpose", "retention"),
+    [(None, None), ("", ""), ("   ", None), (None, "")],
+    ids=["both_null", "both_empty", "purpose_blank", "retention_empty"],
+)
+def test_d53_a_blank_purpose_or_retention_prints_not_given(
+    purpose: str | None, retention: str | None
+) -> None:
+    from prepgate_engine.pack.build import Bundle, RunFacts, _metadata
+
+    inputs: dict[str, object] = {"dataset_name": "Made-up book", "as_of_date": "2026-10-31"}
+    inputs |= {"purpose": purpose, "retention": retention}
+    bundle = Bundle(
+        run_inputs=inputs,
+        columns={},
+        before={},
+        after={},
+        scores={},
+        files=(),
+        events=(),
+        run_versions={},
+    )
+    run = RunFacts(
+        run_id="r",
+        engine_version="0.1.0",
+        config_hashes={},
+        inspect_started=None,
+        apply_started=None,
+        upload={"format": "csv", "encoding": "utf-8", "data_rows": 3, "column_count": 2},
+        anchor={},
+        inspect_events=0,
+        apply_events=[],
+    )
+    html = _metadata(bundle, run)
+    for label in ("Purpose", "Retention"):
+        cell = re.search(rf"{label}</[^>]+>\s*<[^>]+>(.*?)</", html)
+        assert cell is not None, label
+        assert "not given" in cell.group(1), label
+    assert "Made-up book" in html
+
+
+def test_d53_a_given_purpose_and_retention_print_as_typed() -> None:
+    from prepgate_engine.pack.build import Bundle, RunFacts, _metadata
+
+    inputs = {"purpose": "Train a model", "retention": "Seven years", "as_of_date": None}
+    bundle = Bundle(inputs, {}, {}, {}, {}, (), (), {})
+    run = RunFacts("r", "0.1.0", {}, None, None, {"format": "csv"}, {}, 0, [])
+    html = _metadata(bundle, run)
+    assert "Train a model" in html and "Seven years" in html

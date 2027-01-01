@@ -13,6 +13,9 @@ Inter 4.1
     extras/ttf/Inter-SemiBold.ttf  78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3
     LICENSE.txt, saved as Inter-LICENSE.txt
                                    262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a
+  Taken for the web app only, not in this folder or the pack (spec D48, 11 Dec 2026):
+    extras/ttf/Inter-Medium.ttf, in web/app/fonts, SHA-256
+                                   97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872
 
 IBM Plex Mono 2.5.0
   Source:  https://github.com/IBM/plex/releases/download/%40ibm%2Fplex-mono%402.5.0/ibm-plex-mono.zip

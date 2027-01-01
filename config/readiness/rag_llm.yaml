@@ -69,6 +69,8 @@ score:
   prefer_specific:
     VAL-001: [VAL-002, VAL-003, VAL-020, VAL-021, VAL-022, VAL-023, VAL-024, VAL-025, VAL-026]
 
+# `needs` on each gate: what the file must have for it to be met (spec D69). See
+# credit_model.yaml.
 gates:
   # As for the credit model, and free text too: a free-text or mixed column must be
   # redacted, dropped or kept with a reason. A found ID replaced in place is not enough
@@ -77,6 +79,7 @@ gates:
   # language model.
   - id: no_unmasked_direct_identifiers_anywhere
     name: No unmasked direct identifiers anywhere, including inside free text
+    needs: Identifier columns tokenised, redacted or dropped. Free text redacted, dropped, kept with a reason, or with IDs replaced and no names flagged. No found ID kept.
     kind: direct_identifiers_masked
     links: [VAL-020, VAL-021, VAL-022, VAL-023, VAL-025]
     classes: [pan, aadhaar, mobile, email, bank_account, name, address]
@@ -94,22 +97,26 @@ gates:
   # masking choice: the gate links none and scores.json names its evidence.
   - id: free_text_actions_recorded
     name: Every free-text column has a recorded action
+    needs: An action a person chose in the review for every free-text column. The default does not count.
     kind: free_text_action
     free_text_classes: [free_text, mixed]
     free_text_types: [free_text]
     default_counts: false
 
-  # A role confirmed in the reviewed file. A suggestion is not a confirmed role
+  # A role confirmed in the reviewed file, or a description a person typed on the
+  # review screen (spec D39 and D60, switched by description_counts). Apply writes the
+  # description to columns.json. A suggestion is not a confirmed role
   # (count_suggestions: false). A confirmed "none" says the column has no role, which is
-  # no description either (role_none_counts: false). columns.json has no description
-  # field in v0.1, so only a confirmed role counts. The field joins the review in slice
-  # 3b (spec D39). No check measures it: the gate links none and names its evidence.
+  # no description either (role_none_counts: false). A column with both counts once.
+  # No check measures it: the gate links none and names its evidence.
   - id: roles_or_descriptions
     name: 90% of columns have a confirmed role or a description
+    needs: A confirmed role or a typed description for most columns. A suggested role, or No role, does not count.
     kind: roles_confirmed_share
     min_share: 0.90
     count_suggestions: false
     role_none_counts: false
+    description_counts: true
 
 warnings:
   - id: check_below_share

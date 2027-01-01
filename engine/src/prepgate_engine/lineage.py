@@ -104,7 +104,8 @@ class LineageWriter:
 
     A log that ends in a partial line comes from a crashed run. The writer refuses to
     add to it and does not repair it. A crashed run is finished. Start a new one in a
-    fresh output folder.
+    fresh output folder. The same holds for a line of its own that it could not finish
+    (a full disk): once bytes of it may be in the file, nothing is added after them.
     """
 
     def __init__(
@@ -124,6 +125,7 @@ class LineageWriter:
         self._next_seq = 0
         self._prev_hash = GENESIS_HASH
         self._emitted: list[tuple[int, str, str | None]] = []
+        self._cut = False  # a write failed, and part of its line may be in the file
         if path.exists() and path.stat().st_size > 0:
             self._resume()
 
@@ -163,6 +165,9 @@ class LineageWriter:
             for event_seq, event_step, column in self._emitted
         )
 
+    def _size(self) -> int:
+        return self.path.stat().st_size if self.path.exists() else 0
+
     def emit(
         self,
         *,
@@ -172,6 +177,8 @@ class LineageWriter:
         parameters: Mapping[str, ParameterValue] | None = None,
         rows_affected: int = 0,
     ) -> dict[str, object]:
+        if self._cut:
+            raise EngineError(ErrorCode.LINEAGE_PARTIAL_LINE)
         parameters = dict(parameters or {})
         if not all(_parameter_allowed(key, value) for key, value in parameters.items()):
             raise EngineError(ErrorCode.LINEAGE_PARAMETER_REFUSED)
@@ -199,13 +206,20 @@ class LineageWriter:
             "prev_hash": self._prev_hash,
         }
         event["hash"] = event_hash(event)
-        with self.path.open("a", encoding="utf-8") as handle:
-            handle.write(canonical_json(event) + "\n")
-            handle.flush()
-            os.fsync(handle.fileno())
+        before = self._size()
+        self._cut = True
+        try:
+            with self.path.open("a", encoding="utf-8") as handle:
+                handle.write(canonical_json(event) + "\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+        except BaseException:
+            self._cut = self._size() != before
+            raise
         self._emitted.append((self._next_seq, step, column))
         self._prev_hash = str(event["hash"])
         self._next_seq += 1
+        self._cut = False  # last: a Ctrl-C before it must not have this line written again
         return event
 
 

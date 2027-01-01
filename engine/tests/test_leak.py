@@ -1017,3 +1017,45 @@ def test_r3_a_hidden_number_is_found_after_a_comma_that_is_not_between_digits(
     text: str, found: bool
 ) -> None:
     assert number_found("411001", text) is found
+
+
+# --- Slice 0b-1: Inspect through the local HTTP API ---
+
+
+@pytest.mark.parametrize("name", ["defects_2k.csv", "messy_layout.xlsx"])
+def test_inspect_through_the_http_api_puts_no_cell_value_in_a_response_job_or_log(
+    ci_dir: Path, tmp_path: Path, name: str
+) -> None:
+    """Every response body, job.json and the server's own output are searched for every
+    cell of the file, as strings and as numbers. They should hold none."""
+    from serve_helpers import new_run, run_folder, server_process
+
+    source = ci_dir / name
+    manifest = read_manifest(source)
+    facts = manifest["file"]
+    values = cell_values(source, manifest)
+    assert len(values) > 1000
+    inputs: dict[str, object] = {"as_of_date": facts["as_of_date"]}
+    if facts["sheet"]:
+        inputs["sheet_name"] = facts["sheet"]
+    if facts["outcome"]:
+        inputs["outcome_column"] = facts["outcome"]["column"]
+        inputs["outcome_meaning"] = facts["outcome"]["meaning"]
+    home = tmp_path / "home"
+    home.mkdir()
+    with server_process(home) as running:
+        client = running.client
+        run_id = new_run(home, source, inputs)
+        assert client.request("POST", f"/runs/{run_id}/inspect").status == 202
+        record = client.wait_for_job(run_id)
+        assert record["state"] == "done", record
+        out, err, _ = running.stop()
+    assert (run_folder(home, run_id) / "bundle" / "findings.json").is_file()
+    texts = {
+        "responses": "\n".join(body.decode("utf-8") for body in client.seen),
+        "job.json": (run_folder(home, run_id) / "job.json").read_text(encoding="utf-8"),
+        "stdout": out,
+        "stderr": err,
+    }
+    assert '"event": "job_done"' in err
+    assert leaks(values, texts, set()) == []

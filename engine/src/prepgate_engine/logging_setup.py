@@ -4,7 +4,8 @@
 A log line cannot carry free text. This module enforces it:
 - The event name is a member of `LogEvent`. Nothing else is accepted.
 - A field value is an int, a float, a bool or None. A str is taken only under a key
-  in `STR_FIELD_KEYS`, and only if it looks like a name written in code.
+  in `STR_FIELD_KEYS`, and only if it looks like a name written in code, or under
+  `not_editable_because`, and only if it is one of four fixed words.
 - Columns are logged by position (`column_index`), never by name.
 - A record that did not come through `log_event` keeps its level and, when it is a
   dotted identifier, its logger name. Its text, arguments and traceback are dropped.
@@ -30,6 +31,10 @@ LOGGER_NAME = "prepgate_engine"
 STR_FIELD_KEYS = frozenset(
     {"step", "phase", "code", "exc_type", "run_id", "check_id", "config_file"}
 )
+# Why a review cannot change (slice 3b-1 fix round 2, item 2). The key takes one of these
+# four words and nothing else. `serve.py` has the same four.
+NOT_EDITABLE_WORDS = frozenset({"expired", "job_running", "applied", "busy"})
+_FIXED_STR_FIELDS = {"not_editable_because": NOT_EDITABLE_WORDS}
 _FIELD_KEY = re.compile(r"[a-z][a-z0-9_]{0,31}")
 _DOTTED_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*")
 _LEVEL_NAMES = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
@@ -63,6 +68,34 @@ class LogEvent(StrEnum):
     UNHANDLED_ERROR = "unhandled_error"
     THREAD_ERROR = "thread_error"
     UNRAISABLE_ERROR = "unraisable_error"
+    # The local server (slice 0b-1).
+    SERVER_STARTED = "server_started"
+    SERVER_STOPPED = "server_stopped"
+    SERVER_ERROR = "server_error"
+    HTTP_REQUEST = "http_request"
+    JOB_STARTED = "job_started"
+    JOB_DONE = "job_done"
+    JOB_FAILED = "job_failed"
+    JOB_CANCELLED = "job_cancelled"
+    # Slice 2b-1: the idle sweep, a shutdown that waits, a job a stopped server left.
+    RUN_EXPIRED = "run_expired"
+    SHUTDOWN_WAITING = "shutdown_waiting"
+    JOB_LEFT_RUNNING = "job_left_running"
+    SWEEP_FAILED = "sweep_failed"
+    RECOVERY_FAILED = "recovery_failed"
+    RAW_FOLDER_UNREADABLE = "raw_folder_unreadable"
+    RAW_NOTE_SET_ASIDE = "raw_note_set_aside"
+    # Slice 3b-1: a review saved through the server, or refused.
+    REVIEW_SAVED = "review_saved"
+    REVIEW_REFUSED = "review_refused"
+    RESIDUAL_PREVIEWED = "residual_previewed"
+    # Slice 5b: a whole run deleted, or what of it could not be yet.
+    RUN_DELETED = "run_deleted"
+    RUN_DELETE_UNFINISHED = "run_delete_unfinished"
+    # Its folders are not what a delete needs: links, missing, or on two disks. No delete.
+    STORE_NOT_SOUND = "store_not_sound"
+    # A set-aside folder that no record names, beside a live run of the same id, removed.
+    LEFTOVER_REMOVED = "leftover_removed"
 
 
 @dataclass(frozen=True)
@@ -80,6 +113,8 @@ def _field_allowed(key: str, value: object) -> bool:
         return True
     if isinstance(value, float):
         return math.isfinite(value)
+    if key in _FIXED_STR_FIELDS:
+        return isinstance(value, str) and value in _FIXED_STR_FIELDS[key]
     return isinstance(value, str) and key in STR_FIELD_KEYS and bool(SAFE_TOKEN.fullmatch(value))
 
 

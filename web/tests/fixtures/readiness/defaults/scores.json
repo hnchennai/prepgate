@@ -1,0 +1,4689 @@
+{
+  "checks_config": {
+    "sha256": "7e880da4ca8f8654ed98c425dabce76c59766c5a125efb7be960ee951699489d",
+    "version": "0.2.1"
+  },
+  "engine_version": "0.1.0",
+  "inputs": {
+    "columns.json": "094159a56a282a1bc1cd6661a535698f14c747e74f5ae2e76388cad4609e6a3b",
+    "findings_after.json": "2560bc88238b4ee7686678ca5445654e3e7c1575043ef1a196578fe29fe7f780",
+    "findings_before.json": "420d512a75af9366874a034a1b69ad9a73122b86c13be73fb2b048a6de1873df",
+    "run_inputs.json": "dcdd4c50a012c031285fd51148347cc13b6d86f6cffa9c346fdff48f42321c43"
+  },
+  "results": [
+    {
+      "cannot_tell": [
+        {
+          "id": "outcome_matches_policy",
+          "text": "Whether the outcome matches credit policy."
+        },
+        {
+          "id": "vintage_maturity",
+          "text": "Vintage maturity."
+        },
+        {
+          "id": "rejected_applicants",
+          "text": "How rejected applicants are handled."
+        },
+        {
+          "id": "sample_reflects_book",
+          "text": "Whether the sample reflects the book."
+        },
+        {
+          "id": "accuracy_against_source",
+          "text": "Accuracy against the source system."
+        }
+      ],
+      "config": {
+        "file": "readiness/credit_model.yaml",
+        "sha256": "8400b2b66d59fcd156eb752d330e6b9e1ab8c921beabaeb8a9ac490b088a948c",
+        "version": "0.1.0"
+      },
+      "dimensions_cannot_tell": [
+        "accuracy",
+        "relevance",
+        "reliability"
+      ],
+      "export_mark": null,
+      "findings_stage": "before_masking",
+      "first_failed_gate": "unique_loan_key",
+      "gates": [
+        {
+          "check_ids": [
+            "UNQ-002"
+          ],
+          "columns": [
+            {
+              "column": "loanAccountNumber",
+              "position": 1,
+              "role": "loan_id",
+              "role_basis": "suggested"
+            }
+          ],
+          "comparison": "at_most",
+          "detail": {
+            "duplicates": 0,
+            "export_losses_counted": true,
+            "keys_examined": 400,
+            "keys_lost_in_export": 40,
+            "overlap_known": true,
+            "rows_affected": 40,
+            "rows_duplicate_and_redacted": 0,
+            "rows_duplicate_only": 0,
+            "rows_redacted_only": 40
+          },
+          "evidence": [
+            "findings_after.json:UNQ-002",
+            "columns.json:mask_stats",
+            "lineage.jsonl:mask"
+          ],
+          "id": "unique_loan_key",
+          "kind": "unique_key",
+          "measured": 0.1,
+          "met": false,
+          "name": "A unique loan key with 0.5% or fewer duplicates",
+          "reason": "above_threshold",
+          "role_basis": "suggested",
+          "threshold": 0.005
+        },
+        {
+          "check_ids": [
+            "CMP-001"
+          ],
+          "columns": [
+            {
+              "cells_lost_in_export": 40,
+              "column": "loanAccountNumber",
+              "fill_share": 0.9,
+              "missing": 0,
+              "position": 1,
+              "role": "loan_id",
+              "role_basis": "suggested"
+            },
+            {
+              "cells_lost_in_export": 0,
+              "column": "productCode",
+              "fill_share": 1.0,
+              "missing": 0,
+              "position": 4,
+              "role": "product",
+              "role_basis": "suggested"
+            },
+            {
+              "cells_lost_in_export": 0,
+              "column": "disbursalDate",
+              "fill_share": 1.0,
+              "missing": 0,
+              "position": 25,
+              "role": "disbursal_date",
+              "role_basis": "suggested"
+            },
+            {
+              "cells_lost_in_export": 0,
+              "column": "sanctionedAmount",
+              "fill_share": 1.0,
+              "missing": 0,
+              "position": 28,
+              "role": "sanctioned_amount",
+              "role_basis": "suggested"
+            },
+            {
+              "cells_lost_in_export": 0,
+              "column": "rateOfInterest",
+              "fill_share": 1.0,
+              "missing": 0,
+              "position": 30,
+              "role": "interest_rate",
+              "role_basis": "suggested"
+            },
+            {
+              "cells_lost_in_export": 0,
+              "column": "tenureMonths",
+              "fill_share": 1.0,
+              "missing": 0,
+              "position": 31,
+              "role": "tenure",
+              "role_basis": "suggested"
+            }
+          ],
+          "comparison": "at_least",
+          "detail": {
+            "export_losses_counted": true
+          },
+          "evidence": [
+            "findings_after.json:CMP-001",
+            "columns.json:mask_stats",
+            "lineage.jsonl:mask"
+          ],
+          "id": "core_fields",
+          "kind": "roles_filled",
+          "measured": 0.9,
+          "met": false,
+          "name": "Core fields mapped and 95% filled",
+          "reason": "below_threshold",
+          "role_basis": "suggested",
+          "threshold": 0.95
+        },
+        {
+          "check_ids": [
+            "VAL-020",
+            "VAL-021",
+            "VAL-022",
+            "VAL-023",
+            "VAL-025"
+          ],
+          "columns": [],
+          "comparison": "at_most",
+          "detail": {
+            "columns_examined": 8,
+            "columns_failing": 0,
+            "columns_with_hits_kept_with_reason": [],
+            "masking_limits_apply": true,
+            "rests_on": "detection"
+          },
+          "evidence": [
+            "columns.json:pii_class",
+            "columns.json:masked_as",
+            "columns.json:mask_stats",
+            "columns.json:keep_reason",
+            "lineage.jsonl:mask"
+          ],
+          "id": "no_unmasked_direct_identifiers",
+          "kind": "direct_identifiers_masked",
+          "measured": 0,
+          "met": true,
+          "name": "No unmasked direct identifiers in the export",
+          "reason": null,
+          "role_basis": "detection",
+          "threshold": 0
+        },
+        {
+          "check_ids": [
+            "CMP-003",
+            "VAL-030"
+          ],
+          "columns": [
+            {
+              "column": "convertedFlag",
+              "position": 43,
+              "role": "outcome",
+              "role_basis": "run_input"
+            }
+          ],
+          "comparison": "at_least",
+          "detail": {},
+          "evidence": [
+            "findings_after.json:CMP-003",
+            "run_inputs.json:outcome_column"
+          ],
+          "id": "outcome_named",
+          "kind": "outcome_named",
+          "measured": 1,
+          "met": true,
+          "name": "An outcome column is named",
+          "reason": null,
+          "role_basis": "run_input",
+          "threshold": 1
+        },
+        {
+          "check_ids": [
+            "CMP-003"
+          ],
+          "columns": [
+            {
+              "cells_lost_in_export": 0,
+              "column": "convertedFlag",
+              "position": 43,
+              "role": "outcome",
+              "role_basis": "run_input"
+            }
+          ],
+          "comparison": "at_least",
+          "detail": {
+            "cells_lost_in_export": 0,
+            "missing": 0,
+            "rows_examined": 400
+          },
+          "evidence": [
+            "findings_after.json:CMP-003",
+            "columns.json:mask_stats",
+            "lineage.jsonl:mask"
+          ],
+          "id": "outcome_filled",
+          "kind": "outcome_filled",
+          "measured": 1.0,
+          "met": true,
+          "name": "The outcome is 99% filled",
+          "reason": null,
+          "role_basis": "run_input",
+          "threshold": 0.99
+        },
+        {
+          "check_ids": [
+            "VAL-030"
+          ],
+          "columns": [
+            {
+              "column": "convertedFlag",
+              "position": 43,
+              "role": "outcome",
+              "role_basis": "run_input"
+            }
+          ],
+          "comparison": "equals",
+          "detail": {
+            "classes_required": 2,
+            "distinct_classes": 2,
+            "more_than_required": false
+          },
+          "evidence": [
+            "findings_after.json:VAL-030"
+          ],
+          "id": "outcome_both_classes",
+          "kind": "outcome_classes",
+          "measured": 2,
+          "met": true,
+          "name": "Both classes of the outcome are present",
+          "reason": null,
+          "role_basis": "run_input",
+          "threshold": 2
+        },
+        {
+          "check_ids": [],
+          "columns": [
+            {
+              "action": "keep",
+              "choice": "default",
+              "column": "gender",
+              "keep_reason_given": false,
+              "position": 13
+            },
+            {
+              "action": "keep",
+              "choice": "default",
+              "column": "maritalStatus",
+              "keep_reason_given": false,
+              "position": 14
+            }
+          ],
+          "comparison": "at_most",
+          "detail": {
+            "choices_by_default": 2,
+            "protected_columns": 2,
+            "rests_on": "detection"
+          },
+          "evidence": [
+            "columns.json:protected",
+            "columns.json:masking_action",
+            "columns.json:action_source",
+            "columns.json:keep_reason",
+            "lineage.jsonl:review/action_set"
+          ],
+          "id": "protected_attributes",
+          "kind": "protected_choice",
+          "measured": 0,
+          "met": true,
+          "name": "Protected attributes flagged and a keep or drop choice recorded",
+          "reason": null,
+          "role_basis": "detection",
+          "threshold": 0
+        }
+      ],
+      "score": {
+        "after": {
+          "checks": [
+            {
+              "check_id": "STR-001",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-002",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-003",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-004",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-005",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-006",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-007",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-008",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-001",
+              "dimension": "completeness",
+              "findings": 13,
+              "pass_share": 0.995,
+              "rbi_dimension": "completeness",
+              "units_examined": 5200,
+              "units_passed": 5174,
+              "weight": 3
+            },
+            {
+              "check_id": "CMP-002",
+              "dimension": "completeness",
+              "findings": 34,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 13600,
+              "units_passed": 13600,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-003",
+              "dimension": "completeness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "UNQ-001",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-002",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-001",
+              "dimension": "validity",
+              "findings": 17,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 6448,
+              "units_passed": 6448,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-002",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-003",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-004",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-005",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 0
+            },
+            {
+              "check_id": "VAL-010",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-011",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-012",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-013",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-030",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 3
+            },
+            {
+              "check_id": "CON-001",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-002",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-003",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-001",
+              "dimension": "validity",
+              "findings": 19,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 7507,
+              "units_passed": 7507,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-002",
+              "dimension": "validity",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2400,
+              "units_passed": 2400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-004",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "OUT-001",
+              "dimension": "outliers",
+              "findings": 5,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1896,
+              "units_passed": 1896,
+              "weight": 0.5
+            },
+            {
+              "check_id": "TIM-001",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-002",
+              "dimension": "timeliness",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1673,
+              "units_passed": 1673,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-003",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 22,
+              "units_passed": 22,
+              "weight": 1
+            }
+          ],
+          "covered": [
+            {
+              "check_id": "VAL-001",
+              "column": "dateOfBirth",
+              "covered_by": "VAL-002",
+              "position": 12
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "monthlyIncome",
+              "covered_by": "VAL-003",
+              "position": 16
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionDate",
+              "covered_by": "VAL-002",
+              "position": 24
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursalDate",
+              "covered_by": "VAL-002",
+              "position": 25
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "firstEmiDate",
+              "covered_by": "VAL-002",
+              "position": 26
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "maturityDate",
+              "covered_by": "VAL-002",
+              "position": 27
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionedAmount",
+              "covered_by": "VAL-003",
+              "position": 28
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursedAmount",
+              "covered_by": "VAL-003",
+              "position": 29
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "rateOfInterest",
+              "covered_by": "VAL-003",
+              "position": 30
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "tenureMonths",
+              "covered_by": "VAL-003",
+              "position": 31
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emiAmount",
+              "covered_by": "VAL-003",
+              "position": 32
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "principalOutstanding",
+              "covered_by": "VAL-003",
+              "position": 33
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "daysPastDue",
+              "covered_by": "VAL-003",
+              "position": 34
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bureauScore",
+              "covered_by": "VAL-003",
+              "position": 36
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "lastPaymentDate",
+              "covered_by": "VAL-002",
+              "position": 37
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "writeOffDate",
+              "covered_by": "VAL-002",
+              "position": 39
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "closureDate",
+              "covered_by": "VAL-002",
+              "position": 40
+            }
+          ],
+          "dimensions": {
+            "completeness": {
+              "checks": [
+                "CMP-001",
+                "CMP-002",
+                "CMP-003"
+              ],
+              "lost_points": 0.036145,
+              "score": 99.79,
+              "weight_share": 0.1687
+            },
+            "consistency": {
+              "checks": [
+                "CON-001",
+                "CON-002",
+                "CON-003",
+                "UNQ-001",
+                "UNQ-002"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.1687
+            },
+            "timeliness": {
+              "checks": [
+                "TIM-001",
+                "TIM-002",
+                "TIM-003"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.0723
+            },
+            "validity": {
+              "checks": [
+                "EXD-001",
+                "EXD-002",
+                "EXD-004",
+                "OUT-001",
+                "STR-001",
+                "STR-002",
+                "STR-004",
+                "STR-005",
+                "STR-007",
+                "STR-008",
+                "VAL-001",
+                "VAL-002",
+                "VAL-003",
+                "VAL-004",
+                "VAL-010",
+                "VAL-011",
+                "VAL-012",
+                "VAL-013",
+                "VAL-030"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.5904
+            }
+          },
+          "left_out_masked": [
+            {
+              "check_id": "CMP-002",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bankAccountNumber",
+              "position": 22
+            }
+          ],
+          "lost_points": [
+            {
+              "check_id": "CMP-001",
+              "points": 0.036145,
+              "rbi_dimension": "completeness",
+              "share_of_loss": 1.0
+            }
+          ],
+          "not_scored": [
+            {
+              "check_id": "EXD-002",
+              "column": "productCode",
+              "position": 4,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "cityName",
+              "position": 9,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "bankAccountNumber",
+              "position": 22,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "loanAccountNumber",
+              "position": 1,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "customerId",
+              "position": 2,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "applicationNumber",
+              "position": 3,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "productCode",
+              "position": 4,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "branchCode",
+              "position": 6,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "cityName",
+              "position": 9,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "pinCode",
+              "position": 10,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "gender",
+              "position": 13,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "monthlyIncome",
+              "position": 16,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "panNumber",
+              "position": 17,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "ifscCode",
+              "position": 23,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "sanctionedAmount",
+              "position": 28,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "disbursedAmount",
+              "position": 29,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "tenureMonths",
+              "position": 31,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "emiAmount",
+              "position": 32,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "daysPastDue",
+              "position": 34,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bureauScore",
+              "position": 36,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "nothing_to_examine"
+            }
+          ],
+          "score": 99.96
+        },
+        "before": {
+          "checks": [
+            {
+              "check_id": "STR-001",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-002",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-003",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-004",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-005",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-006",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-007",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-008",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-001",
+              "dimension": "completeness",
+              "findings": 13,
+              "pass_share": 0.995,
+              "rbi_dimension": "completeness",
+              "units_examined": 5200,
+              "units_passed": 5174,
+              "weight": 3
+            },
+            {
+              "check_id": "CMP-002",
+              "dimension": "completeness",
+              "findings": 34,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 13600,
+              "units_passed": 13600,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-003",
+              "dimension": "completeness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "UNQ-001",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-002",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-001",
+              "dimension": "validity",
+              "findings": 17,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 6448,
+              "units_passed": 6448,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-002",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-003",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-004",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-005",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 0
+            },
+            {
+              "check_id": "VAL-010",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-011",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-012",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-013",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-030",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 3
+            },
+            {
+              "check_id": "CON-001",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-002",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-003",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-001",
+              "dimension": "validity",
+              "findings": 19,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 7507,
+              "units_passed": 7507,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-002",
+              "dimension": "validity",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2400,
+              "units_passed": 2400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-004",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "OUT-001",
+              "dimension": "outliers",
+              "findings": 5,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1896,
+              "units_passed": 1896,
+              "weight": 0.5
+            },
+            {
+              "check_id": "TIM-001",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-002",
+              "dimension": "timeliness",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1673,
+              "units_passed": 1673,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-003",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 22,
+              "units_passed": 22,
+              "weight": 1
+            }
+          ],
+          "covered": [
+            {
+              "check_id": "VAL-001",
+              "column": "dateOfBirth",
+              "covered_by": "VAL-002",
+              "position": 12
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "monthlyIncome",
+              "covered_by": "VAL-003",
+              "position": 16
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionDate",
+              "covered_by": "VAL-002",
+              "position": 24
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursalDate",
+              "covered_by": "VAL-002",
+              "position": 25
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "firstEmiDate",
+              "covered_by": "VAL-002",
+              "position": 26
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "maturityDate",
+              "covered_by": "VAL-002",
+              "position": 27
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionedAmount",
+              "covered_by": "VAL-003",
+              "position": 28
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursedAmount",
+              "covered_by": "VAL-003",
+              "position": 29
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "rateOfInterest",
+              "covered_by": "VAL-003",
+              "position": 30
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "tenureMonths",
+              "covered_by": "VAL-003",
+              "position": 31
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emiAmount",
+              "covered_by": "VAL-003",
+              "position": 32
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "principalOutstanding",
+              "covered_by": "VAL-003",
+              "position": 33
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "daysPastDue",
+              "covered_by": "VAL-003",
+              "position": 34
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bureauScore",
+              "covered_by": "VAL-003",
+              "position": 36
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "lastPaymentDate",
+              "covered_by": "VAL-002",
+              "position": 37
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "writeOffDate",
+              "covered_by": "VAL-002",
+              "position": 39
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "closureDate",
+              "covered_by": "VAL-002",
+              "position": 40
+            }
+          ],
+          "dimensions": {
+            "completeness": {
+              "checks": [
+                "CMP-001",
+                "CMP-002",
+                "CMP-003"
+              ],
+              "lost_points": 0.036145,
+              "score": 99.79,
+              "weight_share": 0.1687
+            },
+            "consistency": {
+              "checks": [
+                "CON-001",
+                "CON-002",
+                "CON-003",
+                "UNQ-001",
+                "UNQ-002"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.1687
+            },
+            "timeliness": {
+              "checks": [
+                "TIM-001",
+                "TIM-002",
+                "TIM-003"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.0723
+            },
+            "validity": {
+              "checks": [
+                "EXD-001",
+                "EXD-002",
+                "EXD-004",
+                "OUT-001",
+                "STR-001",
+                "STR-002",
+                "STR-004",
+                "STR-005",
+                "STR-007",
+                "STR-008",
+                "VAL-001",
+                "VAL-002",
+                "VAL-003",
+                "VAL-004",
+                "VAL-010",
+                "VAL-011",
+                "VAL-012",
+                "VAL-013",
+                "VAL-030"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.5904
+            }
+          },
+          "left_out_masked": [
+            {
+              "check_id": "CMP-002",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bankAccountNumber",
+              "position": 22
+            }
+          ],
+          "lost_points": [
+            {
+              "check_id": "CMP-001",
+              "points": 0.036145,
+              "rbi_dimension": "completeness",
+              "share_of_loss": 1.0
+            }
+          ],
+          "not_scored": [
+            {
+              "check_id": "EXD-002",
+              "column": "productCode",
+              "position": 4,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "cityName",
+              "position": 9,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "bankAccountNumber",
+              "position": 22,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "loanAccountNumber",
+              "position": 1,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "customerId",
+              "position": 2,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "applicationNumber",
+              "position": 3,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "productCode",
+              "position": 4,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "branchCode",
+              "position": 6,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "cityName",
+              "position": 9,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "pinCode",
+              "position": 10,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "gender",
+              "position": 13,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "monthlyIncome",
+              "position": 16,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "panNumber",
+              "position": 17,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "ifscCode",
+              "position": 23,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "sanctionedAmount",
+              "position": 28,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "disbursedAmount",
+              "position": 29,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "tenureMonths",
+              "position": 31,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "emiAmount",
+              "position": 32,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "daysPastDue",
+              "position": 34,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bureauScore",
+              "position": 36,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "nothing_to_examine"
+            }
+          ],
+          "score": 99.96
+        },
+        "ready_min_score": 85
+      },
+      "title": "Credit model",
+      "use_case": "credit_model",
+      "verdict": "not_ready",
+      "verdict_label": "Not ready",
+      "verdict_moved_by_warnings": false,
+      "verdict_reasons": [
+        "gate_failed"
+      ],
+      "warnings": [
+        {
+          "check_ids": [],
+          "columns": [
+            {
+              "column": "gender",
+              "position": 13
+            },
+            {
+              "column": "maritalStatus",
+              "position": 14
+            }
+          ],
+          "id": "protected_kept_by_default",
+          "kind": "protected_choice_default",
+          "measured": 2,
+          "threshold": 0
+        },
+        {
+          "check_ids": [],
+          "columns": [
+            {
+              "column": "collectionStatus",
+              "position": 38
+            },
+            {
+              "column": "writeOffDate",
+              "position": 39
+            },
+            {
+              "column": "closureDate",
+              "position": 40
+            },
+            {
+              "column": "settlementFlag",
+              "position": 41
+            }
+          ],
+          "id": "leakage_suspects",
+          "kind": "leakage_suspects",
+          "measured": 4,
+          "threshold": 0
+        }
+      ]
+    },
+    {
+      "cannot_tell": [
+        {
+          "id": "document_sources",
+          "text": "Document sources (out of scope)."
+        },
+        {
+          "id": "access_control_at_retrieval",
+          "text": "Access control at retrieval time."
+        },
+        {
+          "id": "combined_answers_reidentify",
+          "text": "Whether combined answers could re-identify a person."
+        }
+      ],
+      "config": {
+        "file": "readiness/rag_llm.yaml",
+        "sha256": "129a3aba35ba5372e372f851a0e4c1146cf730d7ee654f34579a23cac3aab4db",
+        "version": "0.1.0"
+      },
+      "dimensions_cannot_tell": [
+        "accuracy",
+        "relevance",
+        "reliability"
+      ],
+      "export_mark": null,
+      "findings_stage": "before_masking",
+      "first_failed_gate": "no_unmasked_direct_identifiers_anywhere",
+      "gates": [
+        {
+          "check_ids": [
+            "VAL-020",
+            "VAL-021",
+            "VAL-022",
+            "VAL-023",
+            "VAL-025"
+          ],
+          "columns": [
+            {
+              "column": "collectorRemarks",
+              "keep_reason_given": false,
+              "position": 42,
+              "reason": "free_text_may_hold_names"
+            }
+          ],
+          "comparison": "at_most",
+          "detail": {
+            "columns_examined": 9,
+            "columns_failing": 1,
+            "columns_with_hits_kept_with_reason": [],
+            "masking_limits_apply": true,
+            "rests_on": "detection"
+          },
+          "evidence": [
+            "columns.json:pii_class",
+            "columns.json:masked_as",
+            "columns.json:mask_stats",
+            "columns.json:keep_reason",
+            "lineage.jsonl:mask"
+          ],
+          "id": "no_unmasked_direct_identifiers_anywhere",
+          "kind": "direct_identifiers_masked",
+          "measured": 1,
+          "met": false,
+          "name": "No unmasked direct identifiers anywhere, including inside free text",
+          "reason": "direct_identifier_unmasked",
+          "role_basis": "detection",
+          "threshold": 0
+        },
+        {
+          "check_ids": [],
+          "columns": [
+            {
+              "action_source": "default",
+              "column": "collectorRemarks",
+              "position": 42
+            }
+          ],
+          "comparison": "at_most",
+          "detail": {
+            "free_text_columns": 1
+          },
+          "evidence": [
+            "columns.json:pii_class",
+            "columns.json:type",
+            "columns.json:masking_action",
+            "columns.json:action_source",
+            "lineage.jsonl:review/action_set"
+          ],
+          "id": "free_text_actions_recorded",
+          "kind": "free_text_action",
+          "measured": 1,
+          "met": false,
+          "name": "Every free-text column has a recorded action",
+          "reason": "free_text_action_not_recorded",
+          "role_basis": "detection",
+          "threshold": 0
+        },
+        {
+          "check_ids": [],
+          "columns": [],
+          "comparison": "at_least",
+          "detail": {
+            "columns": 43,
+            "confirmed": 1,
+            "described": 0,
+            "suggested_counted": 0
+          },
+          "evidence": [
+            "columns.json:role",
+            "columns.json:description",
+            "lineage.jsonl:review/roles_confirmed",
+            "lineage.jsonl:review/action_set"
+          ],
+          "id": "roles_or_descriptions",
+          "kind": "roles_confirmed_share",
+          "measured": 0.023256,
+          "met": false,
+          "name": "90% of columns have a confirmed role or a description",
+          "reason": "below_threshold",
+          "role_basis": "confirmed",
+          "threshold": 0.9
+        }
+      ],
+      "score": {
+        "after": {
+          "checks": [
+            {
+              "check_id": "STR-001",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-002",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-003",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-004",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-005",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-006",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-007",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-008",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-001",
+              "dimension": "completeness",
+              "findings": 34,
+              "pass_share": 0.91875,
+              "rbi_dimension": "completeness",
+              "units_examined": 13600,
+              "units_passed": 12495,
+              "weight": 3
+            },
+            {
+              "check_id": "CMP-002",
+              "dimension": "completeness",
+              "findings": 34,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 13600,
+              "units_passed": 13600,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-001",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-002",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-001",
+              "dimension": "validity",
+              "findings": 17,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 6448,
+              "units_passed": 6448,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-002",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-003",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-004",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-005",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 0
+            },
+            {
+              "check_id": "CON-001",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-002",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-003",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-001",
+              "dimension": "validity",
+              "findings": 12,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 4800,
+              "units_passed": 4800,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-002",
+              "dimension": "validity",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2400,
+              "units_passed": 2400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-004",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "OUT-001",
+              "dimension": "outliers",
+              "findings": 5,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1896,
+              "units_passed": 1896,
+              "weight": 0.5
+            },
+            {
+              "check_id": "TIM-001",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-002",
+              "dimension": "timeliness",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1673,
+              "units_passed": 1673,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-003",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 22,
+              "units_passed": 22,
+              "weight": 1
+            }
+          ],
+          "covered": [
+            {
+              "check_id": "VAL-001",
+              "column": "dateOfBirth",
+              "covered_by": "VAL-002",
+              "position": 12
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "monthlyIncome",
+              "covered_by": "VAL-003",
+              "position": 16
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionDate",
+              "covered_by": "VAL-002",
+              "position": 24
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursalDate",
+              "covered_by": "VAL-002",
+              "position": 25
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "firstEmiDate",
+              "covered_by": "VAL-002",
+              "position": 26
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "maturityDate",
+              "covered_by": "VAL-002",
+              "position": 27
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionedAmount",
+              "covered_by": "VAL-003",
+              "position": 28
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursedAmount",
+              "covered_by": "VAL-003",
+              "position": 29
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "rateOfInterest",
+              "covered_by": "VAL-003",
+              "position": 30
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "tenureMonths",
+              "covered_by": "VAL-003",
+              "position": 31
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emiAmount",
+              "covered_by": "VAL-003",
+              "position": 32
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "principalOutstanding",
+              "covered_by": "VAL-003",
+              "position": 33
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "daysPastDue",
+              "covered_by": "VAL-003",
+              "position": 34
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bureauScore",
+              "covered_by": "VAL-003",
+              "position": 36
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "lastPaymentDate",
+              "covered_by": "VAL-002",
+              "position": 37
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "writeOffDate",
+              "covered_by": "VAL-002",
+              "position": 39
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "closureDate",
+              "covered_by": "VAL-002",
+              "position": 40
+            }
+          ],
+          "dimensions": {
+            "completeness": {
+              "checks": [
+                "CMP-001",
+                "CMP-002"
+              ],
+              "lost_points": 0.886364,
+              "score": 93.91,
+              "weight_share": 0.1455
+            },
+            "consistency": {
+              "checks": [
+                "CON-001",
+                "CON-002",
+                "CON-003",
+                "UNQ-001",
+                "UNQ-002"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.2545
+            },
+            "timeliness": {
+              "checks": [
+                "TIM-001",
+                "TIM-002",
+                "TIM-003"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.1091
+            },
+            "validity": {
+              "checks": [
+                "EXD-001",
+                "EXD-002",
+                "EXD-004",
+                "OUT-001",
+                "STR-001",
+                "STR-002",
+                "STR-004",
+                "STR-005",
+                "STR-007",
+                "STR-008",
+                "VAL-001",
+                "VAL-002",
+                "VAL-003",
+                "VAL-004"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.4909
+            }
+          },
+          "left_out_masked": [
+            {
+              "check_id": "CMP-001",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bankAccountNumber",
+              "position": 22
+            }
+          ],
+          "lost_points": [
+            {
+              "check_id": "CMP-001",
+              "points": 0.886364,
+              "rbi_dimension": "completeness",
+              "share_of_loss": 1.0
+            }
+          ],
+          "not_scored": [
+            {
+              "check_id": "EXD-002",
+              "column": "productCode",
+              "position": 4,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "cityName",
+              "position": 9,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "bankAccountNumber",
+              "position": 22,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "loanAccountNumber",
+              "position": 1,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "customerId",
+              "position": 2,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "applicationNumber",
+              "position": 3,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "productCode",
+              "position": 4,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "branchCode",
+              "position": 6,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "cityName",
+              "position": 9,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "pinCode",
+              "position": 10,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "gender",
+              "position": 13,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "monthlyIncome",
+              "position": 16,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "panNumber",
+              "position": 17,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "ifscCode",
+              "position": 23,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "sanctionedAmount",
+              "position": 28,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "disbursedAmount",
+              "position": 29,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "tenureMonths",
+              "position": 31,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "emiAmount",
+              "position": 32,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "daysPastDue",
+              "position": 34,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bureauScore",
+              "position": 36,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "nothing_to_examine"
+            }
+          ],
+          "score": 99.11
+        },
+        "before": {
+          "checks": [
+            {
+              "check_id": "STR-001",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-002",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-003",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-004",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-005",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-006",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 0
+            },
+            {
+              "check_id": "STR-007",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-008",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-001",
+              "dimension": "completeness",
+              "findings": 34,
+              "pass_share": 0.91875,
+              "rbi_dimension": "completeness",
+              "units_examined": 13600,
+              "units_passed": 12495,
+              "weight": 3
+            },
+            {
+              "check_id": "CMP-002",
+              "dimension": "completeness",
+              "findings": 34,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 13600,
+              "units_passed": 13600,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-001",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-002",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-001",
+              "dimension": "validity",
+              "findings": 17,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 6448,
+              "units_passed": 6448,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-002",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-003",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-004",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-005",
+              "dimension": "validity",
+              "findings": 8,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2473,
+              "units_passed": 2473,
+              "weight": 0
+            },
+            {
+              "check_id": "CON-001",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-002",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "CON-003",
+              "dimension": "consistency",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-001",
+              "dimension": "validity",
+              "findings": 12,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 4800,
+              "units_passed": 4800,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-002",
+              "dimension": "validity",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 2400,
+              "units_passed": 2400,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-004",
+              "dimension": "validity",
+              "findings": 9,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 3574,
+              "units_passed": 3574,
+              "weight": 1
+            },
+            {
+              "check_id": "OUT-001",
+              "dimension": "outliers",
+              "findings": 5,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1896,
+              "units_passed": 1896,
+              "weight": 0.5
+            },
+            {
+              "check_id": "TIM-001",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-002",
+              "dimension": "timeliness",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1673,
+              "units_passed": 1673,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-003",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 22,
+              "units_passed": 22,
+              "weight": 1
+            }
+          ],
+          "covered": [
+            {
+              "check_id": "VAL-001",
+              "column": "dateOfBirth",
+              "covered_by": "VAL-002",
+              "position": 12
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "monthlyIncome",
+              "covered_by": "VAL-003",
+              "position": 16
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionDate",
+              "covered_by": "VAL-002",
+              "position": 24
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursalDate",
+              "covered_by": "VAL-002",
+              "position": 25
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "firstEmiDate",
+              "covered_by": "VAL-002",
+              "position": 26
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "maturityDate",
+              "covered_by": "VAL-002",
+              "position": 27
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "sanctionedAmount",
+              "covered_by": "VAL-003",
+              "position": 28
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "disbursedAmount",
+              "covered_by": "VAL-003",
+              "position": 29
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "rateOfInterest",
+              "covered_by": "VAL-003",
+              "position": 30
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "tenureMonths",
+              "covered_by": "VAL-003",
+              "position": 31
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emiAmount",
+              "covered_by": "VAL-003",
+              "position": 32
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "principalOutstanding",
+              "covered_by": "VAL-003",
+              "position": 33
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "daysPastDue",
+              "covered_by": "VAL-003",
+              "position": 34
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bureauScore",
+              "covered_by": "VAL-003",
+              "position": 36
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "lastPaymentDate",
+              "covered_by": "VAL-002",
+              "position": 37
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "writeOffDate",
+              "covered_by": "VAL-002",
+              "position": 39
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "closureDate",
+              "covered_by": "VAL-002",
+              "position": 40
+            }
+          ],
+          "dimensions": {
+            "completeness": {
+              "checks": [
+                "CMP-001",
+                "CMP-002"
+              ],
+              "lost_points": 0.886364,
+              "score": 93.91,
+              "weight_share": 0.1455
+            },
+            "consistency": {
+              "checks": [
+                "CON-001",
+                "CON-002",
+                "CON-003",
+                "UNQ-001",
+                "UNQ-002"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.2545
+            },
+            "timeliness": {
+              "checks": [
+                "TIM-001",
+                "TIM-002",
+                "TIM-003"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.1091
+            },
+            "validity": {
+              "checks": [
+                "EXD-001",
+                "EXD-002",
+                "EXD-004",
+                "OUT-001",
+                "STR-001",
+                "STR-002",
+                "STR-004",
+                "STR-005",
+                "STR-007",
+                "STR-008",
+                "VAL-001",
+                "VAL-002",
+                "VAL-003",
+                "VAL-004"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.4909
+            }
+          },
+          "left_out_masked": [
+            {
+              "check_id": "CMP-001",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "CMP-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "CMP-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "branchManagerName",
+              "position": 7
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "residenceAddress",
+              "position": 21
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "customerName",
+              "position": 11
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "aadhaarNumber",
+              "position": 18
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "mobileNumber",
+              "position": 19
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "emailAddress",
+              "position": 20
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "bankAccountNumber",
+              "position": 22
+            },
+            {
+              "check_id": "EXD-001",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "panNumber",
+              "position": 17
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "ifscCode",
+              "position": 23
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bankAccountNumber",
+              "position": 22
+            }
+          ],
+          "lost_points": [
+            {
+              "check_id": "CMP-001",
+              "points": 0.886364,
+              "rbi_dimension": "completeness",
+              "share_of_loss": 1.0
+            }
+          ],
+          "not_scored": [
+            {
+              "check_id": "EXD-002",
+              "column": "productCode",
+              "position": 4,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "cityName",
+              "position": 9,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "bankAccountNumber",
+              "position": 22,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-002",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "loanAccountNumber",
+              "position": 1,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "customerId",
+              "position": 2,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "applicationNumber",
+              "position": 3,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "productCode",
+              "position": 4,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "schemeCode",
+              "position": 5,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "branchCode",
+              "position": 6,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "cityName",
+              "position": 9,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "pinCode",
+              "position": 10,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "gender",
+              "position": 13,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "maritalStatus",
+              "position": 14,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "monthlyIncome",
+              "position": 16,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "panNumber",
+              "position": 17,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "aadhaarNumber",
+              "position": 18,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "ifscCode",
+              "position": 23,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "sanctionedAmount",
+              "position": 28,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "disbursedAmount",
+              "position": 29,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "tenureMonths",
+              "position": 31,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "emiAmount",
+              "position": 32,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "daysPastDue",
+              "position": 34,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "assetClassification",
+              "position": 35,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "bureauScore",
+              "position": 36,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "collectionStatus",
+              "position": 38,
+              "reason": "nothing_to_examine"
+            }
+          ],
+          "score": 99.11
+        },
+        "ready_min_score": 85
+      },
+      "title": "RAG and LLM context",
+      "use_case": "rag_llm",
+      "verdict": "not_ready",
+      "verdict_label": "Not ready",
+      "verdict_moved_by_warnings": false,
+      "verdict_reasons": [
+        "gate_failed"
+      ],
+      "warnings": [
+        {
+          "check_ids": [
+            "CMP-001"
+          ],
+          "columns": [],
+          "id": "check_below_share",
+          "kind": "check_pass_share_below",
+          "measured": 0.91875,
+          "threshold": 0.98
+        }
+      ]
+    },
+    {
+      "cannot_tell": [
+        {
+          "id": "consent_and_dnd",
+          "text": "Consent and DND status."
+        },
+        {
+          "id": "number_still_borrowers",
+          "text": "Whether the number still belongs to the borrower."
+        },
+        {
+          "id": "call_time_and_conduct",
+          "text": "Call-time and conduct rules."
+        }
+      ],
+      "config": {
+        "file": "readiness/collections_bot.yaml",
+        "sha256": "4d9f0ddb9bdb629ec9402d109097cac5260428ad368d0e2c21215762a59ab98f",
+        "version": "0.1.0"
+      },
+      "dimensions_cannot_tell": [
+        "accuracy",
+        "relevance",
+        "reliability"
+      ],
+      "export_mark": "not_for_live_outreach",
+      "findings_stage": "before_masking",
+      "first_failed_gate": null,
+      "gates": [
+        {
+          "check_ids": [
+            "VAL-022"
+          ],
+          "columns": [
+            {
+              "column": "mobileNumber",
+              "position": 19,
+              "role": "mobile",
+              "role_basis": "suggested",
+              "share": 1.0
+            }
+          ],
+          "comparison": "at_least",
+          "detail": {
+            "rows": 400,
+            "share": "valid_over_rows"
+          },
+          "evidence": [
+            "findings_after.json:VAL-022"
+          ],
+          "id": "mobile_valid",
+          "kind": "check_share",
+          "measured": 1.0,
+          "met": true,
+          "name": "Mobile mapped and 90% valid",
+          "reason": null,
+          "role_basis": "suggested",
+          "threshold": 0.9
+        },
+        {
+          "check_ids": [
+            "CMP-001"
+          ],
+          "columns": [
+            {
+              "cells_lost_in_export": 0,
+              "column": "principalOutstanding",
+              "fill_share": 1.0,
+              "missing": 0,
+              "position": 33,
+              "role": "outstanding_principal",
+              "role_basis": "suggested"
+            },
+            {
+              "cells_lost_in_export": 0,
+              "column": "daysPastDue",
+              "fill_share": 1.0,
+              "missing": 0,
+              "position": 34,
+              "role": "dpd",
+              "role_basis": "suggested"
+            }
+          ],
+          "comparison": "at_least",
+          "detail": {
+            "export_losses_counted": false
+          },
+          "evidence": [
+            "findings_after.json:CMP-001"
+          ],
+          "id": "dpd_outstanding_filled",
+          "kind": "roles_filled",
+          "measured": 1.0,
+          "met": true,
+          "name": "DPD and outstanding amount mapped and 98% filled",
+          "reason": null,
+          "role_basis": "suggested",
+          "threshold": 0.98
+        },
+        {
+          "check_ids": [
+            "VAL-012"
+          ],
+          "columns": [
+            {
+              "column": "daysPastDue",
+              "position": 34,
+              "role": "dpd",
+              "role_basis": "suggested",
+              "share": 0.0
+            }
+          ],
+          "comparison": "at_most",
+          "detail": {
+            "rows": 400,
+            "share": "fail_over_examined"
+          },
+          "evidence": [
+            "findings_after.json:VAL-012"
+          ],
+          "id": "dpd_not_negative",
+          "kind": "check_share",
+          "measured": 0.0,
+          "met": true,
+          "name": "DPD not negative",
+          "reason": null,
+          "role_basis": "suggested",
+          "threshold": 0
+        },
+        {
+          "check_ids": [
+            "VAL-013"
+          ],
+          "columns": [
+            {
+              "column": "principalOutstanding",
+              "position": 33,
+              "role": "outstanding_principal",
+              "role_basis": "suggested",
+              "share": 0.0
+            }
+          ],
+          "comparison": "at_most",
+          "detail": {
+            "rows": 400,
+            "share": "fail_over_examined"
+          },
+          "evidence": [
+            "findings_after.json:VAL-013"
+          ],
+          "id": "outstanding_not_negative",
+          "kind": "check_share",
+          "measured": 0.0,
+          "met": true,
+          "name": "Outstanding amount not negative",
+          "reason": null,
+          "role_basis": "suggested",
+          "threshold": 0
+        },
+        {
+          "check_ids": [
+            "UNQ-003"
+          ],
+          "columns": [
+            {
+              "column": "mobileNumber",
+              "position": 19,
+              "role": "mobile",
+              "role_basis": "suggested",
+              "share": 0.0
+            }
+          ],
+          "comparison": "at_most",
+          "detail": {
+            "rows": 400,
+            "share": "fail_over_examined"
+          },
+          "evidence": [
+            "findings_after.json:UNQ-003"
+          ],
+          "id": "mobile_not_shared",
+          "kind": "check_share",
+          "measured": 0.0,
+          "met": true,
+          "name": "Mobile shared across different borrowers at 2% or less",
+          "reason": null,
+          "role_basis": "suggested",
+          "threshold": 0.02
+        }
+      ],
+      "score": {
+        "after": {
+          "checks": [
+            {
+              "check_id": "STR-001",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-002",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-004",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-005",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-007",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-008",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-001",
+              "dimension": "completeness",
+              "findings": 8,
+              "pass_share": 0.989375,
+              "rbi_dimension": "completeness",
+              "units_examined": 3200,
+              "units_passed": 3166,
+              "weight": 3
+            },
+            {
+              "check_id": "CMP-002",
+              "dimension": "completeness",
+              "findings": 43,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 17200,
+              "units_passed": 17200,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-002",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "UNQ-003",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-001",
+              "dimension": "validity",
+              "findings": 2,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 800,
+              "units_passed": 800,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-002",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 366,
+              "units_passed": 366,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-003",
+              "dimension": "validity",
+              "findings": 3,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1200,
+              "units_passed": 1200,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-004",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 366,
+              "units_passed": 366,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-012",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-013",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-022",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "EXD-001",
+              "dimension": "validity",
+              "findings": 3,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1200,
+              "units_passed": 1200,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-002",
+              "dimension": "validity",
+              "findings": 2,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 800,
+              "units_passed": 800,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-004",
+              "dimension": "validity",
+              "findings": 2,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 800,
+              "units_passed": 800,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-001",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-002",
+              "dimension": "timeliness",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1673,
+              "units_passed": 1673,
+              "weight": 1
+            }
+          ],
+          "covered": [
+            {
+              "check_id": "VAL-001",
+              "column": "mobileNumber",
+              "covered_by": "VAL-022",
+              "position": 19
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emiAmount",
+              "covered_by": "VAL-003",
+              "position": 32
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "principalOutstanding",
+              "covered_by": "VAL-003",
+              "position": 33
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "daysPastDue",
+              "covered_by": "VAL-003",
+              "position": 34
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "lastPaymentDate",
+              "covered_by": "VAL-002",
+              "position": 37
+            }
+          ],
+          "dimensions": {
+            "completeness": {
+              "checks": [
+                "CMP-001",
+                "CMP-002"
+              ],
+              "lost_points": 0.09375,
+              "score": 99.2,
+              "weight_share": 0.1176
+            },
+            "consistency": {
+              "checks": [
+                "UNQ-002",
+                "UNQ-003"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.1765
+            },
+            "timeliness": {
+              "checks": [
+                "TIM-001",
+                "TIM-002"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.0588
+            },
+            "validity": {
+              "checks": [
+                "EXD-001",
+                "EXD-002",
+                "EXD-004",
+                "STR-001",
+                "STR-002",
+                "STR-004",
+                "STR-005",
+                "STR-007",
+                "STR-008",
+                "VAL-001",
+                "VAL-002",
+                "VAL-003",
+                "VAL-004",
+                "VAL-012",
+                "VAL-013",
+                "VAL-022"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.6471
+            }
+          },
+          "left_out_masked": [],
+          "lost_points": [
+            {
+              "check_id": "CMP-001",
+              "points": 0.09375,
+              "rbi_dimension": "completeness",
+              "share_of_loss": 1.0
+            }
+          ],
+          "not_scored": [
+            {
+              "check_id": "EXD-002",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "loanAccountNumber",
+              "position": 1,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "customerId",
+              "position": 2,
+              "reason": "nothing_to_examine"
+            }
+          ],
+          "score": 99.91
+        },
+        "before": {
+          "checks": [
+            {
+              "check_id": "STR-001",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-002",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 43,
+              "units_passed": 43,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-004",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-005",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-007",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 1
+            },
+            {
+              "check_id": "STR-008",
+              "dimension": "structure",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "CMP-001",
+              "dimension": "completeness",
+              "findings": 8,
+              "pass_share": 0.989375,
+              "rbi_dimension": "completeness",
+              "units_examined": 3200,
+              "units_passed": 3166,
+              "weight": 3
+            },
+            {
+              "check_id": "CMP-002",
+              "dimension": "completeness",
+              "findings": 43,
+              "pass_share": 1.0,
+              "rbi_dimension": "completeness",
+              "units_examined": 17200,
+              "units_passed": 17200,
+              "weight": 1
+            },
+            {
+              "check_id": "UNQ-002",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "UNQ-003",
+              "dimension": "uniqueness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "consistency",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-001",
+              "dimension": "validity",
+              "findings": 2,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 800,
+              "units_passed": 800,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-002",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 366,
+              "units_passed": 366,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-003",
+              "dimension": "validity",
+              "findings": 3,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1200,
+              "units_passed": 1200,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-004",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 366,
+              "units_passed": 366,
+              "weight": 1
+            },
+            {
+              "check_id": "VAL-012",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-013",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "VAL-022",
+              "dimension": "validity",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 400,
+              "units_passed": 400,
+              "weight": 3
+            },
+            {
+              "check_id": "EXD-001",
+              "dimension": "validity",
+              "findings": 3,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 1200,
+              "units_passed": 1200,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-002",
+              "dimension": "validity",
+              "findings": 2,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 800,
+              "units_passed": 800,
+              "weight": 1
+            },
+            {
+              "check_id": "EXD-004",
+              "dimension": "validity",
+              "findings": 2,
+              "pass_share": 1.0,
+              "rbi_dimension": "validity",
+              "units_examined": 800,
+              "units_passed": 800,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-001",
+              "dimension": "timeliness",
+              "findings": 1,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1,
+              "units_passed": 1,
+              "weight": 1
+            },
+            {
+              "check_id": "TIM-002",
+              "dimension": "timeliness",
+              "findings": 6,
+              "pass_share": 1.0,
+              "rbi_dimension": "timeliness",
+              "units_examined": 1673,
+              "units_passed": 1673,
+              "weight": 1
+            }
+          ],
+          "covered": [
+            {
+              "check_id": "VAL-001",
+              "column": "mobileNumber",
+              "covered_by": "VAL-022",
+              "position": 19
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "emiAmount",
+              "covered_by": "VAL-003",
+              "position": 32
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "principalOutstanding",
+              "covered_by": "VAL-003",
+              "position": 33
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "daysPastDue",
+              "covered_by": "VAL-003",
+              "position": 34
+            },
+            {
+              "check_id": "VAL-001",
+              "column": "lastPaymentDate",
+              "covered_by": "VAL-002",
+              "position": 37
+            }
+          ],
+          "dimensions": {
+            "completeness": {
+              "checks": [
+                "CMP-001",
+                "CMP-002"
+              ],
+              "lost_points": 0.09375,
+              "score": 99.2,
+              "weight_share": 0.1176
+            },
+            "consistency": {
+              "checks": [
+                "UNQ-002",
+                "UNQ-003"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.1765
+            },
+            "timeliness": {
+              "checks": [
+                "TIM-001",
+                "TIM-002"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.0588
+            },
+            "validity": {
+              "checks": [
+                "EXD-001",
+                "EXD-002",
+                "EXD-004",
+                "STR-001",
+                "STR-002",
+                "STR-004",
+                "STR-005",
+                "STR-007",
+                "STR-008",
+                "VAL-001",
+                "VAL-002",
+                "VAL-003",
+                "VAL-004",
+                "VAL-012",
+                "VAL-013",
+                "VAL-022"
+              ],
+              "lost_points": 0.0,
+              "score": 100.0,
+              "weight_share": 0.6471
+            }
+          },
+          "left_out_masked": [],
+          "lost_points": [
+            {
+              "check_id": "CMP-001",
+              "points": 0.09375,
+              "rbi_dimension": "completeness",
+              "share_of_loss": 1.0
+            }
+          ],
+          "not_scored": [
+            {
+              "check_id": "EXD-002",
+              "column": "mobileNumber",
+              "position": 19,
+              "reason": "no_usual_length"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "loanAccountNumber",
+              "position": 1,
+              "reason": "nothing_to_examine"
+            },
+            {
+              "check_id": "EXD-003",
+              "column": "customerId",
+              "position": 2,
+              "reason": "nothing_to_examine"
+            }
+          ],
+          "score": 99.91
+        },
+        "ready_min_score": 85
+      },
+      "title": "Collections bot",
+      "use_case": "collections_bot",
+      "verdict": "ready",
+      "verdict_label": "Ready",
+      "verdict_moved_by_warnings": false,
+      "verdict_reasons": [],
+      "warnings": []
+    }
+  ],
+  "schema_version": "1.0",
+  "use_cases": {
+    "basis": "chosen",
+    "chosen": [
+      "credit_model",
+      "rag_llm",
+      "collections_bot"
+    ],
+    "scored": [
+      "credit_model",
+      "rag_llm",
+      "collections_bot"
+    ]
+  },
+  "what_this_is": "pre_flight_check_not_a_certification"
+}

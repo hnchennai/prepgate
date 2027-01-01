@@ -19,6 +19,8 @@ node_modules/
 .vercel/
 
 # engine run output and generated data
+# the local run store of the demo (PREPGATE_HOME, slice 0b)
+/.local/
 /runs/
 /out/
 *.parquet

@@ -5,7 +5,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, BinaryIO
 
 import polars as pl
 
@@ -94,6 +94,13 @@ class ColumnMeta:
     # column it changed that still do not read as a number. None when no fix touched it.
     date_format: str | None = None
     cells_unparsed: int | None = None
+    # What a person typed about the column on the review screen (D39, D60). Held to the
+    # keep reason's rules. repr=False: a person typed it.
+    description: str | None = field(default=None, repr=False)
+    # Inspect only (slice 3b-1): what the residual scan of Apply would do to the column
+    # if it is not masked whole, from the safe fixes and the scan run on a copy of the
+    # frame. `{"cells": <hit cells>, "whole_column": <the D33 rule>}`. Counts only.
+    residual_preview: dict[str, int | bool] | None = None
 
 
 @dataclass(frozen=True)
@@ -137,6 +144,13 @@ class RunContext:
     # was kept or deleted, so a failure after that does not do it twice.
     raw_retention: str = "keep"
     raw_disposed: bool = False
+    # What the lineage event of this run's own deletion holds, set right before the
+    # unlink. From then on the file is never taken for one that was not there.
+    raw_deletion: dict[str, int | bool | str | None] | None = None
+    # The upload itself, open from its hash to the end of its deletion, and whether the
+    # unlink returned. Only the open file says that it went (slice 5b, fix round 6).
+    raw_open: BinaryIO | None = field(default=None, repr=False)
+    raw_unlinked: bool = False
     # In-memory working notes of the phase: the ingest report, the stored kind of each
     # XLSX cell. Never written out, never printed, emptied when the phase ends.
     scratch: dict[str, object] = field(default_factory=dict, repr=False)

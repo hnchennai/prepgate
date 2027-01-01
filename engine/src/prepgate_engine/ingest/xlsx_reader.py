@@ -19,6 +19,7 @@ No exception text is read here. A reader error can quote sheet names and cells.
 import datetime
 import io
 import re
+import unicodedata
 import zipfile
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -106,6 +107,16 @@ def _open(data: bytes, guard: WorkbookGuard) -> tuple[calamine.CalamineWorkbook,
     return workbook, sheets
 
 
+# Control, format (bidi among them), line and paragraph separator characters.
+_UNSHOWN_CATEGORIES = frozenset({"Cc", "Cf", "Zl", "Zp"})
+
+
+def has_unshown_character(text: str) -> bool:
+    """True when `text` holds a character no shown name may hold: a control or format
+    character (U+0085, the bidi controls) or a line or paragraph separator."""
+    return any(unicodedata.category(char) in _UNSHOWN_CATEGORIES for char in text)
+
+
 def list_sheets(data: bytes, settings: IngestSettings, parsing: ParsingSettings) -> list[SheetInfo]:
     """Worksheets in workbook order. Chart sheets are skipped. No cell is read.
 
@@ -118,7 +129,13 @@ def list_sheets(data: bytes, settings: IngestSettings, parsing: ParsingSettings)
     listed = []
     for index, sheet in enumerate(sheets, start=1):
         name = " ".join(sheet.name.split())
-        safe = bool(name) and is_safe_label(name, settings, parsing)
+        # The name printed is the one the workbook holds, so it is the one judged for
+        # characters that break a line or turn text around (2b-1 fix round 1, N2).
+        safe = (
+            bool(name)
+            and is_safe_label(name, settings, parsing)
+            and not has_unshown_character(sheet.name)
+        )
         listed.append(
             SheetInfo(index, sheet.name if safe else f"sheet_{index}", safe, sheet.visible)
         )

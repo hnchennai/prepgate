@@ -27,6 +27,7 @@ from prepgate_engine.errors import EngineError, ErrorCode
 from prepgate_engine.ingest.safety import is_safe_label, one_line
 from prepgate_engine.ingest.step import IngestStep, ingest_report
 from prepgate_engine.ingest.structure import header_word_share, is_header_row
+from prepgate_engine.pii.step import DetectPiiStep
 from prepgate_engine.roles import header_vocabulary
 from prepgate_engine.run_inputs import RunInputs
 from prepgate_engine.settings import (
@@ -40,6 +41,20 @@ CONFIG = load_config(REPO_CONFIG)
 INGEST = load_ingest_settings(CONFIG)
 PARSING = load_parsing_settings(CONFIG)
 VOCABULARY = header_vocabulary(load_dictionary(CONFIG))
+
+# More columns than one batch of the profile holds, so two columns a fixture sets apart are
+# read by different queries.
+HEADER_WORDS = [
+    "branch",
+    "product",
+    "tenure",
+    "rate",
+    "emi",
+    "balance",
+    "bounces",
+    "zone",
+    "region",
+]
 
 # Built from code points, so the source file itself holds no look-alike character.
 FULL_WIDTH_DIGITS = str.maketrans("0123456789", "".join(chr(0xFF10 + n) for n in range(10)))
@@ -113,6 +128,33 @@ def test_cell_rule_a_data_like_header_cell_is_replaced_and_its_text_is_kept_nowh
     loaded = [e for e in lineage_events(ctx) if e["operation"] == "column_loaded"]
     assert loaded[2]["column"] == "column_003"
     assert loaded[2]["parameters"] == {"position": 3, "renamed_because": "unsafe"}
+
+
+@pytest.mark.parametrize("text", ["^status$", "^.*$", "^$", "*", " ^status$ "])
+def test_cell_rule_a_header_polars_reads_as_a_pattern_gets_a_position_name(
+    tmp_path: Path, text: str
+) -> None:
+    """`^status$` names the column `status` to Polars. Under its own name this column was
+    read as that one, so the mobiles in it were never seen."""
+
+    def mobile(n: int) -> str:
+        return str((6 + n % 4) * 10**9 + 7654321 * (n + 1))
+
+    headers = ["status", *HEADER_WORDS, text]
+    rows = [["open", *["1"] * len(HEADER_WORDS), mobile(n)] for n in range(40)]
+    body = "".join(",".join(row) + "\n" for row in [headers, *rows])
+    ctx = DetectPiiStep().run(load(tmp_path, body.encode("utf-8")))
+    name = f"column_{len(headers):03d}"
+    assert ctx.frame is not None and ctx.frame.columns == ["status", *HEADER_WORDS, name]
+    assert ingest_report(ctx).unsafe_headers == [len(headers)]
+    assert ctx.columns[name].pii_class == "mobile"
+    assert ctx.columns["status"].pii_class is None
+
+
+@pytest.mark.parametrize("text", ["^status", "status$", "a*", "amount ($)", "**"])
+def test_cell_rule_keeps_a_header_that_only_holds_such_a_mark(tmp_path: Path, text: str) -> None:
+    ctx = load(tmp_path, tape(["loan_id", "amount", text, "branch", "status_2"]))
+    assert ctx.frame is not None and ctx.frame.columns[2] == text
 
 
 @pytest.mark.parametrize(

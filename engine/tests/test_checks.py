@@ -129,7 +129,9 @@ def test_every_check_in_config_reports_id_column_count_denominator_pass_share(
         "sample_rows_max": 20,
     }
     # 0.1.1: rows flagged as totals are left out of row and cell counts (spec D29).
-    assert document["config"]["checks"]["version"] == "0.1.1"
+    # 0.2.0: every check gains its "why it matters" line (spec D49).
+    # 0.2.1: STR-008 renamed and three reasons reworded.
+    assert document["config"]["checks"]["version"] == "0.2.1"
     # Rows that come from the ingest report are capped like the rest.
     ragged = next(item for item in findings if item["check_id"] == "STR-007")
     assert (ragged["count"], len(ragged["sample_rows"]), ragged["sample_rows_truncated"]) == (

@@ -2,7 +2,7 @@
 
 > Status: design pass, 27 Nov 2026. Written before the build. Business questions in section 13 are open until the maintainer answers them; where this document and `docs/specs/v0.1.md` disagree, the spec wins.
 
-Status: design only, for review. No production code. Written 27 Nov 2026 against `CONSTITUTION.md`, `docs/specs/v0.1.md` the slice 0a brief, and the 0a branch as it stood at commit `4428c7a` (read only, to match names).
+Status: design only, for review. No production code. Written 27 Nov 2026 against `CONSTITUTION.md`, `docs/specs/v0.1.md`, the slice 0a brief, and the 0a branch as it stood at commit `4428c7a` (read only, to match names).
 All measurements used synthetic data made for this design, on an Apple M4 (10 cores, 24 GB), Python 3.12.15, Polars 2.2.0.
 
 ## Summary: the ten main decisions

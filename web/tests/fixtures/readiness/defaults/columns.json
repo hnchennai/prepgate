@@ -1,0 +1,2388 @@
+{
+  "aadhaarNumber": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 390,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 390,
+      "distinct_tokens": 363,
+      "nulls_unchanged": 10
+    },
+    "masked_as": "token",
+    "masking_action": "token",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_share"
+    ],
+    "pii_class": "aadhaar",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_damaged": 0,
+      "cells_damaged_shape": 0,
+      "cells_shape": 390,
+      "cells_stored_as_number": 0,
+      "cells_valid": 390,
+      "non_null": 390,
+      "pattern_cells": 390,
+      "support": 1.0,
+      "valid_share": 1.0
+    },
+    "position": 18,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "aadhaar",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "token",
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "applicationNumber": {
+    "action_source": "default_unsure",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 400,
+      "cells_stored_as_number": 0,
+      "nulls_unchanged": 0
+    },
+    "masked_as": "redacted",
+    "masking_action": "redact",
+    "needs_review": true,
+    "outcome": false,
+    "pii_basis": [
+      "type_not_clearable",
+      "role_unknown",
+      "account_like_digits"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 3,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": null,
+    "suggested_action": null,
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "assetClassification": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 35,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "asset_classification",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "bankAccountNumber": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 400,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "distinct_tokens": 373,
+      "nulls_unchanged": 0
+    },
+    "masked_as": "token",
+    "masking_action": "token",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_share"
+    ],
+    "pii_class": "bank_account",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_damaged": 0,
+      "cells_damaged_shape": 0,
+      "cells_shape": 400,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "non_null": 400,
+      "pattern_cells": 54,
+      "support": 1.0,
+      "valid_share": 1.0
+    },
+    "position": 22,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "bank_account_number",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "token",
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "branchCode": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_not_clearable"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 6,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "branch",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "branchManagerName": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 400,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "distinct_tokens": 6,
+      "nulls_unchanged": 0
+    },
+    "masked_as": "token",
+    "masking_action": "token",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_shape"
+    ],
+    "pii_class": "name",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 7,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "branch",
+          "score": 0.73
+        }
+      ],
+      "band": "medium",
+      "evidence": [
+        "token_suffix",
+        "type_agrees"
+      ],
+      "role": "name",
+      "score": 0.78,
+      "unit_hint": null
+    },
+    "suggested_action": "token",
+    "type": "category",
+    "unit": null,
+    "unit_hint": null
+  },
+  "bureauScore": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_not_clearable"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 374,
+      "pattern_cells": 0
+    },
+    "position": 36,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "bureau_score",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "integer",
+    "unit": null,
+    "unit_hint": null
+  },
+  "cityName": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_unknown"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 9,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": null,
+    "suggested_action": null,
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "closureDate": {
+    "action_source": "not_pii",
+    "cells_unparsed": 0,
+    "date_format": "YYYY-MM-DD",
+    "description": null,
+    "fixes": [
+      "std_date"
+    ],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": "role",
+    "leakage_suspect": true,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 104,
+      "pattern_cells": 0
+    },
+    "position": 40,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "reporting_date",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "closure_date",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  },
+  "collectionStatus": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": "role",
+    "leakage_suspect": true,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 38,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "collection_status",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "collectorRemarks": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_redacted_odd_spelling": 0,
+      "cells_redacted_too_long": 0,
+      "cells_stored_as_number": 0,
+      "cells_with_spans": 0,
+      "spans_aadhaar": 0,
+      "spans_bank_account": 0,
+      "spans_email": 0,
+      "spans_ifsc": 0,
+      "spans_mobile": 0,
+      "spans_pan": 0
+    },
+    "masked_as": "text_replaced",
+    "masking_action": "replace_found",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint"
+    ],
+    "pii_class": "free_text",
+    "pii_cleared": false,
+    "pii_flags": [
+      "may_hold_names"
+    ],
+    "pii_stats": {
+      "cells_odd_spelling": 0,
+      "cells_too_long_to_scan": 0,
+      "cells_with_aadhaar": 0,
+      "cells_with_bank_account": 0,
+      "cells_with_email": 0,
+      "cells_with_ifsc": 0,
+      "cells_with_mobile": 0,
+      "cells_with_pan": 0,
+      "cells_with_spans": 0,
+      "non_null": 48,
+      "pattern_cells": 0,
+      "spans_aadhaar": 0,
+      "spans_bank_account": 0,
+      "spans_email": 0,
+      "spans_ifsc": 0,
+      "spans_mobile": 0,
+      "spans_pan": 0
+    },
+    "position": 42,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "remarks",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "replace_found",
+    "type": "free_text",
+    "unit": null,
+    "unit_hint": null
+  },
+  "convertedFlag": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": true,
+    "pii_basis": [
+      "role_not_clearable"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 43,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": "outcome",
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "outcome",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "boolean",
+    "unit": null,
+    "unit_hint": null
+  },
+  "customerId": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": true,
+    "outcome": false,
+    "pii_basis": [
+      "type_not_clearable",
+      "role_expects_id",
+      "role_not_clearable",
+      "account_like_digits"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 2,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "customer_id",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "customerName": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 400,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "distinct_tokens": 360,
+      "nulls_unchanged": 0
+    },
+    "masked_as": "token",
+    "masking_action": "token",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_shape"
+    ],
+    "pii_class": "name",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 11,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "name",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "token",
+    "type": "free_text",
+    "unit": null,
+    "unit_hint": null
+  },
+  "dateOfBirth": {
+    "action_source": "default",
+    "cells_unparsed": 0,
+    "date_format": "YYYY-MM-DD",
+    "description": null,
+    "fixes": [
+      "std_date"
+    ],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_shape"
+    ],
+    "pii_class": "quasi_dob",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 12,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "reporting_date",
+          "score": 0.705
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "date_of_birth",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "keep",
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  },
+  "daysPastDue": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 34,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "dpd",
+      "score": 0.98,
+      "unit_hint": "days"
+    },
+    "suggested_action": null,
+    "type": "integer",
+    "unit": null,
+    "unit_hint": "days"
+  },
+  "disbursalDate": {
+    "action_source": "not_pii",
+    "cells_unparsed": 0,
+    "date_format": "YYYY-MM-DD",
+    "description": null,
+    "fixes": [
+      "std_date"
+    ],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 25,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "reporting_date",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "disbursal_date",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  },
+  "disbursedAmount": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 29,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "disbursed_amount",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "integer",
+    "unit": null,
+    "unit_hint": null
+  },
+  "emailAddress": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 326,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 326,
+      "distinct_tokens": 306,
+      "nulls_unchanged": 74
+    },
+    "masked_as": "token",
+    "masking_action": "token",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_share"
+    ],
+    "pii_class": "email",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_damaged": 0,
+      "cells_damaged_shape": 0,
+      "cells_shape": 326,
+      "cells_stored_as_number": 0,
+      "cells_valid": 326,
+      "non_null": 326,
+      "pattern_cells": 326,
+      "support": 1.0,
+      "valid_share": 1.0
+    },
+    "position": 20,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "address",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "email",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "token",
+    "type": "text",
+    "unit": null,
+    "unit_hint": null
+  },
+  "emiAmount": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 32,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "emi_amount",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "integer",
+    "unit": null,
+    "unit_hint": null
+  },
+  "firstEmiDate": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_unknown"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 26,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "medium",
+      "evidence": [
+        "token_suffix",
+        "type_agrees"
+      ],
+      "role": "reporting_date",
+      "score": 0.78,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  },
+  "gender": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_shape"
+    ],
+    "pii_class": "quasi_gender",
+    "pii_cleared": false,
+    "pii_flags": [
+      "protected_header"
+    ],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 13,
+    "protected": true,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "gender",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "keep",
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "ifscCode": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 400,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "nulls_unchanged": 0
+    },
+    "masked_as": "partial",
+    "masking_action": "partial",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_share"
+    ],
+    "pii_class": "ifsc",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_damaged": 0,
+      "cells_damaged_shape": 0,
+      "cells_shape": 400,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "non_null": 400,
+      "pattern_cells": 400,
+      "support": 1.0,
+      "valid_share": 1.0
+    },
+    "position": 23,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "ifsc",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "partial",
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "lastPaymentDate": {
+    "action_source": "not_pii",
+    "cells_unparsed": 0,
+    "date_format": "YYYY-MM-DD",
+    "description": null,
+    "fixes": [
+      "std_date"
+    ],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 366,
+      "pattern_cells": 0
+    },
+    "position": 37,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "reporting_date",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "last_payment_date",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  },
+  "loanAccountNumber": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 40,
+      "cells_redacted": 40,
+      "cells_redacted_on_repeated_values": 0,
+      "cells_stored_as_number": 0,
+      "residual_pattern_cells": 40
+    },
+    "masked_as": "cells_redacted",
+    "masking_action": "keep",
+    "needs_review": true,
+    "outcome": false,
+    "pii_basis": [
+      "lookalike_aadhaar",
+      "checksum_share_at_chance",
+      "type_not_clearable",
+      "pattern_hits",
+      "role_expects_id",
+      "role_not_clearable",
+      "account_like_digits"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "checksum_share": 0.095,
+      "non_null": 400,
+      "pattern_cells": 400
+    },
+    "position": 1,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "bank_account_number",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "loan_id",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "maritalStatus": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_not_clearable",
+      "protected_attribute"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [
+      "protected_header"
+    ],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 14,
+    "protected": true,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "marital_status",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "maturityDate": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 27,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "reporting_date",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "maturity_date",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  },
+  "mobileNumber": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 400,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "distinct_tokens": 373,
+      "nulls_unchanged": 0
+    },
+    "masked_as": "token",
+    "masking_action": "token",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_share"
+    ],
+    "pii_class": "mobile",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_damaged": 0,
+      "cells_damaged_shape": 0,
+      "cells_shape": 400,
+      "cells_stored_as_number": 0,
+      "cells_valid": 400,
+      "non_null": 400,
+      "pattern_cells": 400,
+      "support": 1.0,
+      "valid_share": 1.0
+    },
+    "position": 19,
+    "protected": false,
+    "quality_flags": [
+      "VAL-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "mobile",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "token",
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "monthlyIncome": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_not_clearable"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 16,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "income",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "integer",
+    "unit": null,
+    "unit_hint": null
+  },
+  "occupation": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_not_clearable"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 15,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "occupation",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "category",
+    "unit": null,
+    "unit_hint": null
+  },
+  "panNumber": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [
+      "std_trim"
+    ],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 391,
+      "cells_not_validated": 0,
+      "cells_stored_as_number": 0,
+      "cells_valid": 391,
+      "distinct_tokens": 365,
+      "nulls_unchanged": 9
+    },
+    "masked_as": "token",
+    "masking_action": "token",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_share"
+    ],
+    "pii_class": "pan",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_damaged": 0,
+      "cells_damaged_shape": 0,
+      "cells_shape": 391,
+      "cells_stored_as_number": 0,
+      "cells_valid": 391,
+      "non_null": 391,
+      "pattern_cells": 391,
+      "support": 1.0,
+      "valid_share": 1.0
+    },
+    "position": 17,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "pan",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "token",
+    "type": "id",
+    "unit": null,
+    "unit_hint": null
+  },
+  "pinCode": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint",
+      "value_shape"
+    ],
+    "pii_class": "quasi_pin_code",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 10,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "pin_code",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "keep",
+    "type": "integer",
+    "unit": null,
+    "unit_hint": null
+  },
+  "principalOutstanding": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 3,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 33,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "total_outstanding",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "outstanding_principal",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "decimal",
+    "unit": null,
+    "unit_hint": null
+  },
+  "productCode": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 4,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "product",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "rateOfInterest": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 30,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "interest_rate",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "decimal",
+    "unit": null,
+    "unit_hint": null
+  },
+  "residenceAddress": {
+    "action_source": "default",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 400,
+      "cells_stored_as_number": 0,
+      "nulls_unchanged": 0
+    },
+    "masked_as": "redacted",
+    "masking_action": "redact",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "header_hint"
+    ],
+    "pii_class": "address",
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 21,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "address",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": "redact",
+    "type": "free_text",
+    "unit": null,
+    "unit_hint": null
+  },
+  "sanctionDate": {
+    "action_source": "not_pii",
+    "cells_unparsed": 0,
+    "date_format": "YYYY-MM-DD",
+    "description": null,
+    "fixes": [
+      "std_date"
+    ],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 24,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "reporting_date",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "sanction_date",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  },
+  "sanctionedAmount": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 28,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "sanctioned_amount",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "integer",
+    "unit": null,
+    "unit_hint": null
+  },
+  "schemeCode": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_unknown"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 5,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": null,
+    "suggested_action": null,
+    "type": "code",
+    "unit": null,
+    "unit_hint": null
+  },
+  "settlementFlag": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": "role",
+    "leakage_suspect": true,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 41,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "settlement_flag",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "boolean",
+    "unit": null,
+    "unit_hint": null
+  },
+  "stateName": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "role_not_clearable"
+    ],
+    "pii_class": null,
+    "pii_cleared": false,
+    "pii_flags": [],
+    "pii_stats": {
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 8,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "name",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "state",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "category",
+    "unit": null,
+    "unit_hint": null
+  },
+  "tenureMonths": {
+    "action_source": "not_pii",
+    "cells_unparsed": null,
+    "date_format": null,
+    "description": null,
+    "fixes": [],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": null,
+    "leakage_suspect": false,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 400,
+      "pattern_cells": 0
+    },
+    "position": 31,
+    "protected": false,
+    "quality_flags": [],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "tenure",
+      "score": 0.98,
+      "unit_hint": "months"
+    },
+    "suggested_action": null,
+    "type": "integer",
+    "unit": null,
+    "unit_hint": "months"
+  },
+  "writeOffDate": {
+    "action_source": "not_pii",
+    "cells_unparsed": 0,
+    "date_format": "YYYY-MM-DD",
+    "description": null,
+    "fixes": [
+      "std_date"
+    ],
+    "inspect_fingerprint": "53c4bcc369059c0fb05e3efa17f5cc6551cadb792f14f64880582fdc4716f8b2",
+    "keep_reason": null,
+    "leakage_basis": "role",
+    "leakage_suspect": true,
+    "mask_stats": {
+      "cells_changed": 0,
+      "cells_stored_as_number": 0
+    },
+    "masked_as": "none",
+    "masking_action": "keep",
+    "needs_review": false,
+    "outcome": false,
+    "pii_basis": [
+      "clearable_type",
+      "no_pattern_hits",
+      "known_role"
+    ],
+    "pii_class": null,
+    "pii_cleared": true,
+    "pii_flags": [],
+    "pii_stats": {
+      "cells_compact_old_date": 0,
+      "cells_long_digit_run": 0,
+      "cells_pattern_in_digits": 0,
+      "non_null": 3,
+      "pattern_cells": 0
+    },
+    "position": 39,
+    "protected": false,
+    "quality_flags": [
+      "CMP-001"
+    ],
+    "residual_preview": null,
+    "role": null,
+    "role_suggestion": {
+      "alternatives": [
+        {
+          "role": "reporting_date",
+          "score": 0.78
+        }
+      ],
+      "band": "high",
+      "evidence": [
+        "exact_synonym",
+        "type_agrees"
+      ],
+      "role": "write_off_date",
+      "score": 0.98,
+      "unit_hint": null
+    },
+    "suggested_action": null,
+    "type": "date",
+    "unit": null,
+    "unit_hint": null
+  }
+}

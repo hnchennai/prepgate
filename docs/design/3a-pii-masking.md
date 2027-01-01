@@ -402,7 +402,7 @@ These are from my own generator, so they only show the features separate the eas
 ```
 message = "prepgate/token/v1" 0x00 workspace_id 0x00 pii_class 0x00 normalised_value (UTF-8)
 digest  = HMAC-SHA256(workspace_key, message)
-token   = PREFIX "_" lower(base32(digest))[0:12]
+token   = PREFIX "_" the first 12 characters of lower(base32(digest)) that do not read as an ID (twelve at a time)
 ```
 - The key comes from `ctx.secrets.get_workspace_key(ctx.workspace_id)`. It is read once inside the `mask` step, held in a local variable, never put on `ctx`, never logged.
 - **Domain separation by class.** The same 10 digits as a mobile and as an account number give different tokens.

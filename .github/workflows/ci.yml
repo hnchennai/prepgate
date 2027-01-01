@@ -14,10 +14,16 @@ concurrency:
 
 jobs:
   engine:
-    name: engine tests and lint
+    name: engine tests and lint (part ${{ matrix.part }} of 4)
     runs-on: ubuntu-24.04
     # Tests marked slow run in engine_slow, in parallel with this job.
+    # One job ran them all until 27 Dec 2026, when it passed its 45-minute limit at 83%.
+    # Each part takes every fourth test file, so a new file always lands in one of them.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: engine
@@ -38,7 +44,16 @@ jobs:
       # The lockfile names the repo's own synth/ project as a dev dependency (test fixtures).
       # The whole repo is checked out, so the path resolves. The image below never gets it.
       - name: Tests not marked slow (canary, leak test, banned words, lineage, no network)
-        run: uv run pytest -m "not slow"
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          git ls-files 'tests/test_*.py' 'tests/**/test_*.py' | sort -u > "$RUNNER_TEMP/all.txt"
+          # What pytest itself would find. A file that no part runs must fail here.
+          find tests -name 'test_*.py' -o -name '*_test.py' | sort | diff "$RUNNER_TEMP/all.txt" -
+          awk -v part="$PART" 'NR % 4 == part - 1' "$RUNNER_TEMP/all.txt" > "$RUNNER_TEMP/part.txt"
+          test -s "$RUNNER_TEMP/part.txt"
+          xargs uv run pytest -m "not slow" < "$RUNNER_TEMP/part.txt"
 
   engine_slow:
     name: engine slow tests (demo tapes, speed tripwires)
@@ -118,3 +133,44 @@ jobs:
           set -euo pipefail
           docker run --rm --entrypoint python prepgate-engine:ci -c \
             "import importlib.util as u; assert all(u.find_spec(m) is None for m in ('prepgate_synth', 'pytest', 'ruff')); assert u.find_spec('xlsxwriter') is not None; assert u.find_spec('weasyprint') is not None"
+
+  web:
+    name: web lint, types, tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reads the pnpm version from web/package.json (packageManager).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Install from the lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests (formatting, run store, engine status, pending button, loading states, URL and token guards)
+        run: pnpm test
+      # Slice 6: the walk below runs the real engine, so this job installs it too. `prepare` is
+      # what a first ./prepgate does: the engine, the web build and the sample files.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.10.6"
+          enable-cache: false
+      - name: Build, with the one start command
+        run: ../prepgate prepare || { pnpm build; exit 1; }
+      - name: Tests on the build (no off-laptop URL, no server path in the client bundle, rendered pages, accessibility)
+        run: pnpm test:built
+      - name: The whole flow on the real engine with the network off (spec AC 28)
+        run: pnpm test:offline

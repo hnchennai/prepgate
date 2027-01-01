@@ -27,6 +27,7 @@ from prepgate_engine.checks import validate_catalogue
 from prepgate_engine.config import LoadedConfig, load_config
 from prepgate_engine.errors import EngineError, ErrorCode
 from prepgate_engine.logging_setup import setup_logging
+from prepgate_engine.pack.library import load_weasyprint
 from prepgate_engine.settings import IngestSettings, load_ingest_settings
 
 BRANDING = "pack/branding.yaml"
@@ -41,7 +42,6 @@ LATE = [
     ("branding", BRANDING, None, f"version: 1\ncredit: {MARKER} Verma\nnote: {MARKER}\n"),
     ("regulatory", MAPPING, "coverage: partial", "coverage: sometimes"),
     ("readiness", CREDIT_MODEL, "STR-001: {weight: 1}", "XXX-999: {weight: 1}"),
-    ("safe-fixes", "standardise/safe_fixes.yaml", "trim: true", "trim: sometimes"),
 ]
 # Read by Inspect's own steps or by Apply before its pipeline: checked before as well,
 # now all at the start. `ingest` was checked at the start before this slice too: it is
@@ -58,6 +58,8 @@ EARLY = [
         "clearable_roles: [customer_id, sanctioned_amount,",
     ),
     ("parsing", "parsing/parsing.yaml", "type_share_min: 0.95", "type_share_min: most"),
+    # Slice 3b-1: Inspect's `residual_preview` step runs Apply's safe fixes on a copy.
+    ("safe-fixes", "standardise/safe_fixes.yaml", "trim: true", "trim: sometimes"),
 ]
 
 
@@ -212,10 +214,15 @@ def test_apply_with_delete_keeps_the_raw_file_when_the_retention_file_says_delet
     assert snapshot(out) == before
 
 
+# Valid at Inspect, broken before Apply: safe fixes is read by both phases from slice
+# 3b-1 on, and this case still holds for it (3b-1 fix round 1, item 12).
+BETWEEN = [*LATE, next(case for case in EARLY if case[0] == "safe-fixes")]
+
+
 @pytest.mark.parametrize(
     ("path", "old", "new"),
-    [case[1:] for case in LATE],
-    ids=[case[0] for case in LATE],
+    [case[1:] for case in BETWEEN],
+    ids=[case[0] for case in BETWEEN],
 )
 def test_a_file_made_bad_between_inspect_and_apply_is_refused_and_deletes_nothing(
     tmp_path: Path, capfd: pytest.CaptureFixture[str], path: str, old: str | None, new: str
@@ -304,6 +311,9 @@ def test_a_valid_config_gives_the_same_bundle_byte_for_byte_and_the_same_logs(
     the clock and the run id fixed, every file of both bundles is the same bytes: profile,
     findings, columns, export, dataset, scores, lineage, manifest and the pack. The logs
     are the same lines: the preflight writes no lineage event and no log line."""
+    # The PDF library warns once, when it loads, on a machine without HarfBuzz-Subset. Loaded
+    # here, so that the line is not in the first run's logs only.
+    load_weasyprint()
     monkeypatch.setattr(lineage, "datetime", _FixedClock)
     monkeypatch.setattr(uuid, "uuid4", lambda: uuid.UUID(int=7))
     source = upload(tmp_path)

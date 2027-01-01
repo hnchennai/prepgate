@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """A speed tripwire, not a benchmark. Spec AC 27 gives Inspect and Apply three minutes
 together on the demo engine for the 100,000-row tape. Inspect alone takes a few seconds
-on a laptop, so a bound of 30 seconds fails only on a regression of about tenfold.
+on a laptop, so a bound of 30 seconds fails only on a regression of about sevenfold.
+On a CI runner the bound is tripled, as for the other speed tests.
 
 Slice 2a-ii: Inspect now runs every check of the catalogue, and the bound is the same.
 
@@ -61,7 +62,12 @@ def test_inspect_speed_tripwire(
     seconds, profile = timed_inspect(demo_dir / name, tmp_path)
     print(f"MEASURED Inspect of {name}, all checks: {seconds:.2f} s")
     assert (profile["file"]["data_rows"], profile["file"]["columns"]) == (rows, columns)
-    assert seconds < BOUND_SECONDS
+    # Tripled on CI, as for the two-thread test below (N1). On 10 Dec 2026 this took
+    # 4.3 s on a laptop and 30.6 s on a shared runner, so 30 s on CI was no margin.
+    import os
+
+    slack = 3.0 if os.environ.get("CI") else 1.0
+    assert seconds < BOUND_SECONDS * slack
 
 
 TWO_THREAD_BOUND_SECONDS = 15.0

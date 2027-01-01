@@ -18,8 +18,10 @@ from datetime import date
 import polars as pl
 
 from prepgate_engine.parsing.common import trimmed
+from prepgate_engine.parsing.distinct import CELL, distinct_cells, rows_where
 from prepgate_engine.settings import DateFormat, ParsingSettings
 
+_BATCH_COLUMNS = 8
 _FIRST_NUMBER = r"^(\d{1,2})\D"
 _SECOND_NUMBER = r"^\d{1,2}\D(\d{1,2})\D"
 
@@ -162,31 +164,28 @@ def parse_date(
     )
 
 
-def date_evidence_exprs(
-    column: str, settings: ParsingSettings, as_of: date, *, prefix: str | None = None
-) -> list[pl.Expr]:
-    """Aggregates for one column. Read the result row with `read_date_evidence`."""
-    parts = date_parts(pl.col(column), settings, as_of)
-    name = prefix if prefix is not None else column
+def _date_evidence_query(
+    frame: pl.DataFrame, column: str, settings: ParsingSettings, as_of: date
+) -> pl.LazyFrame:
+    """One row of counts for one column. Each different cell is read once."""
+    parts = date_parts(pl.col(CELL), settings, as_of)
     exprs = [
-        parts.fits.sum().alias(f"{name}|fits"),
-        parts.two_digit_year.sum().alias(f"{name}|two_digit_year"),
-        parts.day_proof.sum().alias(f"{name}|day_proof"),
-        parts.month_first.sum().alias(f"{name}|month_first"),
-        parts.order_open.sum().alias(f"{name}|order_open"),
+        rows_where(parts.fits).alias("fits"),
+        rows_where(parts.two_digit_year).alias("two_digit_year"),
+        rows_where(parts.day_proof).alias("day_proof"),
+        rows_where(parts.month_first).alias("month_first"),
+        rows_where(parts.order_open).alias("order_open"),
     ]
     exprs.extend(
-        (parts.format_index == position).sum().alias(f"{name}|format|{position}")
+        rows_where(parts.format_index == position).alias(f"format|{position}")
         for position in range(len(settings.date_formats))
     )
-    return exprs
+    return distinct_cells(frame, column).select(exprs)
 
 
-def read_date_evidence(
-    row: dict[str, object], name: str, settings: ParsingSettings
-) -> DateEvidence:
+def _read_date_evidence(row: dict[str, object], settings: ParsingSettings) -> DateEvidence:
     def count(key: str) -> int:
-        value = row[f"{name}|{key}"]
+        value = row[key]
         return int(value) if isinstance(value, int) else 0
 
     counts = {
@@ -205,13 +204,20 @@ def read_date_evidence(
 def date_evidence(
     frame: pl.DataFrame, column: str, settings: ParsingSettings, as_of: date
 ) -> DateEvidence:
-    row = (
-        frame.lazy()
-        .select(date_evidence_exprs(column, settings, as_of))
-        .collect()
-        .row(0, named=True)
-    )
-    return read_date_evidence(row, column, settings)
+    return date_evidences(frame, [column], settings, as_of)[0]
+
+
+def date_evidences(
+    frame: pl.DataFrame, columns: list[str], settings: ParsingSettings, as_of: date
+) -> list[DateEvidence]:
+    """The evidence of several columns, in the order given. They are read side by side, a
+    few at a time: a file of hundreds of date columns must not be held parsed all at once."""
+    queries = [_date_evidence_query(frame, column, settings, as_of) for column in columns]
+    return [
+        _read_date_evidence(found.row(0, named=True), settings)
+        for start in range(0, len(queries), _BATCH_COLUMNS)
+        for found in pl.collect_all(queries[start : start + _BATCH_COLUMNS])
+    ]
 
 
 def looks_like_date(text: str, settings: ParsingSettings) -> bool:

@@ -4,6 +4,7 @@
 from prepgate_engine.apply.checks import ApplyCheckStep
 from prepgate_engine.apply.export import ExportStep
 from prepgate_engine.apply.mask import MaskStep
+from prepgate_engine.apply.residual_preview import ResidualPreviewStep
 from prepgate_engine.apply.review import ReviewStep
 from prepgate_engine.apply.standardise import StandardiseStep
 from prepgate_engine.checks.engine import Stage
@@ -21,7 +22,9 @@ from prepgate_engine.readiness.step import ScoreStep
 def default_pipeline() -> Pipeline:
     """Spec order: ingest, detect_pii, profile, check, standardise, mask, score, pack, export.
 
-    Inspect runs ingest, detect_pii, profile and check. Apply starts with ingest again:
+    Inspect runs ingest, detect_pii, profile, check and residual_preview: the safe fixes
+    and the residual scan of Apply run on a copy, so the review screen can say what the
+    scan will redact (slice 3b-1). Nothing of the run changes. Apply starts with ingest again:
     the engine keeps no working copy of raw values between phases, so Apply reads the raw
     file itself, and detects again so the classes belong to the frame in memory.
 
@@ -42,6 +45,7 @@ def default_pipeline() -> Pipeline:
             DetectPiiStep(),
             ProfileStep(),
             CheckStep(),
+            ResidualPreviewStep(),
             IngestStep(Phase.APPLY),
             DetectPiiStep(phase=Phase.APPLY),
             ReviewStep(),

@@ -98,7 +98,9 @@ EVIDENCE = {
     ],
     "roles_confirmed_share": [
         "columns.json:role",
+        "columns.json:description",
         "lineage.jsonl:review/roles_confirmed",
+        "lineage.jsonl:review/action_set",
     ],
     "check_share": [],
 }
@@ -891,16 +893,21 @@ def _free_text_actions(gate: Gate, inputs: ScoreInputs) -> dict[str, Any]:
 
 def _roles_confirmed(gate: Gate, inputs: ScoreInputs) -> dict[str, Any]:
     params = gate.params
-    total = confirmed = suggested = 0
+    total = confirmed = described = suggested = 0
     for _, meta in _ordered_columns(inputs.columns):
         total += 1
         role = meta.get("role")
         suggestion = meta.get("role_suggestion") or {}
         if role is not None and (role != "none" or params["role_none_counts"]):
             confirmed += 1
+        elif params["description_counts"] and isinstance(meta.get("description"), str):
+            # A description a person typed on the review screen (D60). Apply wrote it
+            # trimmed, or null: an empty one is never written.
+            described += 1
         elif params["count_suggestions"] and suggestion.get("band") == "high":
             suggested += 1
-    share = Fraction(confirmed + suggested, total) if total else Fraction(0)
+    counted = confirmed + described + suggested
+    share = Fraction(counted, total) if total else Fraction(0)
     return _gate(
         gate,
         met=share >= Fraction(Decimal(repr(params["min_share"]))),
@@ -909,7 +916,12 @@ def _roles_confirmed(gate: Gate, inputs: ScoreInputs) -> dict[str, Any]:
         threshold=_number(params["min_share"]),
         comparison="at_least",
         basis="confirmed",
-        detail={"columns": total, "confirmed": confirmed, "suggested_counted": suggested},
+        detail={
+            "columns": total,
+            "confirmed": confirmed,
+            "described": described,
+            "suggested_counted": suggested,
+        },
     )
 
 

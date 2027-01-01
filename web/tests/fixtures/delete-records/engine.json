@@ -1,0 +1,44 @@
+{
+  "deleted": {
+    "finished_at": "2026-12-26T10:00:00+00:00",
+    "raw_file": {
+      "deleted_at": "2026-12-26T10:00:00+00:00",
+      "sha256": "013fae5f536f10ef061170049a9781646ba7c3c233265e288072ceff29da754d",
+      "size_bytes": 1909,
+      "verified_absent": true
+    },
+    "requested_at": "2026-12-26T10:00:00+00:00",
+    "run_id": "dddddddddddddddddddddddddddddddd",
+    "schema": 1,
+    "state": "deleted",
+    "verified_absent": true
+  },
+  "not_confirmed": {
+    "finished_at": "2026-12-26T10:00:00+00:00",
+    "raw_file": {
+      "deleted_at": null,
+      "sha256": null,
+      "size_bytes": null,
+      "verified_absent": false
+    },
+    "requested_at": "2026-12-26T10:00:00+00:00",
+    "run_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "schema": 1,
+    "state": "deleted",
+    "verified_absent": true
+  },
+  "not_finished": {
+    "finished_at": null,
+    "raw_file": {
+      "deleted_at": "2026-12-26T10:00:00+00:00",
+      "sha256": "013fae5f536f10ef061170049a9781646ba7c3c233265e288072ceff29da754d",
+      "size_bytes": 1909,
+      "verified_absent": true
+    },
+    "requested_at": "2026-12-26T10:00:00+00:00",
+    "run_id": "ffffffffffffffffffffffffffffffff",
+    "schema": 1,
+    "state": "not_finished",
+    "verified_absent": false
+  }
+}

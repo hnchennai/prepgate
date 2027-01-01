@@ -3,8 +3,8 @@ name = "prepgate-synth"
 version = "0.1.2"
 description = "PrepGate synthetic loan tape generator. Seeded fixtures plus a manifest of ground truth."
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "xlsxwriter>=3.2",
 ]

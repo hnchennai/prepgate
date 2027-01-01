@@ -18,7 +18,9 @@ from prepgate_engine.pii.tokens import (
     MASKING_FILE,
     Tokeniser,
     load_masking_settings,
+    token_body,
 )
+from prepgate_engine.pii.validators import verhoeff_valid
 
 KEY = bytes(range(32))
 OTHER_KEY = bytes(range(1, 33))
@@ -185,3 +187,94 @@ def test_masking_settings_that_would_weaken_tokens_are_refused(
     with pytest.raises(EngineError) as caught:
         load_masking_settings(config)
     assert caught.value.code is ErrorCode.CONFIG_VALUE_INVALID
+
+
+# --- slice 6: a token must not read as an ID ---
+# Found on the demo tape: about one new workspace key in 53 gave some value a token with
+# ten digits in a row, `MOB_` and `ab6525462667` in shape. The residual scan reads that as a
+# mobile number, so Apply failed with RESIDUAL_PII_FOUND, every time, on that machine.
+# These mobiles were found by trying values with this key. Made up, like every value here.
+SCAN_KEY = bytes.fromhex("8f3a1c5e7b9d2046a1c3e5f708192a3b4c5d6e7f8091a2b3c4d5e6f70f1e2d3c")
+READS_AS_A_MOBILE = {
+    "7026243531": "p6525462667j",
+    "7087093181": "p7343526556a",
+    "7090594144": "7275752657w3",
+    "7141942085": "ql7562234736",
+}
+
+
+def _hits(tokens: list[str]) -> int:
+    from prepgate_engine.pii.step import scan_column
+    from prepgate_engine.pii.text_scanner import NativeScanner
+
+    frame = pl.DataFrame({"t": tokens})
+    return len(scan_column(frame, "t", RECOGNISERS, NativeScanner(RECOGNISERS)).hit_rows)
+
+
+def test_a_token_that_would_read_as_an_id_takes_the_next_part_of_the_hash() -> None:
+    assert _hits([f"MOB_{body}" for body in READS_AS_A_MOBILE.values()]) == 4, "the control"
+    values = list(READS_AS_A_MOBILE)
+    made = tokens_of("mobile", values, key=SCAN_KEY, ws="ws-test")
+    assert _hits(made) == 0
+    for value, token in zip(values, made, strict=True):
+        message = b"prepgate/token/v1\x00ws-test\x00mobile\x00" + value.encode()
+        text = base64.b32encode(hmac.digest(SCAN_KEY, message, "sha256")).decode().lower()
+        assert text[:12] == READS_AS_A_MOBILE[value]
+        assert token == "MOB_" + text[12:24]
+    assert made == tokens_of("mobile", values, key=SCAN_KEY, ws="ws-test"), "same value, same token"
+
+
+def test_every_other_token_is_the_first_part_of_the_hash_as_before() -> None:
+    values = [str(number) for number in range(7026243000, 7026244000)]
+    made = tokens_of("mobile", values, key=SCAN_KEY, ws="ws-test")
+    changed = []
+    for value, token in zip(values, made, strict=True):
+        message = b"prepgate/token/v1\x00ws-test\x00mobile\x00" + value.encode()
+        text = base64.b32encode(hmac.digest(SCAN_KEY, message, "sha256")).decode().lower()
+        if token != "MOB_" + text[:12]:
+            changed.append(value)
+    assert changed == ["7026243531"]
+
+
+# --- slice 6, fix round 1, item 2: the rule, shape by shape ---
+NEXT = "abcdefghijkl"
+
+
+def body_of(first: str, second: str = NEXT) -> str:
+    """`token_body` of a hash whose text starts with these two parts."""
+    text = (first + second).ljust(52, "a").upper() + "===="
+    return token_body(base64.b32decode(text), 12)
+
+
+AADHAAR_BODY = next(
+    text
+    for text in (f"2345672345{a}{b}" for a in "234567" for b in "234567")
+    if verhoeff_valid(text)
+)
+
+
+@pytest.mark.parametrize(
+    "first",
+    ["6525462667ab", "a7343526556a", "ab7275752657", "5ac234567234", "ac2345672345", AADHAAR_BODY],
+)
+def test_a_part_that_reads_as_an_id_is_passed_over(first: str) -> None:
+    """A mobile at the start, inside and at the end; an account after its cue, with nine
+    digits and with ten; twelve digits that pass the Aadhaar checksum."""
+    assert _hits([f"x {first}"]) == 1, "the control: the scan reads this part as an ID"
+    assert body_of(first) == NEXT
+
+
+@pytest.mark.parametrize(
+    "first",
+    ["234567234abc", "a2345672345b", "652546266723", "234567234523", "765432765abc"],
+)
+def test_a_part_with_nine_digits_or_more_that_is_no_id_is_kept(first: str) -> None:
+    """Moving on without need would change a token already given out."""
+    assert _hits([f"MOB_{first}"]) == 0, "the control: the scan reads no ID here"
+    assert body_of(first) == first
+
+
+def test_two_parts_that_read_as_ids_are_both_passed_over_and_all_of_them_stop_the_run() -> None:
+    assert body_of("6525462667ab", "ab7275752657") == "a" * 12
+    every = base64.b32decode(("6525462667ab" * 4 + "aaaa").upper() + "====")
+    assert token_body(every, 12) == "6525462667ab"

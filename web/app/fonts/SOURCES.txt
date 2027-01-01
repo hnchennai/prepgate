@@ -1,0 +1,21 @@
+Fonts for the web app, served from this app only. The browser never fetches a font from another host.
+
+These are byte-for-byte copies of the evidence pack's fonts, so the screen and the pack match
+(DESIGN.md section 1). Source, release and download record: engine/src/prepgate_engine/pack/fonts/SOURCES.txt.
+
+Inter Medium (weight 500) is for the web app only (spec D48). It is not in the pack. It comes from
+the same release as Inter Regular and SemiBold:
+  Source:  https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
+  Zip SHA-256: 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e (checked before unzipping)
+  File taken from the zip: extras/ttf/Inter-Medium.ttf
+  Downloaded on 11 Dec 2026.
+
+Licence of all four fonts: SIL Open Font License, Version 1.1. Each family's licence text is beside it.
+
+SHA-256:
+  7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43  IBMPlexMono-Regular.ttf
+  40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82  Inter-Regular.ttf
+  97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872  Inter-Medium.ttf
+  78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3  Inter-SemiBold.ttf
+  7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da  IBMPlexMono-LICENSE.txt
+  262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a  Inter-LICENSE.txt

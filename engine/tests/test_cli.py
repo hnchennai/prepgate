@@ -47,7 +47,8 @@ INSPECT_FILES = [
 ]
 # Inspect of the two-column tape: phase start, file, title rows, two columns, phase end.
 # Slice 3a-1: detection adds one event per column and a summary to Inspect.
-INSPECT_EVENTS = 9
+# Slice 3b-1: the residual preview adds one event per column and a summary too.
+INSPECT_EVENTS = 12
 # Slice 3a-2: Apply is the whole second phase now. On the two-column tape: phase start,
 # 4 events of reading the file, 3 of detection, 4 of the review (roles, an action per
 # column, a summary), 2 check runs, the standardise summary, 3 of the mask step (one per
@@ -105,6 +106,10 @@ def test_run_writes_lineage_and_manifest(workdir: Path, capfd: pytest.CaptureFix
         ("detect_pii", "pii_not_cleared"),
         ("detect_pii", "pii_not_cleared"),
         ("detect_pii", "pii_summary"),
+        # Slice 3b-1: what the residual scan of Apply would redact, per column.
+        ("residual_preview", "residual_previewed"),
+        ("residual_preview", "residual_previewed"),
+        ("residual_preview", "residual_preview_summary"),
         ("runner", "phase_completed"),
     ]
     registered = events(workdir)[1]
@@ -263,7 +268,7 @@ def test_apply_onto_a_damaged_inspect_is_refused(
         manifest.unlink()
     else:
         manifest.write_text(
-            manifest.read_text().replace('"lineage_event_count": 9', '"lineage_event_count": 8')
+            manifest.read_text().replace('"lineage_event_count": 12', '"lineage_event_count": 11')
         )
     before = snapshot(workdir / "out")
 
@@ -375,7 +380,7 @@ def test_verify_lineage_checks_the_manifest_beside_the_file_by_default(
 ) -> None:
     head = json.loads(finished.read_text().splitlines()[-1])["hash"]
     assert cli.main(["verify-lineage", str(finished)]) == 0
-    assert capfd.readouterr().out.strip() == f"OK 9 events, head {head}"
+    assert capfd.readouterr().out.strip() == f"OK 12 events, head {head}"
 
 
 def test_deleting_the_last_line_fails_plain_verify_lineage(
@@ -405,10 +410,10 @@ def test_verify_lineage_without_a_manifest_says_the_tail_is_unchecked(
     (finished.parent / "manifest.json").unlink()
     assert cli.main(["verify-lineage", str(finished)]) == 3
     said = capfd.readouterr().out
-    assert said.startswith("CHAIN OK 9 events. TAIL NOT CHECKED")
+    assert said.startswith("CHAIN OK 12 events. TAIL NOT CHECKED")
 
     assert cli.main(["verify-lineage", str(finished), "--chain-only"]) == 0
-    assert capfd.readouterr().out.strip() == "OK 9 events, chain only, tail not checked"
+    assert capfd.readouterr().out.strip() == "OK 12 events, chain only, tail not checked"
 
 
 def test_verify_lineage_with_a_named_manifest(

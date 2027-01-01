@@ -105,6 +105,17 @@ class ErrorCode(StrEnum):
     PACK_INPUT_INVALID = "PACK_INPUT_INVALID"
     PACK_FONTS_MISSING = "PACK_FONTS_MISSING"
     PACK_BUNDLE_INVALID = "PACK_BUNDLE_INVALID"
+    # Slice 0b-1, fix round 1: the local server.
+    RAW_DELETE_UNCONFIRMED = "RAW_DELETE_UNCONFIRMED"
+    SERVER_PORT_UNAVAILABLE = "SERVER_PORT_UNAVAILABLE"
+    SERVER_HOME_IN_USE = "SERVER_HOME_IN_USE"
+    SERVER_HOME_NOT_ABSOLUTE = "SERVER_HOME_NOT_ABSOLUTE"
+    # Slice 3b-1: the review routes, and a description per column (D60, D64).
+    REVIEW_INVALID = "REVIEW_INVALID"
+    REVIEW_INCOMPLETE = "REVIEW_INCOMPLETE"
+    DESCRIPTION_INVALID = "DESCRIPTION_INVALID"
+    DESCRIPTION_HAS_PII = "DESCRIPTION_HAS_PII"
+    DESCRIPTION_WORDING = "DESCRIPTION_WORDING"
 
 
 _WITHHELD = "Details are withheld to keep data out of messages."
@@ -338,8 +349,8 @@ MESSAGES: dict[ErrorCode, str] = {
         "The input file changed after Apply read it, so it was not deleted. The run was stopped."
     ),
     ErrorCode.RAW_DELETE_FAILED: (
-        "The input file could not be deleted, or it was still there after the delete. The "
-        "run was stopped."
+        "The input file could not be deleted, or the engine could not confirm that it is "
+        "gone. The run was stopped."
     ),
     ErrorCode.PACK_INPUT_INVALID: (
         "A file the evidence pack reads (run inputs, columns, findings, scores or the lineage "
@@ -368,6 +379,42 @@ MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.RAW_DELETE_REFUSED: (
         "The input file can be deleted only when it is given by its own path, not through a "
         "link. Apply did not start and nothing was written."
+    ),
+    ErrorCode.RAW_DELETE_UNCONFIRMED: (
+        "The run was ended before the engine could confirm that the input file was deleted. "
+        "Check the run folder and delete the file if it is still there."
+    ),
+    ErrorCode.SERVER_PORT_UNAVAILABLE: (
+        "The engine server could not listen on that port. Another program may be using it. "
+        "Stop it, or pick another port with --port."
+    ),
+    ErrorCode.SERVER_HOME_IN_USE: (
+        "Another engine server is using this home folder. Stop it first. Nothing was changed."
+    ),
+    ErrorCode.SERVER_HOME_NOT_ABSOLUTE: (
+        "The home folder must be an absolute path. Give a full path with --home or PREPGATE_HOME."
+    ),
+    ErrorCode.REVIEW_INVALID: (
+        "The review was not saved. Some choices were refused. Each one is listed by column "
+        "position and field."
+    ),
+    ErrorCode.REVIEW_INCOMPLETE: (
+        "Apply did not start. The saved review has a choice Apply would refuse, such as Keep "
+        "with no reason. The raw file was kept and the review can still be changed."
+    ),
+    ErrorCode.DESCRIPTION_INVALID: (
+        "The description of column {column_index} is longer than {limit} characters or holds "
+        "a control or format character (a soft hyphen, a zero-width space). Apply did not "
+        "start and nothing was written."
+    ),
+    ErrorCode.DESCRIPTION_HAS_PII: (
+        "The description of column {column_index} holds something that looks like an ID. "
+        "Type a description without one. Apply did not start and nothing was written."
+    ),
+    ErrorCode.DESCRIPTION_WORDING: (
+        "The description of column {column_index} holds a word that claims more than a "
+        "pre-flight check can, and the evidence pack never prints it. Use other words. "
+        "Apply did not start and nothing was written."
     ),
 }
 

@@ -3,10 +3,16 @@
 
     message = scheme 0x00 workspace id 0x00 domain 0x00 normalised value (UTF-8)
     token   = PREFIX "_" lower(base32(HMAC-SHA256(workspace key, message)))[0:length]
+              or the next `length` characters, where those read as an ID (see below)
 
 The domain is the PII class, or the class and `/invalid` for a cell that does not
 validate. So the same digits as a mobile and as an account give different tokens, and
 the same mobile in two columns or inside a remark gives the same one.
+
+About one token in 24 million reads as an ID on its own, nearly always ten digits in a row
+that read as a mobile number, and the residual scan stops the run for it. Such a token takes
+the next `length` characters of the same hash instead. The arithmetic, and the one case in
+which a token already given out changes, are in engine/README.md, "Tokens".
 
 Masking is one way. Nothing in this module, in the engine or on disk takes a token and
 gives a value. The key is read from the secret store by the mask step, handed to one
@@ -16,6 +22,7 @@ holds for its collision check live in memory only and go with it.
 
 import base64
 import hmac
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -24,7 +31,7 @@ import polars as pl
 
 from prepgate_engine.config import LoadedConfig
 from prepgate_engine.errors import EngineError, ErrorCode
-from prepgate_engine.pii.normalise import NORMALISERS
+from prepgate_engine.pii.normalise import NORMALISERS, compact_ids
 from prepgate_engine.settings import _load, _Reader, _Refused
 
 MASKING_FILE = "pii/masking.yaml"
@@ -35,6 +42,8 @@ TOKEN_LENGTH_LEAST = 12
 REASON_CHARS_MOST = 200
 INVALID_DOMAIN = "/invalid"
 _BASE32 = frozenset("abcdefghijklmnopqrstuvwxyz234567")
+_HASH_CHARS = 52  # a SHA-256 in base32, without its padding
+_MANY_DIGITS = re.compile(r"[0-9]{9}")
 
 
 @dataclass(frozen=True)
@@ -55,6 +64,14 @@ class MaskingSettings:
     @property
     def scheme_label(self) -> str:
         return f"{SCHEME_LABEL}/{self.length}/v1"
+
+    @property
+    def token_shape(self) -> re.Pattern[str]:
+        """What a token looks like. Raw text can look like one too, so this alone never says
+        that a piece of text is a token: the mask step also has to have written it there."""
+        prefixes = "|".join(sorted(self.prefixes.values()))
+        length = min(self.length, _HASH_CHARS)
+        return re.compile(rf"(?:{prefixes})_(?:{self.invalid_marker}_)?[a-z2-7]{{{length}}}")
 
 
 def _masking(data: Mapping[str, Any], version: str) -> MaskingSettings:
@@ -109,6 +126,20 @@ def load_masking_settings(config: LoadedConfig) -> MaskingSettings:
     return _load(config, MASKING_FILE, lambda data: _masking(data, version))
 
 
+def token_body(digest: bytes, length: int) -> str:
+    """The first `length` characters of the hash that do not read as an ID to the residual
+    scan. Were every part to read as one, the first is given and the scan stops the run."""
+    text = base64.b32encode(digest).decode("ascii").lower()
+    first = text[:length]
+    if _MANY_DIGITS.search(first) is None:
+        return first
+    for start in range(0, _HASH_CHARS - length + 1, length):
+        part = text[start : start + length]
+        if not compact_ids(part):
+            return part
+    return first
+
+
 class Tokeniser:
     """Makes tokens for one mask step. It holds the workspace key and never shows it."""
 
@@ -118,7 +149,7 @@ class Tokeniser:
         self._key = key
         self._workspace = workspace_id
         self._settings = settings
-        self._length = min(settings.length, 52)
+        self._length = min(settings.length, _HASH_CHARS)
         self._seen: dict[str, list[pl.DataFrame]] = {}
 
     def __repr__(self) -> str:
@@ -143,9 +174,7 @@ class Tokeniser:
             if text is None
             else prefix
             + "_"
-            + base64.b32encode(hmac.digest(key, head + text.encode("utf-8"), "sha256"))[:length]
-            .decode("ascii")
-            .lower()
+            + token_body(hmac.digest(key, head + text.encode("utf-8"), "sha256"), length)
             for text in values.to_list()
         ]
         out = pl.Series("token", made, dtype=pl.String)

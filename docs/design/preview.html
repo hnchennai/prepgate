@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrepGate design preview</title>
+<meta name="claude:search" content="A one-page preview of the PrepGate look and feel: a mock run page for a synthetic loan tape, then the colour tokens, type scale, buttons, PII tags, check rows, readiness cards, dialogs, errors and loading states. Reads like an audit report on a light page with one teal accent and a reserved purple for personal data. A style guide or UI kit for a data-quality and PII-masking tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an audit report a bank CDO reads on a projector. Calm, dense, exact.
+   IDEA the run page itself, printed as the app will draw it, then its parts laid out like a type specimen.
+   PICTURE the mock run page at the top: nav, stepper, three readiness cards, checks, PII columns.
+   COLOUR DESIGN.md tokens only: paper, surface, ink, one teal accent, pass/warn/fail, reserved purple for PII.
+   TYPE Inter for UI, IBM Plex Mono for values, tabular numerals.
+   LAYOUT laptop: 240px nav beside the run page, then specimen sections in two columns; phone: one column, tables scroll sideways. */
+:root{color-scheme:light;--paper:#FAFAF7;--surface:#FFFFFF;--ink:#14213D;--muted:#5B6475;--rule:#E3E5E8;--field-border:#7F8896;--accent:#0F5C6E;--accent-soft:#E3F0F2;--pass:#1E7B4F;--warn:#9A5B08;--fail:#B3261E;--pii:#6B3FA0;--ph:#ECEDEF}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:600;letter-spacing:-.01em}
+h1{font-size:28px}h2{font-size:20px}h3{font-size:16px}
+p{margin:0}
+a{color:var(--accent)}
+.mono,code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.muted{color:var(--muted)}
+.cap{font-size:12px;color:var(--muted)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(16px,3vw)}
+.band{padding:32px 0}
+.top{padding:32px 0 24px;border-bottom:1px solid var(--rule)}
+.top p{max-width:70ch;margin-top:8px;font-size:16px;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:24px}
+.scroll{overflow-x:auto}
+svg.i{width:16px;height:16px;flex:none;vertical-align:-3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* app frame */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper)}
+.nav{background:var(--surface);border-right:1px solid var(--rule);padding:20px 12px}
+.brand{font-weight:600;font-size:16px;padding:0 12px 16px}
+.nav a{display:block;padding:8px 12px;border-radius:6px;color:var(--ink);text-decoration:none;transition:background .15s ease-out}
+.nav a:hover{background:var(--paper)}
+.nav a[aria-current]{background:var(--accent-soft);font-weight:500}
+.nav .cap{padding:16px 12px 4px}
+.main{padding:24px;display:grid;gap:24px}
+.runhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.small-note{display:none;border:1px solid var(--rule);border-radius:8px;padding:12px 16px;background:var(--surface)}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+.steps li{padding:12px 16px;border-right:1px solid var(--rule);display:grid;gap:2px}
+.steps li:last-child{border-right:0}
+.steps b{font-weight:500;display:flex;gap:6px;align-items:center}
+.steps .now{background:var(--accent-soft)}
+.done svg{color:var(--pass)}.now svg{color:var(--accent)}.todo{color:var(--muted)}
+/* buttons */
+.btn{font:500 14px/1 Inter,system-ui,sans-serif;height:36px;padding:0 16px;border-radius:6px;border:1px solid var(--field-border);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .15s ease-out}
+.btn:hover{background:var(--paper)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#0B4C5B}
+.btn.danger{color:var(--fail);border-color:var(--fail)}
+.btn.danger:hover{background:#FBEDEC}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.reason{font-size:12px;color:var(--muted)}
+/* status */
+.st{display:inline-flex;gap:6px;align-items:center;font-weight:500;white-space:nowrap}
+.st.pass{color:var(--pass)}.st.warn{color:var(--warn)}.st.fail{color:var(--fail)}
+/* readiness */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rc{display:grid;gap:12px;align-content:start}
+.verdict{font-size:20px}
+.rc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rc li{display:flex;gap:8px;align-items:flex-start}
+.score{display:flex;gap:16px;border-top:1px solid var(--rule);padding-top:12px}
+.score b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.ct{border-top:1px solid var(--rule);padding-top:12px}
+.ct ul li{color:var(--muted)}
+/* tables */
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+th,td{height:40px;padding:0 16px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--surface);font-weight:500;color:var(--muted);font-size:12px}
+tbody tr{transition:background .15s ease-out}
+tbody tr:hover{background:var(--accent-soft)}
+.tbox{border:1px solid var(--rule);border-radius:8px;overflow:auto;max-height:360px}
+.tbox tr:last-child td{border-bottom:0}
+/* check rows */
+.checks{border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+.checks details{border-bottom:1px solid var(--rule)}
+.checks details:last-child{border-bottom:0}
+.checks summary{list-style:none;display:grid;grid-template-columns:120px minmax(0,1fr) auto 16px;gap:16px;align-items:center;min-height:40px;padding:6px 16px;cursor:pointer;transition:background .15s ease-out}
+.checks summary::-webkit-details-marker{display:none}
+.checks summary:hover{background:var(--accent-soft)}
+.checks summary .chev{transition:transform .2s ease-out;color:var(--muted)}
+.checks details[open] .chev{transform:rotate(90deg)}
+.checks .why{padding:0 16px 14px 152px;color:var(--muted);max-width:90ch}
+/* pii */
+.tag{display:inline-block;border:1px solid var(--pii);color:var(--pii);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap}
+.masked{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;border-left:2px solid var(--pii);padding-left:8px}
+/* specimen */
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.spec .card{display:grid;gap:16px;align-content:start}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.sw div{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:44px;border-bottom:1px solid var(--rule)}
+.sw p{padding:8px 10px;display:grid;gap:2px}
+.type div{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.type div:last-child{border:0}
+.type .cap{width:72px;flex:none}
+.err{border:1px solid var(--fail);border-radius:8px;padding:16px;display:grid;gap:6px;background:var(--surface)}
+.err h3{color:var(--fail);display:flex;gap:8px;align-items:center}
+.dlg{border:1px solid var(--rule);border-radius:8px;padding:24px;background:var(--surface);box-shadow:0 8px 24px rgba(20,33,61,.12);display:grid;gap:12px;max-width:460px}
+.empty{border:1px dashed var(--rule);border-radius:8px;padding:24px;display:grid;gap:12px;justify-items:start;background:var(--surface)}
+/* loading */
+.ph{background:var(--ph);border-radius:4px}
+.skel{display:grid;gap:16px}
+.skel .r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.job{display:grid;gap:10px}
+.bar{height:6px;background:var(--ph);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s ease-out}
+footer{border-top:1px solid var(--rule);padding:20px 0 40px;color:var(--muted);font-size:12px}
+@media (max-width:1023px){.app{grid-template-columns:minmax(0,1fr)}.nav{display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid var(--rule);padding:12px}.nav .cap{display:none}.brand{padding:8px 12px 8px 4px}.cards{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.small-note{display:block}.main{padding:16px}.steps{grid-template-columns:minmax(0,1fr)}.steps li{border-right:0;border-bottom:1px solid var(--rule)}.checks summary{grid-template-columns:minmax(0,1fr) 16px}.checks summary .ccount{grid-column:1}.checks summary .chev{grid-row:1;grid-column:2}.checks .why{padding-left:16px}.skel .r{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="wa" viewBox="0 0 16 16"><path d="M8 1.8l6.6 11.7H1.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.2v3.4M8 11.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="no" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="dot" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="currentColor"/></symbol>
+<symbol id="chev" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+<h1>PrepGate design preview</h1>
+<p>Every token and component in DESIGN.md, drawn once, for a yes before the first screen is built. The run page comes first, as the app will show it. All data on this page is synthetic.</p>
+<nav class="links" aria-label="Sections"><a href="#run">Run page</a><a href="#tokens">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="#states">Loading and long jobs</a></nav>
+</div></header>
+
+<section class="band" id="run"><div class="wrap">
+<div class="app">
+<nav class="nav" aria-label="App"><div class="brand">PrepGate</div><a href="#run" aria-current="page">Runs</a><a href="#run">New run</a><p class="cap">Settings</p><a href="#run">Config files</a><a href="#run">Workspace key</a></nav>
+<main class="main">
+<div class="small-note">Upload and masking setup are desktop tasks. Open PrepGate on a laptop to do them. Results read fine here.</div>
+<div class="runhead">
+<div><p class="cap">Runs / NBFC retail book</p><h1 class="mono" style="font-size:24px;font-family:'IBM Plex Mono',monospace">nbfc_retail_100k.csv</h1>
+<div class="meta cap"><span>Run <span class="mono">8c41f0a2</span></span><span>31 Oct 2026, 14:22 IST</span><span>SHA-256 <span class="mono">3b9e…a71c</span></span><span><span class="num">1,00,000</span> rows, 42 columns</span></div></div>
+<button class="btn primary" type="button">Download evidence pack</button>
+</div>
+<ol class="steps" aria-label="Run progress">
+<li class="done"><b><svg class="i"><use href="#ok"/></svg>Upload</b><span class="cap">Done</span></li>
+<li class="done"><b><svg class="i"><use href="#ok"/></svg>Profile</b><span class="cap">Done</span></li>
+<li class="done"><b><svg class="i"><use href="#ok"/></svg>Mask</b><span class="cap">Done</span></li>
+<li class="done"><b><svg class="i"><use href="#ok"/></svg>Score</b><span class="cap">Done</span></li>
+<li class="now"><b><svg class="i"><use href="#dot"/></svg>Evidence</b><span class="cap">Pack ready, 30 pages</span></li>
+</ol>
+<div class="cards" id="cards"></div>
+<div><h2 style="margin-bottom:12px">Checks</h2><div class="checks" id="checks"></div></div>
+<div><h2 style="margin-bottom:4px">PII columns and their masks</h2><p class="cap" style="margin-bottom:12px">No raw value is ever shown. Kept columns say so and stay hidden.</p>
+<div class="tbox"><table><thead><tr><th scope="col">Column</th><th scope="col">Found</th><th scope="col">Action</th><th scope="col" class="num">Cells masked</th><th scope="col">After masking</th></tr></thead><tbody id="pii"></tbody></table></div></div>
+</main>
+</div>
+</div></section>
+
+<section class="band" id="tokens" style="border-top:1px solid var(--rule)"><div class="wrap spec">
+<div class="card" style="grid-column:1/-1"><h2>Colour</h2><p class="muted">One accent per screen. Purple only ever means personal data or a mask. Contrast is worked out on this page from the hex values, against paper.</p><div class="sw" id="sw"></div></div>
+</div></section>
+
+<section class="band" id="type"><div class="wrap spec">
+<div class="card type"><h2>Type</h2>
+<div><span class="cap">28 title</span><span style="font-size:28px;font-weight:600;line-height:1.2">Readiness for a credit model</span></div>
+<div><span class="cap">20 section</span><span style="font-size:20px;font-weight:600">Checks</span></div>
+<div><span class="cap">16 lead</span><span style="font-size:16px">12,418 rows have no PAN.</span></div>
+<div><span class="cap">14 body</span><span>Dates as 27 Nov 2026. Times in IST.</span></div>
+<div><span class="cap">12 caption</span><span class="cap">Starting value, owner to confirm.</span></div>
+<div><span class="cap">13 mono</span><span class="mono">sanctioned_amount · PAN_7F3A9C21B4E0</span></div>
+</div>
+<div class="card"><h2>Numbers line up</h2><p class="muted">Indian grouping, tabular numerals, right-aligned.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Product</th><th scope="col" class="num">Loans</th><th scope="col" class="num">Sanctioned (₹)</th></tr></thead><tbody id="nums"></tbody></table></div></div>
+</div></section>
+
+<section class="band" id="components"><div class="wrap spec">
+<div class="card"><h2>Buttons</h2>
+<div class="btnrow"><button class="btn primary" type="button">Start profiling</button><button class="btn" type="button">Edit columns</button><button class="btn danger" type="button">Delete run</button></div>
+<div class="btnrow"><button class="btn primary" type="button" disabled>Apply</button><span class="reason">Two columns need a role first.</span></div>
+<div class="btnrow"><button class="btn primary" type="button" id="work">Profile</button><span class="reason">Press it: disabled at once, own verb, same width.</span></div>
+</div>
+<div class="card"><h2>PII tags and masks</h2>
+<div class="btnrow" id="tags"></div>
+<div style="display:grid;gap:8px"><span class="masked">PAN_7F3A9C21B4E0</span><span class="masked">XXXXXX4821</span><span class="masked">AAD_INVALID_0C9E2D17A3F5</span></div>
+<p class="cap">A token keeps its class prefix. A cell that fails validation says INVALID in its token.</p>
+</div>
+<div class="err" role="alert"><h3><svg class="i"><use href="#no"/></svg>The file could not be read</h3><p>It is not a CSV file or an XLSX workbook. Nothing was stored, and the file on your laptop was not changed.</p><p class="muted">Save it as CSV from Excel and upload it again.</p></div>
+<div class="dlg" role="dialog" aria-labelledby="dt"><h3 id="dt">Delete the raw file now?</h3><p><span class="mono">nbfc_retail_100k.csv</span> is deleted from this laptop. The masked export, the lineage log and the evidence pack stay. This cannot be undone.</p><div class="btnrow" style="justify-content:flex-end"><button class="btn" type="button">Cancel</button><button class="btn danger" type="button">Delete raw file</button></div></div>
+<div class="empty"><h3>No runs yet</h3><p class="muted">A run starts with one loan tape, CSV or XLSX, up to 1,00,000 rows.</p><button class="btn" type="button">Upload a file</button></div>
+<div class="card"><h2>Cards and depth</h2><p class="muted">1 px rule border, 8 px radius, no shadow, never a card inside a card. The one shadow is for dialogs and menus. Hover shifts the background only; keyboard focus gets a 2 px teal ring. Try Tab.</p></div>
+</div></section>
+
+<section class="band" id="states"><div class="wrap spec">
+<div class="card"><h2>Loading</h2><p class="muted">Grey placeholders shaped like the page, inside the shell. No spinner, no layout jump, nothing that loops.</p>
+<div class="skel" aria-hidden="true"><div class="ph" style="height:28px;width:55%"></div><div class="ph" style="height:14px;width:35%"></div><div class="ph" style="height:46px"></div><div class="r"><div class="ph" style="height:150px"></div><div class="ph" style="height:150px"></div><div class="ph" style="height:150px"></div></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div></div></div>
+<div class="card job"><h2>A long job</h2><p class="muted">The stepper names the engine step and the rows done. After 8 seconds the page says so.</p>
+<div class="btnrow"><button class="btn primary" type="button" id="jobbtn">Mask and export</button></div>
+<p><b id="jobstep">Masking</b> <span class="cap" id="jobrows">0 of 1,00,000 rows</span></p>
+<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="jobbar"><span></span></div>
+<p class="cap" id="still" hidden>Still working. Large files take a few minutes.</p></div>
+</div></section>
+
+<footer><div class="wrap btnrow"><span>Pre-flight check. Not a certification.</span><span>Sample data, synthetic.</span><span>Light theme only in v0.1.</span></div></footer>
+
+<script>
+{
+const T=[["paper","#FAFAF7","Page background",0],["surface","#FFFFFF","Cards, tables, dialogs",0],["ink","#14213D","Headings, primary text",1],["ink-muted","#5B6475","Secondary text, captions",1],["rule","#E3E5E8","Table lines, card edges",0],["field-border","#7F8896","Edge of fields and outline buttons",0],["accent","#0F5C6E","Primary buttons, links, focus",1],["accent-soft","#E3F0F2","Selected rows, active nav",0],["pass","#1E7B4F","Check passed, gate met",1],["warn","#9A5B08","Needs attention",1],["fail","#B3261E","Blocker, gate not met",1],["pii","#6B3FA0","PII tags and masks only",1]];
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+document.getElementById("sw").innerHTML=T.map(([n,h,r,t])=>{const k=ratio(h,"#FAFAF7");return `<div><i style="background:${h}"></i><p><b class="mono">${n}</b><span class="mono cap">${h}</span><span>${r}</span><span class="cap">${t?`${k.toFixed(1)}:1 on paper, ${k>=4.5?"meets AA":"below AA"}`:"Background"}</span></p></div>`}).join("");
+const S={pass:["ok","pass"],warn:["wa","warn"],fail:["no","fail"]};
+const st=(k,w)=>`<span class="st ${k}"><svg class="i"><use href="#${S[k][0]}"/></svg>${w}</span>`;
+const C=[
+{t:"Credit model",v:["warn","Ready with fixes"],g:[["pass","No unmasked direct identifiers in the export"],["pass","A unique loan key with 0.5% or fewer duplicates"],["pass","The outcome is 99% filled"],["warn","Core fields mapped and 95% filled: disbursal date 93.2%"]],b:71,a:88,c:["Whether the outcome matches credit policy.","Vintage maturity.","Whether the sample reflects the book."]},
+{t:"RAG and LLM context",v:["fail","Not ready"],g:[["pass","No unmasked direct identifiers anywhere, including inside free text"],["fail","Every free-text column has a recorded action: 1 of 3 has none"],["pass","90% of columns have a confirmed role or a description"]],b:58,a:66,c:["Document sources (out of scope).","Access control at retrieval time.","Whether combined answers could re-identify a person."]},
+{t:"Collections bot",v:["pass","Ready"],g:[["pass","Mobile mapped and 90% valid"],["pass","DPD and outstanding amount mapped and 98% filled"],["pass","Mobile shared across different borrowers at 2% or less"]],b:84,a:93,c:["Consent and DND status.","Whether the number still belongs to the borrower.","Call-time and conduct rules."]}];
+document.getElementById("cards").innerHTML=C.map(c=>`<article class="card rc"><p class="cap">${c.t}</p><p class="verdict">${st(...c.v)}</p><ul>${c.g.map(([k,w])=>`<li>${st(k,"")}<span>${w}</span></li>`).join("")}</ul><div class="score"><div><span class="cap">Score before</span><b>${c.b}</b></div><div><span class="cap">After PrepGate</span><b>${c.a}</b></div></div><div class="ct"><p class="cap" style="margin-bottom:6px">Cannot tell from this file</p><ul>${c.c.map(x=>`<li>${x}</li>`).join("")}</ul></div></article>`).join("");
+const K=[["fail","Duplicate loan keys","418 loan ids appear more than once","A model trained on repeated loans counts the same outcome twice."],["warn","Mixed date formats","2 columns mix DD-MM-YYYY and YYYY-MM-DD","Mixed formats turn 03-04 into March or April depending on the row."],["warn","Missing values","1,204 rows have no disbursal date","Vintage and tenure cannot be worked out for these loans."],["pass","Interest rate in range","All 1,00,000 rows between 6% and 36%","Rates outside a plausible band usually mean a unit or entry error."],["pass","Total rows at the foot","1 total row found and left out of row counts","Totals counted as loans inflate every count and sum."]];
+document.getElementById("checks").innerHTML=K.map(([k,n,c,w])=>`<details><summary>${st(k,{pass:"Passed",warn:"Warning",fail:"Failed"}[k])}<span>${n}</span><span class="cap ccount">${c}</span><svg class="i chev"><use href="#chev"/></svg></summary><p class="why">Why it matters: ${w}</p></details>`).join("");
+const P=[["pan","PAN","Token",99812,"PAN_7F3A9C21B4E0"],["aadhaar_no","Aadhaar","Token",99640,"AAD_2E81D0C47B93"],["mobile","Mobile","Partial mask",100000,"XXXXXX4821"],["email","Email","Redact",87213,"[redacted]"],["borrower_name","Name","Drop",100000,"Column dropped"],["branch_manager_name","Name","Keep, with reason",0,"Kept: routes calls to the branch. Not shown."]];
+document.getElementById("pii").innerHTML=P.map(([c,t,a,n,s])=>`<tr><td class="mono">${c}</td><td><span class="tag">${t}</span></td><td>${a}</td><td class="num">${n.toLocaleString("en-IN")}</td><td>${a.startsWith("Keep")||a==="Drop"?`<span class="muted">${s}</span>`:`<span class="masked">${s}</span>`}</td></tr>`).join("");
+document.getElementById("tags").innerHTML=["PAN","Aadhaar","Mobile","Email","IFSC","Bank account","Name","Address","Free text"].map(x=>`<span class="tag">${x}</span>`).join("");
+document.getElementById("nums").innerHTML=[["Two-wheeler",41208,2318450000],["Personal",28117,9120075000],["Gold",19944,1544300000],["MSME",10731,26810900000]].map(([p,l,s])=>`<tr><td>${p}</td><td class="num">${l.toLocaleString("en-IN")}</td><td class="num">${s.toLocaleString("en-IN")}</td></tr>`).join("");
+const wb=document.getElementById("work");
+wb.addEventListener("click",()=>{wb.style.width=wb.offsetWidth+"px";wb.disabled=true;wb.textContent="Profiling…";setTimeout(()=>{wb.disabled=false;wb.textContent="Profile";wb.style.width=""},2500)});
+const jb=document.getElementById("jobbtn"),bar=document.getElementById("jobbar"),rows=document.getElementById("jobrows"),still=document.getElementById("still"),step=document.getElementById("jobstep");
+let timer=null;
+jb.addEventListener("click",()=>{if(timer)return;jb.style.width=jb.offsetWidth+"px";jb.disabled=true;jb.textContent="Masking…";still.hidden=true;step.textContent="Masking";const t0=Date.now(),total=100000,dur=14000;
+timer=setInterval(()=>{const e=Date.now()-t0,f=Math.min(1,e/dur),done=Math.round(total*f/100)*100;bar.firstElementChild.style.width=(f*100)+"%";bar.setAttribute("aria-valuenow",Math.round(f*100));rows.textContent=`${done.toLocaleString("en-IN")} of 1,00,000 rows`;if(e>8000)still.hidden=false;if(e>dur*.8)step.textContent="Exporting";
+if(f>=1){clearInterval(timer);timer=null;step.textContent="Done";still.hidden=true;jb.disabled=false;jb.textContent="Mask and export";jb.style.width=""}},200)});
+}
+</script>
+</body>
+</html>

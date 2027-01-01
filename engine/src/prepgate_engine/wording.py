@@ -29,6 +29,8 @@ _WORD = re.compile(r"[A-Za-z]+")
 # nothing, so a word split by one reads as the word (Unicode DerivedCoreProperties,
 # Default_Ignorable_Code_Point, the letters and unassigned ranges of it).
 _IGNORABLE = re.compile("[\u115f\u1160\u3164\uffa0\ufff0-\ufff8\U000e0000-\U000e0fff]")
+# Shared with the ID rule of typed text (`pii.actions`, slice 3b-1 fix round 1).
+IGNORABLE = _IGNORABLE
 # Marks and format characters: dropped whole, by category, not from a list.
 _DROPPED_CATEGORIES = frozenset({"Mn", "Me", "Cf"})
 

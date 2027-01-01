@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.1.1
 
 # Mapping of the evidence pack to the RBI draft guidance on data governance.
 # Spec section 9. The engine prints this table in the pack as written: change a row here
@@ -6,7 +6,7 @@ version: 0.1.0
 # SHA-256 on its cover.
 #
 # Clause numbers and topics are those recorded in docs/specs/v0.1.md. No clause text is
-# copied or paraphrased here. Every row is unverified: a named person checks each one against the
+# copied or paraphrased here. Every row is unverified: a person checks each one against the
 # source text, then fills `verified_by` and `verified_on` (YYYY-MM-DD). A row with no
 # `verified_on` prints as "unverified".
 #
@@ -76,15 +76,16 @@ mappings:
     verified_by: ""
     verified_on: ""
   - clause: "¶15"
-    topic: Data quality dimensions
+    topic: "Data risk: quality dimensions"
     evidence: [checks, readiness]
     checks: all
     coverage: partial
     status: proposed
     verified_by: ""
     verified_on: ""
-  # Topics PrepGate does not touch. The spec records no clause numbers for them yet.
-  - clause: ""
+  # Topics PrepGate does not touch. Their clause numbers (spec D79) were read in a republished
+  # copy of the draft on 1 Jan 2027, not on the RBI site. They are unverified like every row.
+  - clause: "¶8"
     topic: Board
     evidence: []
     checks: []
@@ -92,7 +93,7 @@ mappings:
     status: proposed
     verified_by: ""
     verified_on: ""
-  - clause: ""
+  - clause: "¶9 to 14"
     topic: Committees
     evidence: []
     checks: []
@@ -100,7 +101,7 @@ mappings:
     status: proposed
     verified_by: ""
     verified_on: ""
-  - clause: ""
+  - clause: "¶22 to 31"
     topic: Roles
     evidence: []
     checks: []
@@ -108,8 +109,17 @@ mappings:
     status: proposed
     verified_by: ""
     verified_on: ""
-  - clause: ""
+  - clause: "¶60 to 63"
     topic: Third parties
+    evidence: []
+    checks: []
+    coverage: not_covered
+    status: proposed
+    verified_by: ""
+    verified_on: ""
+  # The rest of the draft, so that nothing left out is silent. ¶1 to 7 are preliminary.
+  - clause: "¶16 to 21, 32 to 37, 43 to 46"
+    topic: Other paragraphs
     evidence: []
     checks: []
     coverage: not_covered

@@ -4,8 +4,9 @@
 version: 0.1.0
 
 tokens:
-  # token = PREFIX "_" + the first `length` characters of
+  # token = PREFIX "_" + `length` characters of
   # lower(base32(HMAC-SHA256(workspace key, scheme 0x00 workspace id 0x00 class 0x00 value))).
+  # They are the first ones, or the next ones where the first read as an ID (engine/README.md, "Tokens").
   # The value is normalised per class first, so one ID in two spellings gets one token.
   scheme: prepgate/token/v1
   # May not be set under 12 (spec decision D19). The engine refuses a lower value.
@@ -34,14 +35,14 @@ keep_reason:
   max_chars: 200
 
 # What the export does when the engine is unsure. Principle: it hides.
-# The three values below are starting values. Owner to confirm (spec D33, D34, D35).
+# The three values below are spec D33, D34 and D35, confirmed by the maintainer on 24 Dec 2026.
 unsure:
   # D33. No column is exempt from the residual scan. In a column that is not masked as a
   # whole, each cell the scan hits is redacted. At or above this share of hit cells the
   # whole column is redacted and flagged for review: it is probably a missed PII column.
-  redact_column_share: 0.20   # owner to confirm
+  redact_column_share: 0.20
   # D34. A text column the engine could not classify. `redact` or `keep`.
-  unclassified_text_action: redact   # owner to confirm
+  unclassified_text_action: redact
   # D35. A column of mixed content. `redact` or `replace_found`.
-  mixed_action: redact   # owner to confirm
+  mixed_action: redact
 

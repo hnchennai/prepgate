@@ -87,11 +87,14 @@ score:
   prefer_specific:
     VAL-001: [VAL-002, VAL-003, VAL-020, VAL-021, VAL-022, VAL-023, VAL-024, VAL-025, VAL-026]
 
+# `needs` on each gate: what the file must have for it to be met (spec D69). See
+# credit_model.yaml.
 gates:
   # Valid over the data rows, not over the filled cells: a missing mobile cannot be
   # called (share: valid_over_rows). Conservative choice, owner to confirm.
   - id: mobile_valid
     name: Mobile mapped and 90% valid
+    needs: A mapped mobile column with a valid number in most data rows. A missing number counts as not valid.
     kind: check_share
     check: VAL-022
     roles: [mobile]
@@ -102,6 +105,7 @@ gates:
   # DPD and an outstanding amount (principal or total) mapped and 98% filled.
   - id: dpd_outstanding_filled
     name: DPD and outstanding amount mapped and 98% filled
+    needs: DPD and an outstanding amount (principal or total) each on a mapped column that is almost fully filled. Cells masked in the export do not count against it.
     kind: roles_filled
     check: CMP-001
     roles: [dpd]
@@ -113,6 +117,7 @@ gates:
   # Not negative means no negative cell at all.
   - id: dpd_not_negative
     name: DPD not negative
+    needs: A mapped DPD column with no negative cell.
     kind: check_share
     check: VAL-012
     roles: [dpd]
@@ -122,6 +127,7 @@ gates:
 
   - id: outstanding_not_negative
     name: Outstanding amount not negative
+    needs: A mapped outstanding amount column with no negative cell.
     kind: check_share
     check: VAL-013
     roles: [outstanding_principal, total_outstanding]
@@ -131,6 +137,7 @@ gates:
 
   - id: mobile_not_shared
     name: Mobile shared across different borrowers at 2% or less
+    needs: A mapped mobile column where very few numbers are shared by different borrowers.
     kind: check_share
     check: UNQ-003
     roles: [mobile]

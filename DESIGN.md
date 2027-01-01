@@ -1,6 +1,6 @@
 # PrepGate DESIGN.md
 
-Status: approved by the maintainer on 27 Nov 2026. A preview page gets the maintainer's yes before the first UI slice. Look and feel only. Architecture lives in `docs/specs/v0.1.md`.
+Status: approved by the maintainer on 27 Nov 2026. The preview page (`docs/design/preview.html`) got the maintainer's yes on 9 Dec 2026. Look and feel only. Architecture lives in `docs/specs/v0.1.md`.
 Every UI Builder follows this file. The UX reviewer checks against it. Changes need the maintainer's approval.
 
 ## 1. Visual theme
@@ -16,11 +16,12 @@ Every UI Builder follows this file. The UX reviewer checks against it. Changes n
 | `surface` | #FFFFFF | Cards, tables, dialogs |
 | `ink` | #14213D | Headings, primary text |
 | `ink-muted` | #5B6475 | Secondary text, captions |
-| `rule` | #E3E5E8 | Borders, table lines |
+| `rule` | #E3E5E8 | Table lines, and the edge of cards |
+| `field-border` | #7F8896 | The edge of inputs, selects, textareas and outline buttons: controls that only their border marks |
 | `accent` | #0F5C6E | Primary buttons, links, focus ring, the one brand colour |
 | `accent-soft` | #E3F0F2 | Selected rows, active nav |
 | `pass` | #1E7B4F | Check passed, gate met |
-| `warn` | #A8650A | Needs attention |
+| `warn` | #9A5B08 | Needs attention |
 | `fail` | #B3261E | Blocker, gate not met |
 | `pii` | #6B3FA0 | PII tags and masked values only |
 
@@ -76,7 +77,7 @@ Rules:
 - Tablet and phone: readable, single column, tables scroll sideways. Upload and masking setup are desktop tasks and say so on small screens.
 
 ## 10. Accessibility
-- WCAG 2.2 AA. Text contrast 4.5:1 or better. All tokens above meet it on `paper` and `surface`.
+- WCAG 2.2 AA. Text contrast 4.5:1 or better. Every token text is drawn in meets it on `paper`, `surface` and `accent-soft`. `field-border` is 3:1 or better on `paper` and `surface`.
 - Full keyboard path through upload, column mapping, masking choices and export.
 - Tables use real `<table>` markup with header scopes. Icons that carry meaning have text.
 - No `axe` serious or critical findings on any page.
