@@ -15,7 +15,7 @@ PrepGate by Suresh Kumar Rajendran.
 You need a Mac or Linux laptop with:
 
 - Node.js 22.12 or later, from nodejs.org
-- pnpm 11.2.2: `npm install --global pnpm@11.2.2`
+- pnpm 11.2.2: `npm install --global pnpm@11.2.2`. If npm says the file already exists, use `corepack prepare pnpm@11.2.2 --activate`
 - uv 0.10.6 or later, from docs.astral.sh/uv. It brings the right Python with it.
 - Pango, which draws the PDF. On a Mac: `brew install pango`. On Debian or Ubuntu: `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0`
 

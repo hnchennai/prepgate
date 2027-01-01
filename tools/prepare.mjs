@@ -49,7 +49,7 @@ async function checkTools() {
   const pnpmFound = pnpm.code === 0 ? numbers(pnpm.out) : null;
   const pnpmAdvice = `Install it with: npm install --global pnpm@${pnpmNeeded.join(".")}`;
   if (!pnpmFound) wrong.push(`pnpm is missing. ${pnpmAdvice}`);
-  else if (pnpmFound[0] !== pnpmNeeded[0]) wrong.push(`PrepGate needs pnpm ${pnpmNeeded[0]}, and another version was found. ${pnpmAdvice}`);
+  else if (pnpmFound[0] !== pnpmNeeded[0]) wrong.push(`PrepGate needs pnpm ${pnpmNeeded[0]}, and another version was found. ${pnpmAdvice}\nIf npm says the file already exists, Corepack looks after pnpm on this computer. Then use: corepack prepare pnpm@${pnpmNeeded.join(".")} --activate`);
   if (wrong.length > 0) throw new Stop(wrong.join("\n"));
   stopIfAsked();
 }

@@ -239,7 +239,9 @@ describe("what it checks before it starts (item 2)", { timeout: 30_000 }, () => 
     ["uv missing", () => without("uv"), {}, "uv is missing. Install uv 0.10.6 or later"],
     ["pnpm missing", () => without("pnpm"), {}, "pnpm is missing. Install it with: npm install --global pnpm@11.2.2"],
     ["uv too old", () => undefined, { FAKE_UV_VERSION: "0.9.30" }, "uv is too old. Update it to 0.10.6 or later"],
-    ["another pnpm", () => undefined, { FAKE_PNPM_VERSION: "9.15.0" }, "PrepGate needs pnpm 11, and another version was found."],
+    ["another pnpm", () => undefined, { FAKE_PNPM_VERSION: "9.15.0" }, "PrepGate needs pnpm 11, and another version was found. Install it with: npm install --global pnpm@11.2.2"],
+    // Where Corepack owns the pnpm command, npm stops with "file already exists".
+    ["another pnpm, from Corepack", () => undefined, { FAKE_PNPM_VERSION: "12.31.0" }, "If npm says the file already exists, Corepack looks after pnpm on this computer. Then use: corepack prepare pnpm@11.2.2 --activate"],
     ["no Pango", () => undefined, { FAKE_PANGO: "3" }, "The library that draws the PDF (Pango) is missing. Install it with: "],
     // Fix round 3: with Pango installed, "missing, install it" led nowhere.
     ["a Pango that does not load", () => undefined, { FAKE_PANGO: "4" }, "(Pango) is on this computer, but it does not load."],
